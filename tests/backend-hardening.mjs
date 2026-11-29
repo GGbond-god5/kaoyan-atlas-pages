@@ -139,7 +139,10 @@ const versioned = await middleware({
   env,
   next: () => new Response('ok'),
 });
-assert.equal(versioned.status, 200);
+// 2026-11-29 起 /admin 与 /api/admin 在中间件层即要求管理员：u1 是普通用户，
+// 新令牌通过会话版本校验后被管理员门禁拦下（403，而非旧令牌的 401），
+// 401 与 403 的区别本身即证明版本校验生效。
+assert.equal(versioned.status, 403);
 
 // 卷面显式分值超过科目总分时，接口拒绝保存，而不是静默写坏数据。
 const overQuestions = Array.from({ length: 6 }, (_, i) => ({

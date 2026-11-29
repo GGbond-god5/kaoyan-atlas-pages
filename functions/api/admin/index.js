@@ -306,6 +306,19 @@ export async function onRequestPost({ request, env }) {
         .run();
       return ok({ banned: action === "ban" });
     }
+    if (action === "user.setEdition") {
+      const phone = String(body.phone || "").trim();
+      const edition = String(body.edition || "");
+      if (edition !== "beta" && edition !== "normal") return fail(400, "版本参数不正确");
+      const target = await getUser(env, phone);
+      if (!target) return fail(404, "用户不存在");
+      if (target.role === "admin") return fail(400, "管理员账号无需设置版本");
+      await db
+        .prepare("UPDATE users SET edition = ? WHERE phone = ?")
+        .bind(edition, phone)
+        .run();
+      return ok({ phone, edition });
+    }
     if (action === "invites.create") {
       const count = Math.min(50, Math.max(1, Math.floor(Number(body.count) || 5)));
       const note = String(body.note || "").trim().slice(0, 40);

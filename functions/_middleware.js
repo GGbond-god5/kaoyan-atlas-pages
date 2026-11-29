@@ -13,7 +13,7 @@
 // 套卷清单 /assets/papers.js 同口径：非内测请求由中间件把 mock 清单过滤掉再下发。
 import { currentSession, normalizedSessionVersion } from "./_lib/security.js";
 import { getUser } from "./_lib/db.js";
-import { ensureLayer1, isBetaUser } from "./_lib/layer1.js";
+import { ensureLayer1, isBetaUser, isAdminUser } from "./_lib/layer1.js";
 
 const PUBLIC = [
   /^\/login(\.html)?$/,
@@ -42,7 +42,7 @@ function wantsHtml(request) {
 }
 
 const GATE_OPEN = true; // 参赛开放期开关，见文件头说明；恢复门禁改回 false
-const ADMIN_PATHS = [/^\/admin(\.html)?$/, /^\/api\/admin\//];
+const ADMIN_PATHS = [/^\/admin(\.html)?$/, /^\/api\/admin(\/|$)/];
 const SHIELDED_PATHS = [
   /^\/content\/x1000-pages(\/|$)/,
   /^\/content\/math-pages\/(mock|_tmp_crop)/,
@@ -129,6 +129,14 @@ export async function onRequest({ request, env, next }) {
   const { user, unavailable: dbDown } = await sessionUser(request, env);
   if (dbDown) return unavailable();
   if (user) {
+    // 管理控制台（页面与接口）只对管理员开放：普通账号即使已登录也直接 403，
+    // 不能只靠前端隐藏入口——直接访问 /admin 也必须看不到界面（2026-11-29 站长指令）。
+    if (ADMIN_PATHS.some((re) => re.test(url.pathname)) && !isAdminUser(env, user)) {
+      return new Response("无管理员权限", {
+        status: 403,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
     if (shielded && !isBetaUser(env, user)) return editionRequired();
     return next();
   }

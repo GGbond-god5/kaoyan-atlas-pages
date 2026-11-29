@@ -75,6 +75,8 @@
       var btn = u.role === 'admin' ? '' :
         '<button class="btn small" data-ban="' + esc(u.phoneFull) + '" data-on="' + (u.banned ? '0' : '1') + '">' + (u.banned ? '解封' : '封禁') + '</button>';
       var detailBtn = '<button class="btn small ghost" data-detail="' + esc(u.phoneFull) + '">使用记录</button>';
+      var edBtn = u.role === 'admin' ? '' :
+        '<button class="btn small ghost" data-edition="' + esc(u.phoneFull) + '" data-to="' + (u.edition === 'beta' ? 'normal' : 'beta') + '">' + (u.edition === 'beta' ? '取消内测' : '升内测') + '</button>';
       var attempts = u.attemptsTotal ? u.attemptsTotal + ' 套' + (u.lastAttemptAt ? '<br><small>最近 ' + esc(A.fmtDate(u.lastAttemptAt)) + '</small>' : '') : '—';
       return '<tr><td>' + esc(u.nickname) + '<br><small>' + esc(u.phone) + '</small></td>' +
         '<td>' + esc(A.fmtDate(u.createdAt)) + '</td>' +
@@ -82,7 +84,7 @@
         '<td>' + presence(u) + '</td>' +
         '<td>' + attempts + '</td>' +
         '<td>今日 ' + u.aiCallsToday + ' 次<br><small>7 日 ' + (u.aiCalls7d || 0) + ' 次</small></td>' +
-        '<td>' + state + '</td><td>' + detailBtn + (btn ? ' ' + btn : '') + '</td></tr>';
+        '<td>' + state + '</td><td>' + detailBtn + (edBtn ? ' ' + edBtn : '') + (btn ? ' ' + btn : '') + '</td></tr>';
     }).join('');
     tb.querySelectorAll('[data-ban]').forEach(function (b) {
       b.addEventListener('click', async function () {
@@ -98,6 +100,18 @@
     });
     tb.querySelectorAll('[data-detail]').forEach(function (b) {
       b.addEventListener('click', function () { loadUserDetail(b.getAttribute('data-detail')); });
+    });
+    tb.querySelectorAll('[data-edition]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var phone = b.getAttribute('data-edition');
+        var to = b.getAttribute('data-to');
+        if (!window.confirm(to === 'beta' ? '确定将该用户升级为内测版？' : '确定将该用户取消内测版？')) return;
+        try {
+          await A.post('/api/admin', { action: 'user.setEdition', phone: phone, edition: to });
+          say(to === 'beta' ? '已升级为内测版' : '已取消内测版', true);
+          loadUsers();
+        } catch (err) { say(err.message); }
+      });
     });
   }
 
