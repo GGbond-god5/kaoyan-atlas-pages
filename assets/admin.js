@@ -105,12 +105,24 @@
       b.addEventListener('click', async function () {
         var phone = b.getAttribute('data-edition');
         var to = b.getAttribute('data-to');
-        if (!window.confirm(to === 'beta' ? '确定将该用户升级为内测版？' : '确定将该用户取消内测版？')) return;
+        // 两段式确认（不用原生 confirm 弹窗）：第一次点变为「确认…？」，3 秒内再点才执行。
+        if (b.getAttribute('data-arm') !== '1') {
+          b.setAttribute('data-arm', '1');
+          b.textContent = to === 'beta' ? '确认升内测？' : '确认取消内测？';
+          setTimeout(function () {
+            if (b.getAttribute('data-arm') === '1') {
+              b.setAttribute('data-arm', '0');
+              b.textContent = to === 'beta' ? '升内测' : '取消内测';
+            }
+          }, 3000);
+          return;
+        }
+        b.disabled = true;
         try {
           await A.post('/api/admin', { action: 'user.setEdition', phone: phone, edition: to });
           say(to === 'beta' ? '已升级为内测版' : '已取消内测版', true);
           loadUsers();
-        } catch (err) { say(err.message); }
+        } catch (err) { say(err.message); b.disabled = false; }
       });
     });
   }
