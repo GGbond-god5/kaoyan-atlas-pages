@@ -161,22 +161,68 @@
     document.getElementById('userDetailCard').hidden = true;
   });
 
+  var invCache = [], invExpanded = false;
   async function loadInvites() {
     var d = await get('invites');
+    invCache = d.invites;
+    renderInvites();
+  }
+  function renderInvites() {
     var tb = document.querySelector('#invTbl tbody');
-    tb.innerHTML = d.invites.map(function (v) {
+    var list = invExpanded ? invCache : invCache.slice(0, 10);
+    var rows = list.map(function (v) {
       var state = v.usedBy ? '已被 ' + esc(v.usedBy) + ' 使用' : '<span class="tag ok">未使用</span>';
-      return '<tr><td><code>' + esc(v.code) + '</code></td><td>' + esc(v.note) + '</td><td>' + state + '</td><td>' + esc(A.fmtDate(v.createdAt)) + '</td></tr>';
-    }).join('') || '<tr><td colspan="4">还没有邀请码</td></tr>';
+      var del = v.usedBy ? '—' : '<button class="btn small ghost" data-del-inv="' + esc(v.code) + '">删除</button>';
+      return '<tr><td><code>' + esc(v.code) + '</code></td><td>' + esc(v.note) + '</td><td>' + state + '</td><td>' + esc(A.fmtDate(v.createdAt)) + '</td><td>' + del + '</td></tr>';
+    });
+    if (!invCache.length) rows = ['<tr><td colspan="5">还没有邀请码</td></tr>'];
+    if (invCache.length > 10) rows.push('<tr><td colspan="5"><button class="btn small ghost" id="invToggle" type="button">' + (invExpanded ? '收起（只看最近 10 条）' : '展开全部（共 ' + invCache.length + ' 条）') + '</button></td></tr>');
+    tb.innerHTML = rows.join('');
+    tb.querySelectorAll('[data-del-inv]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var code = b.getAttribute('data-del-inv');
+        if (!window.confirm('确定删除邀请码 ' + code + '？删除后不可恢复。')) return;
+        try {
+          await A.post('/api/admin', { action: 'invites.delete', code: code });
+          say('已删除', true);
+          loadInvites();
+        } catch (err) { say(err.message); }
+      });
+    });
+    var tg = document.getElementById('invToggle');
+    if (tg) tg.addEventListener('click', function () { invExpanded = !invExpanded; renderInvites(); });
   }
 
+  var betaCache = [], betaExpanded = false;
   async function loadBetaCodes() {
     var d = await get('betaCodes');
+    betaCache = d.betaCodes;
+    renderBetaCodes();
+  }
+  function renderBetaCodes() {
     var tb = document.querySelector('#betaTbl tbody');
-    tb.innerHTML = d.betaCodes.map(function (v) {
+    var list = betaExpanded ? betaCache : betaCache.slice(0, 10);
+    var rows = list.map(function (v) {
       var state = v.usedBy ? '已被 ' + esc(v.usedBy) + ' 兑换' : '<span class="tag ok">未使用</span>';
-      return '<tr><td><code>' + esc(v.code) + '</code></td><td>' + esc(v.note) + '</td><td>' + state + '</td><td>' + esc(A.fmtDate(v.createdAt)) + '</td></tr>';
-    }).join('') || '<tr><td colspan="4">还没有内测码</td></tr>';
+      var del = v.usedBy ? '—' : '<button class="btn small ghost" data-del-beta="' + esc(v.code) + '">删除</button>';
+      return '<tr><td><code>' + esc(v.code) + '</code></td><td>' + esc(v.note) + '</td><td>' + state + '</td><td>' + esc(A.fmtDate(v.createdAt)) + '</td><td>' + del + '</td></tr>';
+    });
+    if (!betaCache.length) rows = ['<tr><td colspan="5">还没有内测码</td></tr>'];
+    if (betaCache.length > 10) rows.push('<tr><td colspan="5"><button class="btn small ghost" id="betaToggle" type="button">' + (betaExpanded ? '收起（只看最近 10 条）' : '展开全部（共 ' + betaCache.length + ' 条）') + '</button></td></tr>');
+    tb.innerHTML = rows.join('');
+    tb.querySelectorAll('[data-del-beta]').forEach(function (b) {
+      b.addEventListener('click', async function () {
+        var code = b.getAttribute('data-del-beta');
+        if (!window.confirm('确定删除内测码 ' + code + '？删除后不可恢复。')) return;
+        try {
+          await A.post('/api/admin', { action: 'betaCodes.delete', code: code });
+          say('已删除', true);
+          loadBetaCodes();
+        } catch (err) { say(err.message); }
+      });
+    });
+    var tg = document.getElementById('betaToggle');
+    if (tg) tg.addEventListener('click', function () { betaExpanded = !betaExpanded; renderBetaCodes(); });
   }
 
   async function loadAnnouncement() {

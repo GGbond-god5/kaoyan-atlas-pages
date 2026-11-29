@@ -349,6 +349,16 @@ export async function onRequestPost({ request, env }) {
       }
       return ok({ codes });
     }
+    if (action === "invites.delete" || action === "betaCodes.delete") {
+      const code = String(body.code || "").trim();
+      if (!code) return fail(400, "缺少要删除的码");
+      const table = action === "invites.delete" ? "platform_invites" : "platform_beta_codes";
+      const row = await db.prepare(`SELECT used_by FROM ${table} WHERE code = ?`).bind(code).first();
+      if (!row) return fail(404, "该码不存在");
+      if (row.used_by) return fail(400, action === "invites.delete" ? "已使用的邀请码不能删除" : "已被兑换的内测码不能删除");
+      await db.prepare(`DELETE FROM ${table} WHERE code = ?`).bind(code).run();
+      return ok({ deleted: code });
+    }
     if (action === "workerToken.set") {
       const token = String(body.token || "").trim();
       if (token.length < 24) return fail(400, "令牌至少 24 个字符");
