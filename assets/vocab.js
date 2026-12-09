@@ -26,8 +26,17 @@
   /* ---------------- state ---------------- */
   const fallback = { rec: {}, star: {}, days: {}, tts: true };
   let initial;
-  try { await window.AtlasUser.ready; initial = await window.AtlasUser.load("vocab", fallback); }
+  try { initial = await window.AtlasUser.load("vocab", fallback); }
   catch (e) { document.body.textContent = "词汇记录加载失败：" + e.message + "。请检查网络后刷新。"; return; }
+  if (window.AtlasUser.guest) {
+    const hero = document.querySelector(".vhero");
+    if (hero) {
+      const tip = document.createElement("div");
+      tip.className = "vguest";
+      tip.innerHTML = '当前为游客模式：词汇进度暂存在本机浏览器。<a href="login.html?next=%2Fvocab.html">登录账号</a> 后可跨设备同步。';
+      hero.appendChild(tip);
+    }
+  }
   const S = Object.assign({}, fallback, initial || {});
   const legacy = localStorage.getItem(KEY);
   if (legacy) {

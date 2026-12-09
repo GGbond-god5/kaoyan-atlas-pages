@@ -122,6 +122,37 @@ export async function currentSession(request, env) {
   return verifySession(tokenFromRequest(request), secret);
 }
 
+/** 严格校验当前会话及数据库用户状态（封禁、注销、改密后的 session_version）。
+ *  用于所有需要登录态的私有接口，防止 GATE_OPEN=true 时绕过中间件校验。 */
+export async function resolveActiveSession(request, env) {
+  let session = null;
+  try { session = await currentSession(request, env); } catch { session = null; }
+  if (!session || typeof session.uid !== "string" || !session.uid) {
+    return { user: null, uid: null, session: null, status: 401, error: "请先登录" };
+  }
+  if (!env?.DB) {
+    return { user: null, uid: null, session, status: 503, error: "数据库未配置" };
+  }
+  let user = null;
+  try {
+    user = session.phone
+      ? await env.DB.prepare("SELECT * FROM users WHERE phone = ?").bind(session.phone).first()
+      : await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(session.uid).first();
+  } catch {
+    return { user: null, uid: null, session, status: 503, error: "服务暂不可用，请稍后再试" };
+  }
+  if (!user || user.id !== session.uid) {
+    return { user: null, uid: null, session, status: 401, error: "登录状态已失效，请重新登录" };
+  }
+  if (user.banned) {
+    return { user: null, uid: null, session, status: 403, error: "账号已被封禁" };
+  }
+  if (normalizedSessionVersion(session.sv) !== normalizedSessionVersion(user.session_version)) {
+    return { user: null, uid: null, session, status: 401, error: "登录状态已失效，请重新登录" };
+  }
+  return { user, uid: user.id, session, status: 200, error: "" };
+}
+
 /* ---------------- Cookie ---------------- */
 
 export function parseCookies(header) {

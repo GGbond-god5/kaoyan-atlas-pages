@@ -8,6 +8,7 @@ import { handle } from '../functions/_lib/platform.js';
  * 轻字段与顶层 status/score/knownMaxScore 与全量完全一致；并打印两种模式的字节数对比。 */
 const sql = new DatabaseSync(':memory:');
 sql.exec("CREATE TABLE users (phone TEXT PRIMARY KEY, id TEXT NOT NULL, nickname TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, iterations INTEGER NOT NULL DEFAULT 20000, created_at TEXT NOT NULL, last_login_at TEXT, banned INTEGER NOT NULL DEFAULT 0, role TEXT NOT NULL DEFAULT 'user', session_version INTEGER NOT NULL DEFAULT 0)");
+sql.prepare("INSERT INTO users (phone,id,nickname,salt,hash,iterations,created_at) VALUES (?,?,?,?,?,?,?)").run('1','a','用户A','s','h',1000,'2026-11-01T00:00:00Z');
 const db = { prepare(query) { let values = []; return { bind(...v) { values = v; return this; }, async first() { return sql.prepare(query).get(...values) || null; }, async all() { return { results: sql.prepare(query).all(...values) }; }, async run() { return { meta: { changes: Number(sql.prepare(query).run(...values).changes) } }; } }; }, async batch(stmts) { return Promise.all(stmts.map(s => s.run())); } };
 const env = { DB: db, SESSION_SECRET: 'test-only-secret', AI_API_KEY: 'test-only-key' };
 const token = await signSession({ uid: 'a', phone: '1' }, env.SESSION_SECRET);

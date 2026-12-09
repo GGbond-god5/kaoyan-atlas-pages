@@ -12,7 +12,8 @@ import { handle, answerImages } from '../functions/_lib/platform.js';
 import { onRequestPost as legacyGrade } from '../functions/api/grade.js';
 
 const sql = new DatabaseSync(':memory:');
-sql.exec('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT)'); /* 生产 D1 里 users 由账号模块建表；内存 shim 需手动补，否则 attemptGrade 的 me() 会抛错（现有 platform-api.mjs 同因此预存失败，与本功能无关） */
+sql.exec('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, phone TEXT)');
+sql.prepare('INSERT INTO users (id, phone) VALUES (?, ?)').run('a', '1');
 const db = { prepare(query) { let values = []; return { bind(...v) { values = v; return this; }, async first() { return sql.prepare(query).get(...values) || null; }, async all() { return { results: sql.prepare(query).all(...values) }; }, async run() { return { meta: { changes: Number(sql.prepare(query).run(...values).changes) } }; } }; }, async batch(stmts) { return Promise.all(stmts.map(s => s.run())); } };
 const env = { DB: db, SESSION_SECRET: 'test-only-secret', AI_API_KEY: 'test-only-key' };
 

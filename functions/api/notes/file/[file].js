@@ -1,11 +1,11 @@
 // GET /api/notes/file/:file  读取当前用户上传的笔记附件
 import { fail } from '../../../_lib/http.js';
-import { currentSession } from '../../../_lib/security.js';
+import { resolveActiveSession } from '../../../_lib/security.js';
 
 export async function onRequestGet({ request, env, params }) {
-  const session = await currentSession(request, env);
-  const uid = session && typeof session.uid === 'string' ? session.uid : null;
-  if (!uid) return fail(401, '请先登录');
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return fail(gate.status, gate.error);
+  const uid = gate.uid;
   if (!env.LIBRARY_FILES) return fail(503, '文件存储未配置');
 
   const key = decodeURIComponent(params.file || '');

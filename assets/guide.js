@@ -27,6 +27,20 @@
     im.onerror = function () { URL.revokeObjectURL(url); cb(null); };
     im.src = url;
   }
+  var OFFLINE_GUIDE = {
+    '怎么上传自己的资料？': '点顶部导航栏「资料上传」（library.html）即可上传 PDF、图片、TXT、Markdown 或 JSON（单个不超过 20 MiB，大文件支持分片续传）。上传后可按页让 AI 自动抽题进入草稿池审阅，再一键导入个人题库参与刷题与模拟。\n\n提示：上传与云端题库需要登录账号保存数据。',
+    '学情分析在哪看？': '点击左上角「观」打开学习中心，或点击右上角个人头像 → 「消息 / 学情分析」（analytics.html）。里面汇总了你的套卷得分率走势、各科六维能力雷达、薄弱知识点诊断、AI 深度解析与错题本导出。',
+    '我想拍照发题，你会怎么帮我？': '登录账号后，点输入框左侧「图片」选择或拍摄题目照片发送给我：\n1. 我会先识别题干、公式与条件；\n2. 给出考点定位和分步解答推导（公式自动排版）；\n3. 也可以在「测试」（practice.html）里直接拍照交卷，由 AI 批改并给出得分点点评与订正建议。'
+  };
+  function addLoginHint(msg) {
+    var d = addMsg('assistant', msg || '自由问答与拍照解题需要登录后使用。');
+    var a = document.createElement('a');
+    a.className = 'gd-login';
+    a.href = 'login.html?next=' + encodeURIComponent(location.pathname + location.search);
+    a.textContent = '前往登录 / 注册 →';
+    d.appendChild(document.createElement('br'));
+    d.appendChild(a);
+  }
   function send(text) {
     text = (text != null ? text : els.input.value).trim();
     if (busy || (!text && !image)) return;
@@ -34,6 +48,16 @@
     addMsg('user', text, myImage);
     msgs.push({ role: 'user', content: text || '请看这张题目照片，帮我解这道题。', images: myImage ? [myImage] : undefined });
     image = null; els.preview.style.display = 'none'; els.input.value = '';
+    if (!myImage && OFFLINE_GUIDE[text] && window.AtlasUser && window.AtlasUser.guest) {
+      addMsg('assistant', OFFLINE_GUIDE[text]);
+      msgs.push({ role: 'assistant', content: OFFLINE_GUIDE[text] });
+      return;
+    }
+    if (window.AtlasUser && window.AtlasUser.guest) {
+      addLoginHint('自由问答与拍照解题需要登录后使用（游客可先点上方快捷问题查看功能引导，或免费浏览图谱、刷真题、背词汇）。');
+      msgs.pop();
+      return;
+    }
     busy = true; els.send.disabled = true;
     var think = addMsg('assistant', '小观思考中…'); think.classList.add('think');
     AtlasUser.json('/api/coach', 'POST', { conversationId: cid || undefined, context: { source: 'home-guide' }, messages: msgs.slice(-20) })
@@ -45,7 +69,8 @@
       })
       .catch(function (e) {
         think.remove();
-        addMsg('assistant', '刚才没连上：' + (e.message || '请稍后再试') + '。可以检查网络后再发一次。');
+        if (e && e.status === 401) addLoginHint('登录状态已失效或尚未登录，登录后即可使用 AI 问答与拍照解题。');
+        else addMsg('assistant', '刚才没连上：' + (e.message || '请稍后再试') + '。可以检查网络后再发一次。');
         msgs.pop();
       })
       .finally(function () { busy = false; els.send.disabled = false; els.input.focus(); });

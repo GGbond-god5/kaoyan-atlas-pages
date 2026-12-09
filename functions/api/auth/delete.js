@@ -105,7 +105,7 @@ export async function onRequestPost({ request, env }) {
       const avatarKey = `avatars/${uid}`;
       await env.LIBRARY_FILES.delete(avatarKey).catch(() => {});
 
-      const prefixes = [`library/${uid}/`, `library-tmp/${uid}/`, `${uid}/`, `${uid}-`];
+      const prefixes = [`library/${uid}/`, `library-tmp/${uid}/`, `attempts/${uid}/`, `${uid}/`, `${uid}-`];
       const deleted = new Set();
       for (const prefix of prefixes) {
         let cursor;

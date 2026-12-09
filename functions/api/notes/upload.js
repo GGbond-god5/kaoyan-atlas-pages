@@ -1,6 +1,6 @@
 // POST /api/notes/upload  图片/PDF/文本上传到 R2，返回可插入笔记的地址
 import { ok, fail } from '../../_lib/http.js';
-import { currentSession } from '../../_lib/security.js';
+import { resolveActiveSession } from '../../_lib/security.js';
 
 const MAX = 20 * 1024 * 1024;
 const TYPES = {
@@ -9,9 +9,9 @@ const TYPES = {
 };
 
 export async function onRequestPost({ request, env }) {
-  const session = await currentSession(request, env);
-  const uid = session && typeof session.uid === 'string' ? session.uid : null;
-  if (!uid) return fail(401, '请先登录');
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return fail(gate.status, gate.error);
+  const uid = gate.uid;
   if (!env.LIBRARY_FILES) return fail(503, '文件存储未配置');
 
   let form;

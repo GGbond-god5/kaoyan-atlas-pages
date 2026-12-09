@@ -68,7 +68,7 @@
 
 /* 右侧边栏（桌面）：学习计划 + 每日一题同栏上下排列，各自独立收起/展开、互不遮挡；
    两卡都不再用绝对定位互相压盖，栏内超高时整栏滚动 */
-#atlasRail { position: absolute; right: 16px; top: 76px; bottom: 70px; width: 352px; max-width: calc(100vw - 32px); z-index: 31;
+#atlasRail { position: absolute; right: 16px; top: 76px; bottom: 132px; width: 352px; max-width: calc(100vw - 32px); z-index: 31;
   display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; }
 #atlasRail > * { flex: none; }
 #planDock { width: auto; }
@@ -84,7 +84,7 @@
   background: #1F3A5F; border: none; border-radius: 10px 0 0 10px; padding: 14px 8px;
   cursor: pointer; box-shadow: -2px 4px 14px rgba(31,58,95,.3); }
 #railTab:hover { background: #A53B30; }
-@media (max-width: 900px) { #railTab { display: none; } }
+@media (max-width: 720px) { #railTab { display: none; } }
 
 #planCard.mini { cursor: pointer; padding: 10px 14px 8px; }
 #planCard .phead .ptext-btn { font-size: 12px; letter-spacing: .04em; color: #7a5b12; font-weight: 600; }

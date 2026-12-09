@@ -1455,9 +1455,11 @@
   async function bootstrap() {
     const bootUser = await window.AtlasUser.ready.catch(() => null); IS_GUEST = !bootUser; DB_NAME = window.AtlasUser.key("atlas-practice-photos");
     store = await window.AtlasUser.load("practice", {rec:{}}) || {rec:{}}; if (!store.rec) store.rec = {};
-    try { const data = await window.AtlasUser.json("/api/personal/questions", "GET"); const mine = (data.items || []).map(q => ({...q, _bank:"private"}));
-      mine.forEach(q => { if (q.subject && !SUBJECT_NAMES[q.subject]) { SUBJECT_NAMES[q.subject] = q.subjectName || q.subject; SUBJECTS.push({id:q.subject, name:SUBJECT_NAMES[q.subject], count:0}); } });
-      ITEMS.push(...mine); } catch (err) { console.error("个人题库加载失败", err); }
+    if (!IS_GUEST) {
+      try { const data = await window.AtlasUser.json("/api/personal/questions", "GET"); const mine = (data.items || []).map(q => ({...q, _bank:"private"}));
+        mine.forEach(q => { if (q.subject && !SUBJECT_NAMES[q.subject]) { SUBJECT_NAMES[q.subject] = q.subjectName || q.subject; SUBJECTS.push({id:q.subject, name:SUBJECT_NAMES[q.subject], count:0}); } });
+        ITEMS.push(...mine); } catch (err) { console.error("个人题库加载失败", err); }
+    }
     if (window.AtlasQuestions) {
       try {
         const p0 = new URLSearchParams(location.search);

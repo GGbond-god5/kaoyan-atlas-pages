@@ -2,23 +2,49 @@
 import { ok } from "../_lib/http.js";
 import { smsMode, missingConfig } from "../_lib/sms.js";
 import { modelChain } from "../_lib/platform.js";
+import { getMeta } from "../_lib/layer1.js";
 import { SUBJECT_PROFILES } from "../_lib/subjects.js";
 
 export async function onRequestGet({ env }) {
   const mode = smsMode(env);
   const aiBase = env.AI_BASE_URL || "https://dashscope.aliyuncs.com/compatible-mode/v1";
   let d1Ok = false, d1LatencyMs = null;
+  let worker = { online: false, lastSeenAt: null, ageSec: null, host: null, version: null, activeJobs: 0, pendingAttempts: 0 };
   if (env.DB) {
     const t0 = Date.now();
     try { await env.DB.prepare("SELECT 1").first(); d1Ok = true; d1LatencyMs = Date.now() - t0; } catch {}
+    if (d1Ok) {
+      try {
+        const hbRaw = await getMeta(env, "worker_heartbeat");
+        if (hbRaw) {
+          const hb = JSON.parse(hbRaw);
+          if (hb && Number.isFinite(hb.at)) {
+            const ageSec = Math.max(0, Math.round((Date.now() - hb.at) / 1000));
+            worker.online = ageSec <= 90;
+            worker.lastSeenAt = new Date(hb.at).toISOString();
+            worker.ageSec = ageSec;
+            worker.host = hb.host || null;
+            worker.version = hb.version || null;
+            worker.activeJobs = Number(hb.activeJobs) || 0;
+          }
+        }
+      } catch {}
+      try {
+        const pendingRow = await env.DB.prepare(
+          "SELECT COUNT(*) AS n FROM platform_attempts WHERE json_valid(data) AND json_extract(data,'$.serverGrade')=1 AND COALESCE(json_extract(data,'$.workerNotified'),0)<>1"
+        ).first();
+        worker.pendingAttempts = Number(pendingRow?.n) || 0;
+      } catch {}
+    }
   }
   let aiHost = "";
   try { aiHost = new URL(aiBase).host; } catch (e) { aiHost = "invalid"; }
   return ok({
     service: "kaoyan-atlas",
-    gradingVersion: "2.1",
+    gradingVersion: "2.2",
     subjects: Object.keys(SUBJECT_PROFILES),
     dbHealth: { ok: d1Ok, latencyMs: d1LatencyMs },
+    worker,
     time: new Date().toISOString(),
     smsMode: mode,
     smsMissing: missingConfig(env),

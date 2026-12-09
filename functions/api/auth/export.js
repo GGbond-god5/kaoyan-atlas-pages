@@ -1,7 +1,6 @@
 // GET /api/auth/export —— 导出当前账号的全部个人数据（JSON 下载）
 import { fail, publicUser } from "../../_lib/http.js";
-import { getUser } from "../../_lib/db.js";
-import { currentSession } from "../../_lib/security.js";
+import { resolveActiveSession } from "../../_lib/security.js";
 
 async function rows(env, sql, ...binds) {
   try {
@@ -24,12 +23,10 @@ export async function onRequestGet({ request, env }) {
   if (!env.SESSION_SECRET) return fail(500, "站点配置缺失：未设置 SESSION_SECRET");
   if (!env.DB) return fail(503, "数据库未就绪，请稍后再试");
 
-  const session = await currentSession(request, env);
-  if (!session) return fail(401, "请先登录");
-
-  const user = await getUser(env, session.phone).catch(() => null);
-  if (!user) return fail(401, "账号不存在，请重新登录");
-  const uid = user.id;
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return fail(gate.status, gate.error);
+  const user = gate.user;
+  const uid = gate.uid;
 
   const [profile, states, attempts, results, questions, subjects, files, notes, coach] =
     await Promise.all([

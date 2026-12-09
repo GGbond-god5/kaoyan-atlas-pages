@@ -4,19 +4,16 @@
 // 题目逐条复制并换新 draftId / id，避免与导入者已有题目冲突。分享者删原资料后，导入的题目仍在，
 // 但原文件记录会因对象缺失而打不开（file 接口会 404），广场条目也会在读取时被过滤。
 import { ok, fail, readJson } from "../../_lib/http.js";
-import { getDb, getUser } from "../../_lib/db.js";
-import { currentSession } from "../../_lib/security.js";
+import { getDb } from "../../_lib/db.js";
+import { resolveActiveSession } from "../../_lib/security.js";
 import { ensureLayer1 } from "../../_lib/layer1.js";
 
 async function requireUser(request, env) {
   if (!env.SESSION_SECRET) return { error: fail(500, "站点配置缺失：未设置 SESSION_SECRET") };
-  const session = await currentSession(request, env);
-  if (!session) return { error: fail(401, "请先登录") };
-  await ensureLayer1(env);
-  const user = await getUser(env, session.phone).catch(() => null);
-  if (!user) return { error: fail(401, "账号不存在，请重新登录") };
-  if (user.banned) return { error: fail(403, "账号已被封禁") };
-  return { user };
+  await ensureLayer1(env).catch(() => {});
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return { error: fail(gate.status, gate.error) };
+  return { user: gate.user };
 }
 
 function parseJson(s) {

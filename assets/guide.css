@@ -14,6 +14,8 @@
 .gd-msg.a { align-self: flex-start; background: var(--paper, #F5F0E6); border: 1px solid var(--rule, #DAD2C3); border-bottom-left-radius: 5px; }
 .gd-msg img { max-width: 100%; border-radius: 8px; margin-top: 6px; display: block; }
 .gd-msg.think { color: var(--ink-3, #8A8378); font-style: italic; }
+.gd-login { display: inline-block; margin-top: 6px; padding: 5px 12px; border-radius: 999px; background: var(--vermilion, #A8342A); color: #fff; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.gd-login:hover { filter: brightness(1.08); }
 .gd-chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 10px; }
 .gd-chip { border: 1px solid var(--rule, #DAD2C3); background: transparent; border-radius: 999px; padding: 6px 12px; font-size: 12.5px; cursor: pointer; color: var(--ink-2, #55504A); }
 .gd-chip:hover { border-color: var(--vermilion, #A8342A); color: var(--vermilion, #A8342A); }
