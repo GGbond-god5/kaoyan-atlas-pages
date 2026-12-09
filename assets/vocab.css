@@ -67,6 +67,8 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
 .vprog { height: 3px; background: var(--rule2); overflow: hidden; }
 .vprog i { display: block; height: 100%; width: 0; background: var(--vermilion); transition: width .3s; }
 .vprogtext { margin-top: 8px; font-size: 10.5px; color: var(--ink3); letter-spacing: .06em; }
+.vguest { margin-top: 12px; padding: 8px 12px; border: 1px solid rgba(168,52,42,.25); background: rgba(168,52,42,.06); border-radius: 3px; font-size: 12px; color: var(--ink2); }
+.vguest a { color: var(--vermilion); font-weight: 600; text-decoration: underline; }
 
 .vcontrols { display: flex; gap: 10px; padding: 18px 0 10px; }
 .vcontrols input {

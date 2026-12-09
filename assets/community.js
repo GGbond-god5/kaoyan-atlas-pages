@@ -407,5 +407,16 @@
     postBtn.disabled = false;
   });
 
-  window.AtlasUser.ready.then(load).catch(function () { alertBox('请先登录'); });
+  function showGuestState() {
+    alertBox('当前未登录：交流广场、共享广场和我的资料需要登录后使用。');
+    var promptHtml = '<div class="cm-guest"><p class="note">登录后即可浏览并参与考研交流广场、导入共享资料或分享你的题目。</p><a class="btn" href="login.html?next=%2Fcommunity.html">登录 / 注册</a></div>';
+    ['#feedList', '#shareList', '#myFiles'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.innerHTML = promptHtml;
+    });
+    if ($('#postText')) { $('#postText').disabled = true; $('#postText').placeholder = '登录后即可发布动态…'; }
+    if (postBtn) postBtn.disabled = true;
+  }
+
+  window.AtlasUser.ready.then(load).catch(showGuestState);
 })();

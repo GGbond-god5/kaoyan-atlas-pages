@@ -220,8 +220,9 @@
       header.appendChild(wrap);
     }
     if (!me) {
+      btn.classList.add("hub-guest");
       btn.innerHTML = '<span class="hub-login">登录</span>';
-      btn.onclick = function () { location.href = "login.html"; };
+      btn.onclick = function () { location.href = "login.html?next=" + encodeURIComponent(location.pathname + location.search); };
       return;
     }
     paintButton();
@@ -242,6 +243,9 @@
     api("/api/auth/me").then(function (d) {
       me = d.user || null;
       if (!me) { mount(); return; }
+      if (window.__profilePromise) {
+        return Promise.resolve(window.__profilePromise).then(function (p) { profile = (p && p.profile) || null; }).catch(function () {}).then(mount);
+      }
       return api("/api/profile").then(function (p) { profile = p.profile || null; }).catch(function () {}).then(mount);
     }).catch(function () { me = null; mount(); });
   }

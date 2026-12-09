@@ -3,7 +3,7 @@ export const SUBJECT_PROFILES = Object.freeze({
   math: {
     family: 'math',
     totalScore: 150,
-    objectiveKinds: ['选择题', '填空题'],
+    objectiveKinds: ['选择题', '单选题', '多选题', '填空题'],
     strongTierKinds: ['解答题', '计算题', '证明题'],
     features: ['katex', 'stepGrading', 'mockPapers'],
     paperQuota: { 选择题: 10, 填空题: 6, 解答题: 6 },
@@ -12,7 +12,7 @@ export const SUBJECT_PROFILES = Object.freeze({
   math2: {
     family: 'math',
     totalScore: 150,
-    objectiveKinds: ['选择题', '填空题'],
+    objectiveKinds: ['选择题', '单选题', '多选题', '填空题'],
     strongTierKinds: ['解答题', '计算题', '证明题'],
     features: ['katex', 'stepGrading', 'mockPapers'],
     paperQuota: { 选择题: 10, 填空题: 6, 解答题: 6 },
@@ -21,7 +21,7 @@ export const SUBJECT_PROFILES = Object.freeze({
   math3: {
     family: 'math',
     totalScore: 150,
-    objectiveKinds: ['选择题', '填空题'],
+    objectiveKinds: ['选择题', '单选题', '多选题', '填空题'],
     strongTierKinds: ['解答题', '计算题', '证明题'],
     features: ['katex', 'stepGrading', 'mockPapers'],
     paperQuota: { 选择题: 10, 填空题: 6, 解答题: 6 },
@@ -30,7 +30,7 @@ export const SUBJECT_PROFILES = Object.freeze({
   mechanics: {
     family: 'mechanics',
     totalScore: 150,
-    objectiveKinds: ['选择题', '填空题'],
+    objectiveKinds: ['选择题', '单选题', '多选题', '填空题'],
     strongTierKinds: ['计算题', '证明题', '简答题'],
     features: ['katex', 'stepGrading', 'diagramSupport'],
     paperQuota: { 计算题: 6, 简答题: 2 },

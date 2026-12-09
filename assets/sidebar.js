@@ -59,6 +59,11 @@
     if (studyLoaded || !window.AtlasUser) return;
     studyLoaded = true;
     var body = $('sideStudyBody');
+    var user = await window.AtlasUser.ready.catch(function () { return null; });
+    if (!user) {
+      body.innerHTML = '<p class="side-muted">当前为游客模式，登录后可同步作答记录、AI 批改得分与各科走势。<a href="login.html">去登录 →</a></p>';
+      return;
+    }
     try {
       var data = await window.AtlasUser.json('/api/attempts');
       var list = (data.attempts || []).map(function (a) { return { a: a, st: statsOf(a) }; }).filter(function (x) { return x.st.graded > 0; });

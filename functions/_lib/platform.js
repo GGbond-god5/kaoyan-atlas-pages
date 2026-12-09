@@ -1,9 +1,9 @@
-import { currentSession } from './security.js';
+import { resolveActiveSession } from './security.js';
 import { ok, fail, readJson } from './http.js';
 import { IMPORT_PROMPT } from './import-prompt.js';
 import { allocatePaperDetailed, questionScore } from './scoring.js';
 import { gradeSystemFor, TRANSCRIBE_SYSTEM, GUIDE_SYSTEM, ANALYSIS_SYSTEM, ANALYSIS_SUBJECT_GUIDE, PLAIN_STYLE } from './prompts.js';
-import { checkQuota, noteUsage, getMeta, touchActivity } from './layer1.js';
+import { checkQuota, noteUsage, getMeta, setMeta, touchActivity } from './layer1.js';
 import { ownsUserObjectKey } from './object-keys.js';
 import { safeLog } from './errors.js';
 import { isObjectiveKind, selectGradeTier } from './subjects.js';
@@ -123,8 +123,8 @@ async function gcUploads(db, env, uid) {
 }
 
 export async function auth(request, env) {
-  let session; try { session = await currentSession(request, env); } catch { return null; }
-  return session && typeof session.uid === 'string' && session.uid ? session.uid : null;
+  const gate = await resolveActiveSession(request, env);
+  return gate.uid;
 }
 let platformSchemaReady = false;
 async function database(env) {
@@ -226,10 +226,22 @@ async function aiCall(env, messages, jsonMode = false, userCfg = null, tier = 'm
   // 只填了域名（没带路径）时，自动补上兼容模式路径，避免所有 AI 调用 404（内置接口的既有行为）
   if (!userCfg) { try { if (new URL(base).pathname === '/') base += '/compatible-mode/v1'; } catch (_) {} }
   const models = userCfg ? [userCfg.model] : modelChain(env, tier);
+  const totalBudget = Math.max(15000, Number(env.AI_TOTAL_TIMEOUT_MS || 85000) || 85000);
+  const deadline = Date.now() + totalBudget;
+  const perModel = Math.max(10000, Number(env.AI_TIMEOUT_MS || 60000) || 60000);
   let lastErr = null;
-  for (const model of models) {
-    try { return await aiAttempt(env, base, key, model, messages, jsonMode, userCfg, opts); }
-    catch (e) { lastErr = e; }
+  for (let i = 0; i < models.length; i++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 5000 && lastErr) break;
+    const isLast = i === models.length - 1;
+    const timeoutMs = isLast
+      ? Math.max(12000, remaining)
+      : Math.min(perModel, Math.max(15000, Math.floor(remaining * 0.6)));
+    try { return await aiAttempt(env, base, key, models[i], messages, jsonMode, userCfg, { ...opts, timeoutMs }); }
+    catch (e) {
+      lastErr = e;
+      if (e && e.fatalAuth) throw e;
+    }
   }
   throw lastErr || new Error('AI 服务连接失败');
 }
@@ -246,9 +258,9 @@ async function aiAttempt(env, base, key, model, messages, jsonMode, userCfg, opt
   };
   // 推理型模型会把 token 花在思考上，额度小的时候 content 会是空的
   if (!userCfg && env.AI_REASONING_EFFORT) payload.reasoning_effort = env.AI_REASONING_EFFORT;
-  // 单个模型一次调用的超时（毫秒，可用环境变量 AI_TIMEOUT_MS 覆盖）：超时即判失败、顺延链上下一个模型，
-  // 避免未开通/异常的模型让请求无限期挂住、拖死整条批改队列
-  const timeoutMs = Math.max(10000, Number(env.AI_TIMEOUT_MS || 60000) || 60000);
+  // 单个模型一次调用的超时（毫秒，由 aiCall 按总预算分配或环境变量 AI_TIMEOUT_MS 覆盖）：超时即判失败、顺延链上下一个模型，
+  // 避免未开通/异常的模型让请求无限期挂住、拖死整条批改队列或触发 Cloudflare 524
+  const timeoutMs = Math.max(5000, Number(opts.timeoutMs || env.AI_TIMEOUT_MS || 60000) || 60000);
   const send = () => fetch(`${base}/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -272,7 +284,9 @@ async function aiAttempt(env, base, key, model, messages, jsonMode, userCfg, opt
     let detail = '';
     try { detail = (await res.text()).slice(0, 160).replace(/\s+/g, ' '); } catch (_) {}
     if (userCfg && /image|vision|multimodal|图片/i.test(detail)) throw new Error('自选的这个模型不支持图片输入：带照片的批改请换支持视觉的模型，或改用系统内置 API');
-    throw new Error(userCfg ? `自选 API 返回 HTTP ${res.status}${detail ? '：' + detail : ''}` : `AI 服务返回 HTTP ${res.status}`);
+    const err = new Error(userCfg ? `自选 API 返回 HTTP ${res.status}${detail ? '：' + detail : ''}` : `AI 服务返回 HTTP ${res.status}`);
+    if (userCfg && (res.status === 401 || res.status === 403)) err.fatalAuth = true;
+    throw err;
   }
   const body = await res.json();
   let content = body?.choices?.[0]?.message?.content;
@@ -347,6 +361,27 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
+function parseOptionLetters(value) {
+  const trimmed = String(value || '').trim();
+  if (!/^[A-H](?:[A-H,，、\s]*[A-H])?$/i.test(trimmed)) return null;
+  return [...new Set(trimmed.toUpperCase().replace(/[^A-H]/g, '').split(''))].sort().join('');
+}
+
+export function isDeterministicObjective(p) {
+  if (!p || typeof p !== 'object') return false;
+  const givenMax = p.maxScore == null || p.maxScore === '' ? null : Number(p.maxScore);
+  if (givenMax !== null && (!Number.isFinite(givenMax) || givenMax <= 0)) return false;
+  const essay = /^english/.test(str(p.subject)) && ['小作文', '大作文'].includes(p.kind);
+  const max = givenMax !== null ? givenMax : (str(p.answer).trim() || essay ? questionScore(p.subject, p.kind, p.difficulty) : null);
+  const unverified = ['pending', 'needs_review'].includes(p.reviewStatus);
+  const canScore = max !== null && !unverified && (essay || !!str(p.answer).trim());
+  if (!canScore || !isObjectiveKind(p.subject, p.kind) || p.kind === '填空题') return false;
+  const selected = Array.isArray(p.selected) && p.selected.every(x => typeof x === 'string') ? p.selected.join('') : '';
+  const imgs = answerImages(p);
+  if (str(p.work).trim() || imgs.length) return false;
+  return Boolean(parseOptionLetters(str(p.answer)) && parseOptionLetters(selected));
+}
+
 export async function grade(env, p, userCfg = null) {
 const givenMax = p.maxScore == null || p.maxScore === ''? null: Number(p.maxScore);
 if (givenMax!== null && (!Number.isFinite(givenMax) || givenMax <= 0)) throw new Error('满分必须是正数');
@@ -362,8 +397,35 @@ const unverified = ['pending', 'needs_review'].includes(p.reviewStatus);
 const canScore = max!== null &&!unverified && (essay ||!!str(p.answer).trim());
 const objective = isObjectiveKind(p.subject, p.kind);
 const gradeTier = selectGradeTier(p.subject, p.kind, max);
-const letters = value => /^[A-H](?:[A-H,，、\s]*[A-H])?$/i.test(value.trim())? [...new Set(value.toUpperCase().replace(/[^A-H]/g, '').split(''))].sort().join(''): null;
-const expected = letters(str(p.answer)), chosen = letters(selected);
+const expected = parseOptionLetters(str(p.answer)), chosen = parseOptionLetters(selected);
+
+if (canScore && objective && p.kind !== '填空题' && expected && chosen && !str(p.work).trim() && !images.length) {
+  const same = expected === chosen;
+  const score = same ? max : 0;
+  const stepPreview = Array.isArray(p.steps) && p.steps.length
+    ? p.steps.map(x => str(x).trim()).filter(Boolean).slice(0, 3).join('；')
+    : '';
+  return {
+    score, maxScore: max, maxScoreAssumed: maxAssumed,
+    level: same ? '满分' : '待巩固',
+    comments: same
+      ? `作答正确（选 ${chosen}）。${stepPreview ? '核心解析：' + stepPreview : ''}`
+      : `作答 ${chosen} 与参考答案 ${expected} 不符。${stepPreview ? '解析要点：' + stepPreview + '。' : ''}需要分步推导可点下方「深度解析」。`,
+    missing: same ? '' : `正确答案应为 ${expected}`,
+    suggestions: same ? '' : '核对错选选项对应的概念或边界条件，间隔 2–3 天重做巩固。',
+    revised: '',
+    transcript: '',
+    breakdown: [{ point: '客观选项判分', max, score, comment: same ? '选项与参考答案完全一致' : `作答 ${chosen}，参考答案 ${expected}` }],
+    dimensions: {},
+    grammar: [],
+    upgrades: [],
+    grader: 'deterministic',
+    promptVersion: '2026-12-09',
+    gradingVersion: '2.2',
+    gradedAt: new Date().toISOString(),
+    status: 'graded',
+  };
+}
 
 // 阶段一：照片先转写（只转写不评分）。客观题跳过，已有参考答案兜底。
 let transcript = '', illegible = [];
@@ -402,7 +464,7 @@ if (score!== null && (score < 0 || score > max)) { score = Math.max(0, Math.min(
 if (score!== null) score = Math.max(0, Math.min(max, Math.round(score * 2) / 2)); // 给分粒度 0.5 分，对齐阅卷规范
 if (canScore && objective && expected && chosen) {
 // 客观题按考研阅卷口径复核：选择类只认选项字母集合（顺序、空格、大小写不影响），全对满分、错漏 0 分（多选漏选亦 0 分，与政治多选规则一致）；其余按文本相等。
-const lettersOf = (v) => { const m = String(v).toUpperCase().match(/[A-E]/g); return m ? [...new Set(m)].sort().join('') : ''; };
+const lettersOf = (v) => { const m = String(v).toUpperCase().match(/[A-H]/g); return m ? [...new Set(m)].sort().join('') : ''; };
 const le = lettersOf(expected), lc = lettersOf(chosen);
 const same = (le && lc) ? le === lc : String(expected).trim() === String(chosen).trim();
 const expectedScore = same? max: 0;
@@ -428,7 +490,7 @@ upgrades: Array.isArray(out.upgrades)? out.upgrades.slice(0, 6).map(x => ({
 original: str(x && x.original), upgraded: str(x && x.upgraded), note: str(x && x.note),
 })).filter(x => x.original): [],
 promptVersion: '2026-11-26',
-gradingVersion: '2.1',
+gradingVersion: '2.2',
 gradedAt: new Date().toISOString(),
 status: score === null? 'pending': 'graded',
 };
@@ -467,9 +529,9 @@ function summarizeAttempt(obj) {
   return obj;
 }
 export async function handle(request, env, action, params = {}) {
-  const uid = await auth(request,env);
-  if (!uid) return fail(401,'请先登录');
-  if (!env.DB) return fail(503,'数据库未配置');
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return fail(gate.status, gate.error);
+  const uid = gate.uid;
   await touchActivity(env, uid);
   let userCfg = null;
   try { userCfg = userAiConfig(request, env); }
@@ -643,7 +705,7 @@ async function dispatch(request,env,uid,action,params,userCfg) {
         const content = [{type:'text',text:JSON.stringify({pages:run.map(p => ({page:p.page,text:p.text}))})}];
         for (const p of run) if (p.image) { content.push({type:'text',text:`第 ${p.page} 页（图片）`}); content.push({type:'image_url',image_url:{url:p.image}}); }
         { const blocked = await checkQuota(env, await me(), 'extract'); if (blocked) return fail(429, blocked); }
-        let output; try { output = await ai(env,[{role:'system',content:IMPORT_PROMPT},{role:'user',content}],true,userCfg,'cheap',{maxTokens: Math.min(8000, 3000 * run.length)}); } catch(e) { safeLog('attemptGrade_error', { uid, attemptId: fid, questionId: latestQ.id, error: e.message }); return fail(e.message === 'AI 服务未配置' ? 503 : 502,e.message); }
+        let output; try { output = await ai(env,[{role:'system',content:IMPORT_PROMPT},{role:'user',content}],true,userCfg,'cheap',{maxTokens: Math.min(8000, 3000 * run.length)}); } catch(e) { safeLog('libraryExtract_error', { uid, fileId: fid, pages: runPages.join(','), error: e.message }); return fail(e.message === 'AI 服务未配置' ? 503 : 502,e.message); }
         await noteUsage(env, uid, 'extract');
         if (!Array.isArray(output?.items) || output.items.length > 100) return fail(502,'AI 抽题格式无效');
         const rawDrafts = await Promise.all(output.items.map(async (q,index) => normalizeDraft(q,f.subject,runPages,await digest(`${extractionDigest}:${index}`))));
@@ -814,7 +876,39 @@ async function dispatch(request,env,uid,action,params,userCfg) {
       const storedAnswers = await offloadAttemptImages(env, uid, attemptId, b.answers);
       const a={id:attemptId,subject:b.subject,mode:b.mode,questions,answers:storedAnswers,results:{},status:'pending',serverGrade:b.serverGrade===true,...(aiCfg?{aiCfg,aiCfgAt:Date.now()}:{}),createdAt};
       const result=await run(db,'INSERT OR IGNORE INTO platform_attempts VALUES (?,?,?)',uid,a.id,JSON.stringify(a)); if (!changes(result)) return fail(409,'测评 ID 已存在');
-      const pub={...a}; delete pub.aiCfg; delete pub.aiCfgAt; return ok({attempt:pub},201); }
+      const instantStmts = [], instantResults = {};
+      for (const q of questions) {
+        const ans = storedAnswers[q.id];
+        if (!ans || !hasAnswer(a, q.id)) continue;
+        const payload = {
+          question: q.passage ? q.passage + '\n\n' + q.text : q.text,
+          answer: q.answer, steps: q.steps, subject: q.subject, kp: q.kp,
+          kind: q.kind, difficulty: q.difficulty, maxScore: q.maxScore,
+          maxScoreAssumed: q.maxScoreAssumed, reviewStatus: q.reviewStatus,
+          work: ans.work, selected: ans.selected, image: '', images: [],
+        };
+        if (!isDeterministicObjective(payload)) continue;
+        const gradedItem = { questionId: q.id, ...await grade(env, payload, null) };
+        instantResults[q.id] = gradedItem;
+        instantStmts.push(db.prepare('INSERT OR IGNORE INTO platform_results VALUES (?,?,?,?)').bind(uid, a.id, q.id, JSON.stringify(gradedItem)));
+      }
+      if (instantStmts.length) await db.batch(instantStmts);
+      a.results = instantResults;
+      const remainingAfterSubmit = pendingOf(a);
+      if (a.serverGrade === true && !remainingAfterSubmit.length) {
+        await patchAttemptRaw(db, uid, a.id, (raw) => {
+          raw.workerNotified = true; delete raw.workerLease; delete raw.aiCfg; delete raw.aiCfgAt;
+        });
+        await workerInbox(db, uid, a);
+      }
+      const rList = Object.values(instantResults);
+      const pub = {
+        ...a,
+        status: rList.length === questions.length && rList.every(x => x.status === 'graded') ? 'graded' : 'pending',
+        score: rList.reduce((sum, x) => sum + (x.status === 'graded' ? x.score : 0), 0),
+        knownMaxScore: rList.reduce((sum, x) => sum + (x.status === 'graded' ? x.maxScore : 0), 0),
+      };
+      delete pub.aiCfg; delete pub.aiCfgAt; return ok({attempt:pub},201); }
   }
   if (action === 'attempt' && method === 'GET') {const a=await attempt(db,uid,fid,{env}); return a ? ok({attempt:a}) : notFound();}
   if (action === 'attemptGrade' && method === 'POST') {
@@ -839,18 +933,22 @@ async function dispatch(request,env,uid,action,params,userCfg) {
         const latestQ=latest.questions.find(item=>item.id===questionId); if (!latestQ) return fail(400,'题目不存在');
         const done=latest.results[latestQ.id]; if (done?.status==='graded') return ok({result:done,attempt:latest});
 
-        if (!userCfg) { const blocked = await checkQuota(env, await me(), 'grade'); if (blocked) return fail(429, blocked); }
-        const answer=latest.answers[latestQ.id] || {}; const ansImgs=answerImages(answer); let result;
-        try { result={questionId:latestQ.id,...await grade(env,{question:latestQ.passage ? latestQ.passage + '\n\n' + latestQ.text : latestQ.text,answer:latestQ.answer,steps:latestQ.steps,subject:latestQ.subject,kp:latestQ.kp,kind:latestQ.kind,difficulty:latestQ.difficulty,maxScore:latestQ.maxScore,maxScoreAssumed:latestQ.maxScoreAssumed,reviewStatus:latestQ.reviewStatus,work:answer.work,selected:answer.selected,image:ansImgs[0] || '',images:ansImgs}, userCfg)}; }
+        const answer=latest.answers[latestQ.id] || {}; const ansImgs=answerImages(answer);
+        const gradePayload={question:latestQ.passage ? latestQ.passage + '\n\n' + latestQ.text : latestQ.text,answer:latestQ.answer,steps:latestQ.steps,subject:latestQ.subject,kp:latestQ.kp,kind:latestQ.kind,difficulty:latestQ.difficulty,maxScore:latestQ.maxScore,maxScoreAssumed:latestQ.maxScoreAssumed,reviewStatus:latestQ.reviewStatus,work:answer.work,selected:answer.selected,image:ansImgs[0] || '',images:ansImgs};
+        const deterministic=isDeterministicObjective(gradePayload);
+        if (!userCfg && !deterministic) { const blocked = await checkQuota(env, await me(), 'grade'); if (blocked) return fail(429, blocked); }
+        let result;
+        try { result={questionId:latestQ.id,...await grade(env,gradePayload, userCfg)}; }
         catch(e) { safeLog('attemptGrade_error', { uid, attemptId: fid, questionId: latestQ.id, error: e.message }); return fail(e.message === 'AI 服务未配置' ? 503 : 502,e.message); }
-        if (!userCfg) await noteUsage(env, uid, 'grade');
+        if (!userCfg && result.grader !== 'deterministic') await noteUsage(env, uid, 'grade');
         await run(db,"INSERT INTO platform_results VALUES (?,?,?,?) ON CONFLICT(uid,attempt_id,question_id) DO UPDATE SET data=excluded.data WHERE json_extract(platform_results.data, '$.status') != 'graded'",uid,fid,latestQ.id,JSON.stringify(result));
         const finished=await attempt(db,uid,fid,{env});
-        const raw=await (async()=>{ const r=await row(db,'SELECT data FROM platform_attempts WHERE uid=? AND id=?',uid,fid); return r?parse(r.data):null; })();
-        if (raw && raw.serverGrade===true && finished.status==='graded') {
-          raw.workerNotified=true; delete raw.workerLease; delete raw.aiCfg; delete raw.aiCfgAt;
-          await run(db,'UPDATE platform_attempts SET data=? WHERE uid=? AND id=?',JSON.stringify(raw),uid,fid);
-          await workerInbox(db,uid,raw);
+        if (finished.serverGrade===true && finished.status==='graded') {
+          const marked = await patchAttemptRaw(db, uid, fid, (raw) => {
+            if (raw.workerNotified) return false;
+            raw.workerNotified=true; delete raw.workerLease; delete raw.aiCfg; delete raw.aiCfgAt;
+          });
+          if (marked) await workerInbox(db,uid,marked);
         }
         return ok({result:finished.results[latestQ.id],attempt:finished});
       }
@@ -989,11 +1087,49 @@ async function releaseGradeClaim(db, uid, attemptId, questionId, owner) {
  * 通道与额度；自带 API 的套卷用随卷暂存的 aiCfg 批改（不计站点额度），整卷批完即删除
  * aiCfg，且 attempt() 读取时一律剔除、不回传前端。批改/结果写入与 attemptGrade 同路。 */
 const WORKER_LEASE_MS = 12 * 60 * 1000;
+const WORKER_MAX_ERRORS = 3;
 let lastClaimCleanup = 0;
+let lastHeartbeatAt = 0;
 function tokenEq(a, b) {
   if (!a || !b || a.length !== b.length) return false;
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+function hasAnswer(a, qid) {
+  const an = (a.answers || {})[qid] || {};
+  return !!(String(an.work || '').trim() || (Array.isArray(an.selected) && an.selected.length) || an.image || (Array.isArray(an.images) && an.images.length) || (Array.isArray(an.imageRefs) && an.imageRefs.length));
+}
+function pendingOf(a) {
+  return (a.questions || []).map(q => q.id).filter(qid => {
+    if (!hasAnswer(a, qid)) return false;
+    const st = a.results?.[qid]?.status;
+    return st !== 'graded' && st !== 'failed';
+  });
+}
+async function patchAttemptRaw(db, uid, aid, mutate) {
+  for (let i = 0; i < 4; i++) {
+    const r = await row(db, 'SELECT data FROM platform_attempts WHERE uid=? AND id=?', uid, aid);
+    if (!r) return null;
+    let raw; try { raw = parse(r.data); } catch { return null; }
+    if (mutate(raw) === false) return null;
+    const res = await run(db, 'UPDATE platform_attempts SET data=? WHERE uid=? AND id=? AND data=?', JSON.stringify(raw), uid, aid, r.data);
+    if (changes(res)) return raw;
+  }
+  return null;
+}
+async function recordWorkerHeartbeat(env, info = {}, force = false) {
+  const now = Date.now();
+  if (!force && now - lastHeartbeatAt < 30000) return;
+  lastHeartbeatAt = now;
+  const payload = {
+    at: now,
+    host: str(info.host).slice(0, 64) || '',
+    version: str(info.version).slice(0, 24) || '2.0',
+    activeJobs: Number.isFinite(Number(info.activeJobs)) ? Math.max(0, Math.floor(Number(info.activeJobs))) : 0,
+    gradedTotal: Number.isFinite(Number(info.gradedTotal)) ? Math.max(0, Math.floor(Number(info.gradedTotal))) : 0,
+    errorTotal: Number.isFinite(Number(info.errorTotal)) ? Math.max(0, Math.floor(Number(info.errorTotal))) : 0,
+  };
+  await setMeta(env, 'worker_heartbeat', JSON.stringify(payload)).catch(() => {});
 }
 async function workerInbox(db, uid, a) {
   const mid = 'g' + a.id;
@@ -1016,12 +1152,14 @@ export async function handleWorker(request, env) {
   if (!b || typeof b.action !== 'string') return fail(400, '请求格式无效');
   const db = await database(env);
   const loadRaw = async (uid, aid) => { const r = await row(db, 'SELECT data FROM platform_attempts WHERE uid=? AND id=?', uid, aid); return r ? parse(r.data) : null; };
-  const saveRaw = (uid, a) => run(db, 'UPDATE platform_attempts SET data=? WHERE uid=? AND id=?', JSON.stringify(a), uid, a.id);
-  const hasAnswer = (a, qid) => { const an = (a.answers || {})[qid] || {}; return !!(String(an.work || '').trim() || (Array.isArray(an.selected) && an.selected.length) || an.image || (Array.isArray(an.images) && an.images.length) || (Array.isArray(an.imageRefs) && an.imageRefs.length)); };
-  const pendingOf = (a) => a.questions.map(q => q.id).filter(qid => hasAnswer(a, qid) && !(a.results[qid] && a.results[qid].status === 'graded'));
 
+  if (b.action === 'heartbeat') {
+    await recordWorkerHeartbeat(env, b, true);
+    return ok({ serverTime: Date.now() });
+  }
   if (b.action === 'claim') {
     const now = Date.now();
+    await recordWorkerHeartbeat(env, b.meta || b, false);
     if (now - lastClaimCleanup > 60 * 1000) {
       await run(db,'DELETE FROM platform_grading_claims WHERE expires_at < ?',now).catch(()=>{});
       lastClaimCleanup = now;
@@ -1036,13 +1174,23 @@ export async function handleWorker(request, env) {
          AND (json_extract(data,'$.workerLease') IS NULL OR CAST(json_extract(data,'$.workerLease') AS INTEGER) < ?)
        ORDER BY rowid ASC LIMIT 200`,
       now - WORKER_LEASE_MS);
+    const resultsByKey = new Map();
+    const uniqueAids = [...new Set(rows.map(r => r.id))];
+    for (let i = 0; i < uniqueAids.length; i += 80) {
+      const chunk = uniqueAids.slice(i, i + 80);
+      const rrows = await all(db, `SELECT uid,attempt_id,question_id,data FROM platform_results WHERE attempt_id IN (${chunk.map(() => '?').join(',')})`, ...chunk);
+      for (const rr of rrows) {
+        const key = `${rr.uid}\0${rr.attempt_id}`;
+        if (!resultsByKey.has(key)) resultsByKey.set(key, {});
+        try { resultsByKey.get(key)[rr.question_id] = parse(rr.data); } catch {}
+      }
+    }
     for (const r of rows) {
       let raw; try { raw = parse(r.data); } catch { continue; }
       if (!raw || raw.serverGrade !== true || !Array.isArray(raw.questions)) continue;
       const before = r.data;
       scrubExpiredAiCfg(raw, now);
-      const full = await attempt(db, r.uid, r.id, { scrub: false }); if (!full) continue;
-      const pending = pendingOf(full);
+      const pending = pendingOf({ ...raw, results: resultsByKey.get(`${r.uid}\0${r.id}`) || {} });
       if (!pending.length) {
         // 已全部批完但完成消息还没发（可能是在页面里批完的）：先 CAS 打戳，成功后再发消息。
         if (!raw.workerNotified) {
@@ -1064,32 +1212,67 @@ export async function handleWorker(request, env) {
   if (b.action === 'grade') {
     const uid = str(b.uid), aid = str(b.attemptId), qid = str(b.questionId);
     const owner = await acquireGradeClaim(db, uid, aid, qid);
-    if (!owner) return ok({ blocked: '该题正在由其他通道批改，稍后重试' });
+    if (!owner) return ok({ claimedByOther: true });
     try {
       const a = await attempt(db, uid, aid, { env }); if (!a) return notFound();
       const q = a.questions.find(x => x.id === qid); if (!q) return fail(400, '题目不存在');
       const prior = a.results[qid]; if (prior && prior.status === 'graded') return ok({ result: prior, remaining: pendingOf(a).length });
       const raw0 = await loadRaw(uid, aid);
       const userCfg = activeAiCfg(raw0);
-      if (raw0 && scrubExpiredAiCfg(raw0)) await saveRaw(uid, raw0);
-      if (!userCfg) { const user = await row(db, 'SELECT * FROM users WHERE id=?', uid); const blocked = await checkQuota(env, user, 'grade'); if (blocked) return ok({ blocked }); }
-      const answer = a.answers[qid] || {}; const ansImgs = answerImages(answer); let result;
-      try { result = { questionId: qid, ...await grade(env, { question: q.passage ? q.passage + '\n\n' + q.text : q.text, answer: q.answer, steps: q.steps, subject: q.subject, kp: q.kp, kind: q.kind, difficulty: q.difficulty, maxScore: q.maxScore, maxScoreAssumed: q.maxScoreAssumed, reviewStatus: q.reviewStatus, work: answer.work, selected: answer.selected, image: ansImgs[0] || '', images: ansImgs }, userCfg) }; }
-      catch (e) { return fail(e.message === 'AI 服务未配置' ? 503 : 502, e.message); }
-      if (!userCfg) await noteUsage(env, uid, 'grade');
+      if (raw0 && scrubExpiredAiCfg(raw0)) {
+        await patchAttemptRaw(db, uid, aid, (raw) => { return scrubExpiredAiCfg(raw); });
+      }
+      const answer = a.answers[qid] || {}; const ansImgs = answerImages(answer);
+      const gradePayload = { question: q.passage ? q.passage + '\n\n' + q.text : q.text, answer: q.answer, steps: q.steps, subject: q.subject, kp: q.kp, kind: q.kind, difficulty: q.difficulty, maxScore: q.maxScore, maxScoreAssumed: q.maxScoreAssumed, reviewStatus: q.reviewStatus, work: answer.work, selected: answer.selected, image: ansImgs[0] || '', images: ansImgs };
+      const deterministic = isDeterministicObjective(gradePayload);
+      if (!userCfg && !deterministic) { const user = await row(db, 'SELECT * FROM users WHERE id=?', uid); const blocked = await checkQuota(env, user, 'grade'); if (blocked) return ok({ blocked }); }
+      let result;
+      try { result = { questionId: qid, ...await grade(env, gradePayload, userCfg) }; }
+      catch (e) {
+        let permFailed = false;
+        await patchAttemptRaw(db, uid, aid, (raw) => {
+          raw.workerLease = Date.now();
+          raw.workerErrors = raw.workerErrors || {};
+          raw.workerErrors[qid] = (Number(raw.workerErrors[qid]) || 0) + 1;
+          if (raw.workerErrors[qid] >= WORKER_MAX_ERRORS) permFailed = true;
+        });
+        if (permFailed) {
+          const failedRes = { questionId: qid, status: 'failed', error: String(e.message || '批改失败').slice(0, 200), failedAt: new Date().toISOString(), gradingVersion: '2.2' };
+          await run(db, "INSERT INTO platform_results VALUES (?,?,?,?) ON CONFLICT(uid,attempt_id,question_id) DO UPDATE SET data=excluded.data WHERE json_extract(platform_results.data, '$.status') != 'graded'", uid, aid, qid, JSON.stringify(failedRes));
+          const afterErr = await attempt(db, uid, aid);
+          if (afterErr && !pendingOf(afterErr).length) {
+            const finalized = await patchAttemptRaw(db, uid, aid, (raw) => {
+              if (raw.workerNotified) return false;
+              raw.workerNotified = true; delete raw.workerLease; delete raw.aiCfg; delete raw.aiCfgAt;
+            });
+            if (finalized) await workerInbox(db, uid, finalized);
+          }
+        }
+        return fail(e.message === 'AI 服务未配置' ? 503 : 502, e.message, permFailed ? { permanentFailure: true } : {});
+      }
+      if (!userCfg && result.grader !== 'deterministic') await noteUsage(env, uid, 'grade');
       await run(db, "INSERT INTO platform_results VALUES (?,?,?,?) ON CONFLICT(uid,attempt_id,question_id) DO UPDATE SET data=excluded.data WHERE json_extract(platform_results.data, '$.status') != 'graded'", uid, aid, qid, JSON.stringify(result));
       const latest = await attempt(db, uid, aid);
       const remaining = pendingOf(latest).length;
-      const raw = await loadRaw(uid, aid);
-      if (raw) { raw.workerLease = Date.now(); if (!remaining) { delete raw.aiCfg; delete raw.aiCfgAt; } await saveRaw(uid, raw); }
+      if (!remaining) {
+        const finalized = await patchAttemptRaw(db, uid, aid, (raw) => {
+          if (raw.workerNotified) return false;
+          raw.workerNotified = true; delete raw.workerLease; delete raw.aiCfg; delete raw.aiCfgAt;
+        });
+        if (finalized) await workerInbox(db, uid, finalized);
+      } else {
+        await patchAttemptRaw(db, uid, aid, (raw) => { raw.workerLease = Date.now(); });
+      }
       return ok({ result: latest.results[qid], remaining });
     } finally {
       await releaseGradeClaim(db, uid, aid, qid, owner);
     }
   }
   if (b.action === 'release') {
-    const raw = await loadRaw(str(b.uid), str(b.attemptId));
-    if (raw && raw.workerLease) { delete raw.workerLease; await saveRaw(str(b.uid), raw); }
+    await patchAttemptRaw(db, str(b.uid), str(b.attemptId), (raw) => {
+      if (!raw.workerLease) return false;
+      delete raw.workerLease;
+    });
     return ok({});
   }
   return fail(400, '未知 action');

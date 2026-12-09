@@ -421,5 +421,15 @@ function renderQuestions() {
 }
 
 /* ---------------- 初始化 ---------------- */
-try { await AtlasUser.ready; try { const out = await AtlasUser.json('/api/subjects'); (out.subjects || []).forEach(sub => { mySubjects[sub.id] = sub.name; addSubjectOption(sub); }); } catch (_) {}
-  await refresh(); } catch (err) { message(err.message); }
+try {
+  await AtlasUser.ready;
+  try { const out = await AtlasUser.json('/api/subjects'); (out.subjects || []).forEach(sub => { mySubjects[sub.id] = sub.name; addSubjectOption(sub); }); } catch (_) {}
+  await refresh();
+} catch (err) {
+  const isAuth = err && (err.status === 401 || /登录/.test(err.message || ''));
+  const html = isAuth
+    ? '<p class="lib-guest">需要登录后才能上传资料、使用 AI 抽题和管理个人题库。<a class="btn" href="login.html?next=%2Flibrary.html">立即登录 / 注册 →</a></p>'
+    : `<p>${esc(err && err.message ? err.message : '加载失败，请刷新重试')}</p>`;
+  message(isAuth ? '当前未登录：登录后即可使用资料上传与 AI 抽题功能。' : err.message);
+  ['#files', '#pool', '#questions'].forEach(sel => { const el = $(sel); if (el) el.innerHTML = html; });
+}

@@ -32,20 +32,24 @@
       Object.keys(rec).forEach(function (w) { var r = rec[w]; if (r && (r.d || 0) <= now && (r.l || 0) < 5) n++; });
       rows.push(row('单词复习', n ? n + ' 个单词到期' : '暂无到期单词', 'vocab.html', '去背单词'));
     } catch (e) {}
-    try {
-      var data = await window.AtlasUser.json('/api/attempts', 'GET');
-      var list = (data.attempts || []).filter(function (a) { return a && a.createdAt; })
-        .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
-      if (!list.length) {
-        rows.push(row('套卷 / 模考', '还没做过整套卷', 'practice.html', '去做一套'));
-      } else {
-        var last = list[list.length - 1], d = new Date(last.createdAt);
-        var today = new Date().toDateString() === d.toDateString();
-        rows.push(row('套卷 / 模考',
-          (today ? '今日已完成一套' : '上次是 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日') + '，共 ' + list.length + ' 套',
-          today ? 'analytics.html' : 'practice.html', today ? '看分析' : '再做一套'));
-      }
-    } catch (e) {}
+    if (!window.AtlasUser.guest) {
+      try {
+        var data = await window.AtlasUser.json('/api/attempts', 'GET');
+        var list = (data.attempts || []).filter(function (a) { return a && a.createdAt; })
+          .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
+        if (!list.length) {
+          rows.push(row('套卷 / 模考', '还没做过整套卷', 'practice.html', '去做一套'));
+        } else {
+          var last = list[list.length - 1], d = new Date(last.createdAt);
+          var today = new Date().toDateString() === d.toDateString();
+          rows.push(row('套卷 / 模考',
+            (today ? '今日已完成一套' : '上次是 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日') + '，共 ' + list.length + ' 套',
+            today ? 'analytics.html' : 'practice.html', today ? '看分析' : '再做一套'));
+        }
+      } catch (e) {}
+    } else {
+      rows.push(row('套卷 / 模考', '游客可先试刷真题，登录后同步记录与 AI 批改', 'practice.html', '去刷真题'));
+    }
     if (!rows.length) return;
     card.innerHTML = '<div class="thead"><b>今日任务</b><button type="button" id="todayClose" aria-label="关闭">×</button></div>' + rows.join('');
     card.hidden = false;

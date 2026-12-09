@@ -1,13 +1,23 @@
 #!/bin/bash
-# 在 ECS 上安装/更新批改 worker。用法：bash install.sh <worker令牌>
+# 在 ECS 上安装或无缝升级批改 worker。
+# 首次安装：bash install.sh <worker令牌> [站点地址]
+# 原地升级：bash install.sh（自动复用现有 /opt/atlas-worker/worker.env）
 set -e
-TOKEN="${1:?用法: bash install.sh <worker令牌>}"
+ENV_FILE=/opt/atlas-worker/worker.env
+TOKEN="${1:-}"
+SITE="${2:-}"
 SRC=/opt/atlas-src
 if [ -d "$SRC/.git" ]; then git -C "$SRC" pull --ff-only; else rm -rf "$SRC"; git clone --depth 1 https://github.com/GGbond-god5/kaoyan-atlas-pages.git "$SRC"; fi
 mkdir -p /opt/atlas-worker
 cp "$SRC/worker/atlas-worker.mjs" /opt/atlas-worker/
-printf 'ATLAS_SITE=https://kaoyan-atlas-pages.pages.dev\nATLAS_WORKER_TOKEN=%s\n' "$TOKEN" > /opt/atlas-worker/worker.env
-chmod 600 /opt/atlas-worker/worker.env
+if [ -n "$TOKEN" ]; then
+  SITE="${SITE:-https://kaoyan-atlas-pages.pages.dev}"
+  printf 'ATLAS_SITE=%s\nATLAS_WORKER_TOKEN=%s\n' "$SITE" "$TOKEN" > "$ENV_FILE"
+  chmod 600 "$ENV_FILE"
+elif [ ! -f "$ENV_FILE" ]; then
+  echo "首次安装请传入令牌：bash install.sh <worker令牌> [站点地址]" >&2
+  exit 1
+fi
 NODE_BIN="$(command -v node || true)"
 if [ -z "$NODE_BIN" ] && [ -x /usr/local/bin/node ]; then NODE_BIN=/usr/local/bin/node; fi
 if [ -z "$NODE_BIN" ]; then echo "未找到 Node.js，请先安装 Node 18+"; exit 1; fi

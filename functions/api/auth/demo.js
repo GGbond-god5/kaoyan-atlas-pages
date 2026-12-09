@@ -2,7 +2,7 @@
 // 每次进入都会把体验数据重置为一份完整档案；受 DEMO_LOGIN 开关与每 IP 小时限流保护。
 import { ok, fail, publicUser, clientIp } from '../../_lib/http.js';
 import { demoVisitAllowed, seedDemoAccount, DEMO_PHONE } from '../../_lib/demo.js';
-import { signSession, sessionCookie, isSecureRequest } from '../../_lib/security.js';
+import { signSession, sessionCookie, isSecureRequest, normalizedSessionVersion } from '../../_lib/security.js';
 import { getUser, touchLogin } from '../../_lib/db.js';
 
 export async function onRequestPost({ request, env }) {
@@ -25,10 +25,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   await touchLogin(env, DEMO_PHONE);
-  const token = await signSession({ uid: user.id, phone: user.phone }, env.SESSION_SECRET);
   const fresh = await getUser(env, DEMO_PHONE);
+  const active = fresh || user;
+  const token = await signSession(
+    { uid: active.id, phone: active.phone, sessionVersion: normalizedSessionVersion(active.session_version) },
+    env.SESSION_SECRET
+  );
   return ok(
-    { user: publicUser(fresh || user), token, demo: true },
+    { user: publicUser(active), token, demo: true },
     200,
     { 'Set-Cookie': sessionCookie(token, isSecureRequest(request)) }
   );

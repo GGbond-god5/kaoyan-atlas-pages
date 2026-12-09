@@ -4,6 +4,7 @@ export function ownsUserObjectKey(uid, key) {
   return key === `avatars/${uid}` ||
     key.startsWith(`library/${uid}/`) ||
     key.startsWith(`library-tmp/${uid}/`) ||
+    key.startsWith(`attempts/${uid}/`) ||
     key.startsWith(`${uid}/`) ||
     key.startsWith(`${uid}-`);
 }

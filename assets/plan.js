@@ -55,17 +55,24 @@
   }
 
   async function fetchProfile() {
-    if (window.ATLAS_CONTEST) { // 参赛版无后端：用演示档案（profile-boot 提供），否则计划卡在游客模式不生成
-      try { var pc = window.ATLAS_PROFILE || (window.__profilePromise ? (await window.__profilePromise).profile : null); if (pc) return pc; } catch (e) {}
+    if (window.ATLAS_PROFILE) return window.ATLAS_PROFILE;
+    if (window.AtlasUser && window.AtlasUser.ready) {
+      var u = await window.AtlasUser.ready.catch(function () { return null; });
+      if (!u) return null;
+    }
+    if (window.__profilePromise) {
+      try { var cached = await window.__profilePromise; if (cached && cached.profile) return cached.profile; } catch (e) {}
     }
     try {
       var r = await fetch('/api/profile', { credentials: 'include' });
+      if (!r.ok) return null;
       var j = await r.json();
       return j.profile || null;
     } catch (e) { return null; }
   }
   async function fetchWeakness(subjects) {
     var w = {};
+    if (window.AtlasUser && window.AtlasUser.guest) return w;
     try {
       var data = await window.AtlasUser.json('/api/attempts', 'GET');
       var latest = {};
@@ -289,17 +296,20 @@
     if (railEl) railEl.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true }); /* 栏内滚轮只滚边栏，不触发图谱缩放 */
     /* 整栏收起/展开：收起后右缘只留 #railTab 竖排小按键，状态跨日保留 */
     var railTab = document.getElementById('railTab');
-    function setRailCollapsed(on) {
-      try { localStorage.setItem('atlas.rail.collapsed', on ? '1' : '0'); } catch (e) {}
+    function setRailCollapsed(on, persist) {
+      if (persist !== false) {
+        try { localStorage.setItem('atlas.rail.collapsed', on ? '1' : '0'); } catch (e) {}
+      }
       if (railEl) railEl.style.display = on ? 'none' : '';
       if (railTab) railTab.hidden = !on;
     }
     var railHideBtn = document.getElementById('railHide');
-    if (railHideBtn) railHideBtn.addEventListener('click', function () { setRailCollapsed(true); });
-    if (railTab) railTab.addEventListener('click', function () { setRailCollapsed(false); });
-    var railCollapsed = false;
-    try { railCollapsed = localStorage.getItem('atlas.rail.collapsed') === '1'; } catch (e) {}
-    setRailCollapsed(railCollapsed);
+    if (railHideBtn) railHideBtn.addEventListener('click', function () { setRailCollapsed(true, true); });
+    if (railTab) railTab.addEventListener('click', function () { setRailCollapsed(false, true); });
+    var savedRail = null;
+    try { savedRail = localStorage.getItem('atlas.rail.collapsed'); } catch (e) {}
+    var railCollapsed = savedRail != null ? savedRail === '1' : window.innerWidth < 1280;
+    setRailCollapsed(railCollapsed, false);
     var dock = document.getElementById('planDock');
     var home = document.getElementById('homeCards');
     var mq = window.matchMedia('(min-width: 761px)');

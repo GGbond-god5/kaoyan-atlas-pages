@@ -3,8 +3,7 @@
 // POST /api/auth/beta { code } → 校验内测码并把账号升为内测版（一码一号，原子占用防并发）。
 // 内测码由管理台生成（/api/admin action=betaCodes.create）；演示账号不配码，保持普通版。
 import { ok, fail, readJson } from "../../_lib/http.js";
-import { currentSession } from "../../_lib/security.js";
-import { getUser } from "../../_lib/db.js";
+import { resolveActiveSession } from "../../_lib/security.js";
 import {
   ensureLayer1,
   effectiveEdition,
@@ -18,13 +17,10 @@ import {
 const CODE_FORMAT = /^ATLAS-[A-Z0-9]{6}-[A-Z0-9]{6}$/;
 
 async function currentUser(request, env) {
-  const session = await currentSession(request, env).catch(() => null);
-  if (!session) return { error: fail(401, "请先登录") };
   await ensureLayer1(env).catch(() => {});
-  const user = await getUser(env, session.phone).catch(() => null);
-  if (!user) return { error: fail(401, "账号不存在，请重新登录") };
-  if (user.banned) return { error: fail(403, "账号已被封禁") };
-  return { user };
+  const gate = await resolveActiveSession(request, env);
+  if (!gate.uid) return { error: fail(gate.status, gate.error) };
+  return { user: gate.user };
 }
 
 export async function onRequestGet({ request, env }) {

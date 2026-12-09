@@ -117,6 +117,10 @@
 
   async function loadUserNotes(force) {
     if (userLoaded && !force) return;
+    if (window.AtlasUser && window.AtlasUser.ready) {
+      const u = await window.AtlasUser.ready.catch(() => null);
+      if (!u) return;
+    }
     try {
       const res = await fetch("/api/notes", { credentials: "include" });
       if (!res.ok) return;
