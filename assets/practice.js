@@ -18,8 +18,15 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\n/g, "<br>");
-  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const MATH_SPAN_RE = /(\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
+  const BOLD_RE = /\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g;
+  const fmtText = (s, withBr) => String(s == null ? "" : s).split(MATH_SPAN_RE).map((part, i) => {
+    if (i % 2 === 1) return esc(part);
+    const b = esc(part).replace(BOLD_RE, "<strong>$1</strong>");
+    return withBr ? b.replace(/\n/g, "<br>") : b;
+  }).join("");
+  const fmt = s => fmtText(s, true);
+  const inline = s => fmtText(s, false);
   const blank = n => `<span class="cloze-blank"><span class="cloze-num">${n}</span></span>`;
   function withBlanks(html) {
     return html.replace(/(^|[\s(（\[>])(\d{1,2})\s*[.．]?(?=$|[\s)）\]<,，;；:：])/g, (m, pre, n) => {

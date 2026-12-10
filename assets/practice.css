@@ -422,6 +422,7 @@ html.atlas-app #gradePill { bottom: 84px; }
 .blank-tab.on{background:#B8860B;border-color:#B8860B;color:#fff;font-weight:700}
 .blank-tip{font-size:11.5px;color:#8A8172;margin:-4px 0 8px;line-height:1.5}
 .ssteps .katex-display,.sans .katex-display,.ai-result .katex-display{margin:.45em 0;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ssteps .katex-display>.katex,.sans .katex-display>.katex,.ai-result .katex-display>.katex{text-align:left}
 .blank-tool{border:1px solid #D9CFB4;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px;color:#17161A}
 .blank-tool:active{background:#FBF3E2}
 .blank-preview{font-size:14px;line-height:1.8;color:#4A4232;background:#FFFDF6;border:1px dashed #D9CFB4;border-radius:8px;padding:8px 10px;margin-bottom:10px}

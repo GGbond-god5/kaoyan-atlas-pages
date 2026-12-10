@@ -43,6 +43,7 @@
 .wb-ans-line { margin-bottom: 4px; }
 .wb-steps p { margin: 3px 0; line-height: 1.7; color: #3d382e; }
 .wb-steps .katex-display, .wb-answer .katex-display { margin: 0.45em 0; text-align: left; overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+.wb-steps .katex-display > .katex, .wb-answer .katex-display > .katex { text-align: left; }
 
 @media print {
   header.top, .wb-toolbar, .wb-tabs, .wb-actions, #wbPrint, #wbDownload, .hub-wrap, .account-hub, #planCard { display: none !important; }

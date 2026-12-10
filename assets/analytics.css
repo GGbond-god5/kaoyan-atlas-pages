@@ -93,3 +93,4 @@
 .ad-pill{display:inline-block;padding:2px 9px;border-radius:99px;background:#FBF7EA;border:1px solid #E7DFC9;color:#6B6152;font-size:12px}
 .ad-warn{margin-top:8px;padding:7px 10px;border-radius:8px;background:#FBF0D3;border:1px solid #E3C878;color:#7A5610;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ad-sec .katex-display{margin:.45em 0;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.ad-sec .katex-display>.katex{text-align:left}
