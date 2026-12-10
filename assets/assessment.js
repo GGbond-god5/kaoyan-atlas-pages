@@ -1,7 +1,51 @@
 (function () {
   "use strict";
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-  function renderModuleMastery(host, questions, results, SA, subject) {
+  let radarUid = 0;
+  function buildRadarSvg(dimensions, ariaLabel) {
+    const uid = ++radarUid;
+    const N = dimensions.length;
+    const cx = 160, cy = 150, R = 92;
+    const angleOf = i => Math.PI * 2 * i / N - Math.PI / 2;
+    const pt = (i, r) => [cx + r * Math.cos(angleOf(i)), cy + r * Math.sin(angleOf(i))];
+    const ring = f => `<polygon points="${dimensions.map((d, i) => pt(i, R * f).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="${f === 1 ? "rgba(255,253,247,.65)" : "none"}" stroke="${f === 0.5 || f === 1 ? "#CFC3AD" : "#E5DCCB"}" stroke-width="${f === 1 ? "1.2" : "1"}"/>`;
+    const axes = dimensions.map((d, i) => {
+      const [x, y] = pt(i, R);
+      return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#DED3BF" stroke-width="1"/>`;
+    }).join("");
+    const ringTicks = [50, 100].map(p => `<text x="${cx + 4}" y="${(cy - R * (p / 100) + 10).toFixed(1)}" font-size="8.5" fill="#9E927E">${p}%</text>`).join("");
+    const ratioOf = d => d.max ? Math.max(0, Math.min(1, d.score / d.max)) : 0;
+    const covered = dimensions.filter(d => d.max).length;
+    const positions = dimensions.map((d, i) => pt(i, R * ratioOf(d)));
+    const gid = `atlasRadarGrad${uid}`;
+    const defs = `<defs><radialGradient id="${gid}" cx="50%" cy="50%" r="60%"><stop offset="0%" stop-color="#C84B3E" stop-opacity=".16"/><stop offset="100%" stop-color="#A8342A" stop-opacity=".38"/></radialGradient></defs>`;
+    const polygon = covered >= 3 ? `<polygon points="${positions.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="url(#${gid})" stroke="#A8342A" stroke-width="2" stroke-linejoin="round"/>` : "";
+    const sectors = covered > 0 && covered < 3 ? dimensions.map((d, i) => {
+      const ratio = ratioOf(d); if (!ratio) return "";
+      const angle = angleOf(i), a0 = angle - Math.PI / N, a1 = angle + Math.PI / N, r = Math.max(12, R * ratio);
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      return `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="url(#${gid})" stroke="#A8342A" stroke-width="1.6"/>`;
+    }).join("") : "";
+    const dots = dimensions.map((d, i) => {
+      if (!d.max) return "";
+      const [x, y] = positions[i];
+      const pct = Math.round(ratioOf(d) * 100);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="#A8342A" stroke="#FFFDF7" stroke-width="1.8" data-dim-idx="${i}"><title>${esc(d.name)}：${pct}%</title></circle>`;
+    }).join("");
+    const labels = dimensions.map((d, i) => {
+      const ang = angleOf(i);
+      const cos = Math.cos(ang);
+      const anchor = Math.abs(cos) < 0.25 ? "middle" : (cos > 0 ? "start" : "end");
+      const [lx, ly] = pt(i, R + (Math.abs(cos) < 0.25 ? 20 : 14));
+      const pctStr = d.max ? `${Math.round(ratioOf(d) * 100)}%` : "待测";
+      const pctColor = !d.max ? "#9B8F7C" : ratioOf(d) >= 0.8 ? "#2F6B3E" : ratioOf(d) >= 0.5 ? "#8A6414" : "#A8342A";
+      return `<text x="${lx.toFixed(1)}" y="${(ly - 4).toFixed(1)}" font-size="11" font-weight="600" text-anchor="${anchor}" fill="#4A4436" data-dim-idx="${i}">${esc(d.short || d.name)}</text>` +
+        `<text x="${lx.toFixed(1)}" y="${(ly + 10).toFixed(1)}" font-size="10.5" font-weight="700" text-anchor="${anchor}" fill="${pctColor}" data-dim-idx="${i}">${pctStr}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 320 300" width="300" height="282" role="img" aria-label="${esc(ariaLabel)}">${defs}${ring(0.25)}${ring(0.5)}${ring(0.75)}${ring(1)}${axes}${ringTicks}${sectors}${polygon}${dots}${labels}</svg>`;
+  }
+  function renderModuleMastery(host, questions, results, SA, subject, opts) {
     // 学情分析学科定制雷达：维度是本科目的内容模块（数学按章组、英语按题型、政治按板块、807 按力学模块，
     // 定义在 assets/subject-analytics.js），取数口径见各科 radarNote；与批改的能力维度评分（过程指标）分开，不混用。
     const cfg = SA.config(subject);
@@ -46,31 +90,36 @@
         if (dn && byName[dn]) { const d = byName[dn]; d.count++; if (graded) { d.graded++; d.score += Number(result.score); d.max += Number(result.maxScore); } }
       }
     });
-    const N = dimensions.length;
-    const angleOf = i => Math.PI * 2 * i / N - Math.PI / 2;
-    const pt = (i, r) => [100 + r * Math.cos(angleOf(i)), 100 + r * Math.sin(angleOf(i))];
-    const ring = r => `<polygon points="${dimensions.map((d, i) => pt(i, r).map(v => v.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="#cbbba7"/>`;
-    const axes = dimensions.map((d, i) => { const [x, y] = pt(i, 80); return `<line x1="100" y1="100" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#cbbba7"/>`; }).join("");
-    const ratioOf = d => d.max ? Math.max(0, Math.min(1, d.score / d.max)) : 0;
-    const covered = dimensions.filter(d => d.max).length;
-    const positions = dimensions.map((d, i) => pt(i, 80 * ratioOf(d)));
-    const polygon = covered >= 3 ? `<polygon points="${positions.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" fill="#ad493d55" stroke="#a53b30"/>` : "";
-    const sectors = covered > 0 && covered < 3 ? dimensions.map((d, i) => {
-      const ratio = ratioOf(d); if (!ratio) return "";
-      const angle = angleOf(i), a0 = angle - Math.PI / N, a1 = angle + Math.PI / N, r = Math.max(10, 80 * ratio);
-      const x0 = 100 + r * Math.cos(a0), y0 = 100 + r * Math.sin(a0);
-      const x1 = 100 + r * Math.cos(a1), y1 = 100 + r * Math.sin(a1);
-      return `<path d="M100,100 L${x0.toFixed(1)},${y0.toFixed(1)} A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="#ad493d55" stroke="#a53b30"/>`;
-    }).join("") : "";
-    const dots = covered >= 3 ? positions.map(([x, y], i) => dimensions[i].max ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#a53b30"/>` : "").join("") : "";
-    const labels = dimensions.map((d, i) => {
-      const [x, y] = pt(i, 92);
-      return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="7.5" text-anchor="middle" dominant-baseline="middle" fill="#8a7d6b">${esc(d.short)}</text>`;
-    }).join("");
     const fmt = v => Math.round(v * 10) / 10;
-    const basis = v => v.max ? `已评分 ${v.graded} 题，${fmt(v.score)} / ${fmt(v.max)} 分（${Math.round(v.score / v.max * 100)}%）` : "待评估（没有可计分结果）";
+    const basis = v => v.max ? `已评分 ${v.graded} 题 · ${fmt(v.score)}/${fmt(v.max)} 分（${Math.round(v.score / v.max * 100)}%）` : "待评估";
     const list = [...topics.entries()];
-    host.innerHTML = `<h3>能力与知识点覆盖</h3><button type="button" id="masteryOpen">查看能力与知识点图</button><dialog id="masteryDialog"><h3>能力与知识点依据</h3><p>雷达按学科定制：${esc(cfg.name)}采用「${dimensions.map(d => d.name).join("、")}」六个内容维度，各科互不串扰。${esc(cfg.radarNote)}面积越大表示该维度得分比例越高；至少 3 个维度有已评分数据时画雷达面积，不足时用扇形面积展示。实际覆盖 ${questions.length} 题。</p><svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="${esc(cfg.name)}学科雷达图，详细题数与得分见文字">${ring(80)}${ring(40)}${axes}${sectors}${polygon}${dots}${labels}</svg><ol>${dimensions.map(d => `<li><b>${esc(d.name)}</b>：覆盖 ${d.count} 题；${basis(d)}</li>`).join("")}</ol><h3>知识点掌握</h3><ul>${list.map(([name,v]) => `<li>${esc(name)}：覆盖 ${v.count} 题；${basis(v)}${v.max ? `<div role="img" aria-label="得分比例 ${Math.round(v.score/v.max*100)}%" style="height:6px;max-width:220px;background:#eadfd1"><div style="height:100%;width:${Math.max(0,Math.min(100,v.score/v.max*100))}%;background:#a53b30"></div></div>` : ""}</li>`).join("")}</ul><button type="button" id="masteryClose">关闭</button></dialog>`;
+    const svg = buildRadarSvg(dimensions, `${cfg.name}学科雷达图，详细题数与得分见文字`);
+    if (opts && opts.inline) {
+      host.innerHTML = `<div class="am-card">` +
+        `<div class="am-head"><h3>${esc(cfg.name)} · 六维模块能力雷达</h3><small>覆盖 ${questions.length} 题 · 悬停雷达节点查看对应维度</small></div>` +
+        `<div class="am-grid">` +
+          `<div class="am-radar">${svg}<p class="sub" style="margin:6px 0 0;font-size:12px;text-align:center">${esc(cfg.radarNote)}</p></div>` +
+          `<div class="am-list">${dimensions.map((d, i) => {
+            const p = d.max ? Math.round(Math.max(0, Math.min(1, d.score / d.max)) * 100) : 0;
+            return `<div class="am-dim" data-dim-idx="${i}"><div class="am-dim-top"><b>${esc(d.name)}</b><span>覆盖 ${d.count} 题 · ${basis(d)}</span></div>` +
+              `<div class="am-dim-bar"><i style="width:${d.max ? p : 0}%"></i></div></div>`;
+          }).join("")}</div>` +
+        `</div>` +
+        `<details class="am-topics"><summary>展开知识点 / 章节掌握明细（${list.length} 项）</summary>` +
+          `<div class="am-topic-grid">${list.map(([name, v]) => `<div class="am-topic-item"><b>${esc(name)}</b><div class="sub" style="margin:2px 0 4px;font-size:12px">覆盖 ${v.count} 题 · ${basis(v)}</div>${v.max ? `<div class="bar"><i style="width:${Math.round(Math.max(0, Math.min(100, v.score / v.max * 100)))}%"></i></div>` : ""}</div>`).join("")}</div>` +
+        `</details></div>`;
+      host.querySelectorAll("[data-dim-idx]").forEach(el => {
+        el.addEventListener("mouseenter", () => {
+          const idx = el.getAttribute("data-dim-idx");
+          host.querySelectorAll(".am-dim").forEach(d => d.classList.toggle("on", d.getAttribute("data-dim-idx") === idx));
+        });
+        el.addEventListener("mouseleave", () => {
+          host.querySelectorAll(".am-dim.on").forEach(d => d.classList.remove("on"));
+        });
+      });
+      return;
+    }
+    host.innerHTML = `<h3>能力与知识点覆盖</h3><button type="button" id="masteryOpen">查看能力与知识点图</button><dialog id="masteryDialog"><h3>能力与知识点依据</h3><p>雷达按学科定制：${esc(cfg.name)}采用「${dimensions.map(d => d.name).join("、")}」六个内容维度，各科互不串扰。${esc(cfg.radarNote)}面积越大表示该维度得分比例越高；至少 3 个维度有已评分数据时画雷达面积，不足时用扇形面积展示。实际覆盖 ${questions.length} 题。</p>${svg}<ol>${dimensions.map(d => `<li><b>${esc(d.name)}</b>：覆盖 ${d.count} 题；${basis(d)}</li>`).join("")}</ol><h3>知识点掌握</h3><ul>${list.map(([name,v]) => `<li>${esc(name)}：覆盖 ${v.count} 题；${basis(v)}${v.max ? `<div role="img" aria-label="得分比例 ${Math.round(v.score/v.max*100)}%" style="height:6px;max-width:220px;background:#eadfd1"><div style="height:100%;width:${Math.max(0,Math.min(100,v.score/v.max*100))}%;background:#a53b30"></div></div>` : ""}</li>`).join("")}</ul><button type="button" id="masteryClose">关闭</button></dialog>`;
     const dialog = host.querySelector("dialog"); host.querySelector("#masteryOpen").onclick = () => dialog.showModal(); host.querySelector("#masteryClose").onclick = () => dialog.close();
   }
   function renderMastery(host, questions, results, opts) {
@@ -78,7 +127,7 @@
     // 交卷结果页等其他调用不传 opts，仍用下面按科目区分的能力指标体系，行为不变。
     const SA = (opts && opts.subjectAnalytics && window.AtlasSubjectAnalytics) ? window.AtlasSubjectAnalytics : null;
     const cfgSubject = (opts && opts.subject) || (questions[0] || {}).subject || "";
-    if (SA && SA.config(cfgSubject)) { renderModuleMastery(host, questions, results, SA, cfgSubject); return; }
+    if (SA && SA.config(cfgSubject)) { renderModuleMastery(host, questions, results, SA, cfgSubject, opts); return; }
     // 分科能力指标：每个科目用自己的指标体系（数学没有写作、英语没有协调方程）。
     // 数据优先用批改返回的 dimensions（分科能力评分），其次用同名得分点，最后按题型归入对应指标。
     const SETS = {
