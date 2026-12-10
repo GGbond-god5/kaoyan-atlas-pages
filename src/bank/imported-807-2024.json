@@ -1,264 +1,264 @@
 {
- "items": [
-  {
-   "id": "807-2024-1",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第1题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "一．（15 分）如图，已知 \\(abc\\) 为等边三角形，\\(a\\)、\\(b\\)、\\(c\\) 处锚钉为单剪，直径均为 \\(10\\,\\mathrm{mm}\\)，\\([\\tau]=100\\,\\mathrm{MPa}\\)，试校核锚钉的剪切强度。",
-   "answer": "锚钉剪切强度不满足：最受力锚钉的剪力至少为平移分量 \\(F/3\\approx26.7\\,\\mathrm{kN}\\)，\\(\\tau_{\\max}\\ge\\dfrac{26.7\\times10^3}{\\pi\\times10^2/4}\\approx3.4\\times10^2\\,\\mathrm{MPa}>[\\tau]=100\\,\\mathrm{MPa}\\)（计入扭转分量后更大）。",
-   "steps": [
-    "题图与题面：\\(abc\\) 为等边三角形，共 3 个锚钉（\\(a\\)、\\(b\\)、\\(c\\) 处），单剪，直径 \\(d=10\\,\\mathrm{mm}\\)，外力 \\(F=80\\,\\mathrm{kN}\\) 作用于板角。",
-    "将 \\(F\\) 移至锚钉组形心：平移分量由 3 钉均担，每钉 \\(F/3\\approx26.7\\,\\mathrm{kN}\\)（竖直向下）；扭转分量 \\(F_i'=M r_i/\\sum r_j^2\\) 与各钉到形心的距离成正比、方向垂直于连线。",
-    "最受力锚钉的合力不小于平移分量：\\(F_{\\max}\\ge F/3\\approx26.7\\,\\mathrm{kN}\\)（扭转分量在最不利钉处只会使其合力更大）。",
-    "单剪面积 \\(A_s=\\pi d^2/4=\\pi\\times10^2/4=78.54\\,\\mathrm{mm^2}\\)，故 \\(\\tau_{\\max}\\ge26700/78.54\\approx3.4\\times10^2\\,\\mathrm{MPa}\\)。",
-    "\\(\\tau_{\\max}>[\\tau]=100\\,\\mathrm{MPa}\\)，锚钉剪切强度不满足。"
-   ],
-   "figures": [
-    "q807-2024-01.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p1.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 1,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-13",
-   "topicTitle": "连接件的剪切与挤压"
-  },
-  {
-   "id": "807-2024-2",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第2题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "二．（20 分）如图，已知 \\(F=250\\,\\mathrm{kN}\\)，\\(\\delta=0.3\\,\\mathrm{mm}\\)，\\(AB\\) 钢杆横截面积 \\(A=2500\\,\\mathrm{mm^2}\\)，\\(E=100\\,\\mathrm{GPa}\\)，\\([\\sigma]=100\\,\\mathrm{MPa}\\)。（1）求 \\(A\\)、\\(D\\) 端约束力；（2）校核 \\(AB\\) 杆强度。",
-   "answer": "（1）\\(F_1=\\dfrac{325}{3}\\approx108.3\\,\\mathrm{kN}\\)，\\(F_2=\\dfrac{425}{3}\\approx141.7\\,\\mathrm{kN}\\)；（2）\\(\\sigma_{\\max}\\approx56.7\\,\\mathrm{MPa}<[\\sigma]=100\\,\\mathrm{MPa}\\)，强度满足。",
-   "steps": [
-    "考点：带间隙的一次超静定拉压杆——平衡方程与含间隙 \\(\\delta\\) 的变形协调方程联立求解。",
-    "结构：\\(AB\\) 杆 \\(A\\) 端固定，\\(B\\)（\\(D\\)）端与支座间有间隙 \\(\\delta=0.3\\,\\mathrm{mm}\\)；\\(C\\) 处受 \\(F=250\\,\\mathrm{kN}\\)，\\(AC\\) 段长 \\(2\\,\\mathrm{m}\\)，\\(CB\\) 段长 \\(1\\,\\mathrm{m}\\)。间隙闭合后两端共同受力，设 \\(A\\) 端反力 \\(F_1\\)、\\(D\\) 端反力 \\(F_2\\)。",
-    "平衡方程：\\(F_1+F_2=F=250\\,\\mathrm{kN}\\)。",
-    "协调方程：两段变形之差等于间隙，\\(\\dfrac{F_1l_1}{EA}-\\dfrac{F_2l_2}{EA}=\\delta\\)，即 \\(2F_1-F_2=\\delta EA\\)。其中 \\(\\delta EA=0.3\\times10^{-3}\\times100\\times10^9\\times2500\\times10^{-6}=75\\,\\mathrm{kN\\cdot m}\\)，故 \\(2F_1-F_2=75\\)（\\(F\\) 以 \\(\\mathrm{kN}\\) 计）。",
-    "联立解得 \\(F_1=\\dfrac{325}{3}\\approx108.3\\,\\mathrm{kN}\\)，\\(F_2=\\dfrac{425}{3}\\approx141.7\\,\\mathrm{kN}\\)（和为 \\(250\\,\\mathrm{kN}\\) ✓）。（旧解 \\(F_1=400/3\\)、\\(F_2=350/3\\) 对应 \\(\\delta EA=150\\,\\mathrm{kN\\cdot m}\\)，与题面 \\(E\\)、\\(\\delta\\) 不符。）",
-    "（2）最大轴力在 \\(CB\\) 段：\\(\\sigma_{\\max}=\\dfrac{F_2}{A}=\\dfrac{141.7\\times10^3}{2500}\\approx56.7\\,\\mathrm{MPa}<[\\sigma]=100\\,\\mathrm{MPa}\\)，强度满足。"
-   ],
-   "figures": [
-    "q807-2024-02.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p1.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 1,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-01",
-   "topicTitle": "绪论与力学简图"
-  },
-  {
-   "id": "807-2024-3",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第3题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "三．（20 分）如图所示，原先圆管 \\(A\\) 和圆杆 \\(B\\) 的铆钉孔相差 \\(\\beta\\)。已知圆管 \\(A\\) 的外径为 \\(D\\)、壁厚对应的内外径比为 \\(\\lambda\\)，圆杆 \\(B\\) 的直径为 \\(\\lambda D\\)，两构件的材料相同（切变模量 \\(G\\)），长度均为 \\(l\\)，一端固定。将两者扭转 \\(\\beta\\) 后销钉对齐、插入销钉并松开，系统处于平衡。试求：（1）\\(A\\)、\\(B\\) 内的扭矩；（2）两者的最大切应力。",
-   "answer": "（1）\\(M_1=M_2=\\dfrac{\\pi G\\beta D^4\\lambda^4\\left(1-\\lambda^4\\right)}{32l}\\)。（2）\\(\\tau_1=\\dfrac{G\\beta D\\lambda^4}{2l}\\)、\\(\\tau_2=\\dfrac{G\\beta D\\lambda\\left(1-\\lambda^4\\right)}{2l}\\)。",
-   "steps": [
-    "平衡：两构件经销钉串联，扭矩大小相等，\\(M_1=M_2=M\\)（方向相反，构成平衡）。",
-    "变形协调：两者相对扭转角之和等于初始预扭角，\\(\\varphi_1+\\varphi_2=\\beta\\)。",
-    "物理关系：\\(\\varphi_1=\\dfrac{M_1l}{GI_{p1}}\\)、\\(\\varphi_2=\\dfrac{M_2l}{GI_{p2}}\\)，其中 \\(I_{p1}=\\dfrac{\\pi D^4(1-\\lambda^4)}{32}\\)（圆管，外径 \\(D\\)）、\\(I_{p2}=\\dfrac{\\pi(\\lambda D)^4}{32}\\)（圆杆，直径 \\(\\lambda D\\)）。",
-    "代入协调式：\\(M\\left(\\dfrac{l}{GI_{p1}}+\\dfrac{l}{GI_{p2}}\\right)=\\beta\\)。",
-    "解得 \\(M_1=M_2=\\dfrac{\\pi G\\beta D^4\\lambda^4(1-\\lambda^4)}{32l}\\)。",
-    "（2）最大切应力：圆管 \\(\\tau_1=\\dfrac{M_1}{W_{t1}}\\)，其中 \\(W_{t1}=\\dfrac{\\pi D^3(1-\\lambda^4)}{16}\\)。",
-    "\\(\\tau_1=\\dfrac{\\pi G\\beta D^4\\lambda^4(1-\\lambda^4)}{32l}\\cdot\\dfrac{16}{\\pi D^3(1-\\lambda^4)}=\\dfrac{G\\beta D\\lambda^4}{2l}\\)。",
-    "圆杆 \\(\\tau_2=\\dfrac{M_2}{W_{t2}}\\)，\\(W_{t2}=\\dfrac{\\pi(\\lambda D)^3}{16}\\)，得 \\(\\tau_2=\\dfrac{G\\beta D\\lambda(1-\\lambda^4)}{2l}\\)。",
-    "要点：预扭装配问题的标准两步——“扭矩相等（串联）+ 相对转角之和等于预扭角”；两者的抗扭截面系数不同，应力不可直接相等。"
-   ],
-   "figures": [
-    "q807-2024-03.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 2,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-03",
-   "topicTitle": "扭转"
-  },
-  {
-   "id": "807-2024-4",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第4题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "四．（20 分）如图，\\(F\\) 在全轴上移动，\\([\\sigma_t]=35\\,\\mathrm{MPa}\\)，\\([\\sigma_c]=140\\,\\mathrm{MPa}\\)，试求许可荷载 \\([F]\\)。截面参数如下：T 形截面总高 \\(100\\,\\mathrm{mm}\\)、翼缘厚 \\(20\\,\\mathrm{mm}\\)、\\(y_1=83.42\\,\\mathrm{mm}\\)（自顶至中性轴）、\\(y_2=36.58\\,\\mathrm{mm}\\)（自底至中性轴）。",
-   "answer": "\\(I_z=553\\,\\mathrm{cm^4}\\)；许可荷载由 \\(F\\) 位于悬臂端 \\(C\\) 时 \\(B\\) 截面的顶部拉应力控制：\\([F]=\\dfrac{[\\sigma_t]I_z}{l_1y_1}\\approx\\dfrac{2.32\\times10^3}{l_1}\\,\\mathrm{N}\\)（\\(l_1\\) 以 \\(\\mathrm{m}\\) 计；\\(l_1=l=1\\,\\mathrm{m}\\) 时 \\([F]\\approx2.32\\,\\mathrm{kN}\\)）。",
-   "steps": [
-    "截面为槽形（总高 \\(120\\,\\mathrm{mm}\\)）：\\(I_z=\\dfrac{110\\times20^3}{12}+110\\times20\\times(110-83.42)^2+\\dfrac{20\\times100^3}{12}+20\\times100\\times(50-83.42)^2=553\\,\\mathrm{cm^4}\\)。中性轴距顶 \\(y_1=83.42\\,\\mathrm{mm}\\)、距底 \\(y_2=36.58\\,\\mathrm{mm}\\)。",
-    "梁形：\\(A\\) 铰支、\\(B\\) 滚轴，\\(AB=l\\)，外伸段 \\(BC=l_1\\)，\\(F\\) 在全梁移动，须分工况取最不利弯矩。",
-    "工况一：\\(F\\) 位于悬臂端 \\(C\\)，\\(B\\) 截面弯矩 \\(|M|=Fl_1\\)（负弯矩），顶部受拉、底部受压。拉：\\(F\\le\\dfrac{[\\sigma_t]I_z}{l_1y_1}\\)；压：\\(F\\le\\dfrac{[\\sigma_c]I_z}{l_1y_2}\\)，前者小得多，由顶部拉应力控制。",
-    "工况二：\\(F\\) 位于 \\(AB\\) 跨中，\\(M_{\\max}=Fl/4\\)（正弯矩），底部受拉：\\(F\\le\\dfrac{4[\\sigma_t]I_z}{ly_2}\\)；顶部受压：\\(F\\le\\dfrac{4[\\sigma_c]I_z}{ly_1}\\)，均远大于工况一。",
-    "取最小值：\\([F]=\\dfrac{[\\sigma_t]I_z}{l_1y_1}=\\dfrac{35\\times10^6\\times553\\times10^{-8}}{0.08342\\,l_1}\\approx\\dfrac{2.32\\times10^3}{l_1}\\,\\mathrm{N}\\)（\\(l_1\\) 以 \\(\\mathrm{m}\\) 计）。"
-   ],
-   "figures": [
-    "q807-2024-04.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 2,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-05",
-   "topicTitle": "弯曲应力"
-  },
-  {
-   "id": "807-2024-5",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第5题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "五．（20 分）如图，已知挠曲线 \\(\\omega(x)=\\dfrac{Fx^2}{6EI}(3l-x)\\)，试求 \\(B\\) 处最大位移。悬臂梁 \\(AD\\)，\\(A\\) 端固定、\\(D\\) 端自由，在距 \\(A\\) 为 \\(l\\) 处有竖向杆 \\(BC\\) 连接一重为 \\(W\\) 的物块，\\(AB=l\\)、\\(BC=h\\)。",
-   "answer": "杆传力 \\(F_C=\\dfrac54W\\)，冲击点静位移 \\(\\Delta_{st}=\\dfrac{39Wl^3}{24EI}\\)，动荷系数 \\(k_d=1+\\sqrt{1+\\dfrac{2h}{\\Delta_{st}}}=1+\\sqrt{1+\\dfrac{48hEI}{39Wl^3}}\\)，\\(B\\) 处最大位移 \\(\\Delta_{\\max}=k_d\\Delta_{st}=\\left(1+\\sqrt{1+\\dfrac{48hEI}{39Wl^3}}\\right)\\dfrac{39Wl^3}{24EI}\\)（\\(h\\) 为重物下落高度）。",
-   "steps": [
-    "结构（见试题图）：上梁 \\(A\\) 端固定、长 \\(2l\\)，自由端 \\(B\\) 上方 \\(h\\) 处有重物 \\(W\\)（\\(h\\) 为下落高度）；下梁 \\(D\\) 端固定、长 \\(l\\)；竖直两力杆在距 \\(A\\) 为 \\(l\\) 处连接上梁与下梁端点 \\(C\\)，杆按刚性计（题面未给杆的 \\(EA\\)）。重物落在上梁端部 \\(B\\)。",
-    "设杆传力为 \\(F_C\\)。上梁在连接点（\\(x=l\\)）的挠度：端部力 \\(W\\) 作用下由题给挠曲线 \\(\\omega(x)=\\dfrac{Wx^2}{6EI}(3\\cdot2l-x)\\) 得 \\(\\omega(l)=\\dfrac{5Wl^3}{6EI}\\)，再减去 \\(F_C\\) 在该点的上挠 \\(\\dfrac{F_Cl^3}{3EI}\\)。",
-    "下梁端点 \\(C\\) 的挠度为 \\(\\dfrac{F_Cl^3}{3EI}\\)。变形协调（上梁连接点挠度 = 下梁端点挠度）：\\(\\dfrac{5Wl^3}{6EI}-\\dfrac{F_Cl^3}{3EI}=\\dfrac{F_Cl^3}{3EI}\\)，解得 \\(F_C=\\dfrac54W\\)。",
-    "冲击点 \\(B\\) 的静位移：\\(\\Delta_{st}=\\dfrac{W(2l)^3}{3EI}-\\left(\\dfrac{F_Cl^3}{3EI}+\\dfrac{F_Cl^2}{2EI}\\cdot l\\right)=\\dfrac{8Wl^3}{3EI}-\\dfrac56F_C\\dfrac{l^3}{EI}=\\dfrac{39Wl^3}{24EI}\\)（第二项为连接点挠度加转角乘外伸长度 \\(l\\)）。",
-    "落重冲击动荷系数 \\(k_d=1+\\sqrt{1+\\dfrac{2h}{\\Delta_{st}}}\\)，故 \\(B\\) 处最大位移 \\(\\Delta_{\\max}=k_d\\Delta_{st}\\)。"
-   ],
-   "figures": [
-    "q807-2024-05.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 2,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-04",
-   "topicTitle": "弯曲内力"
-  },
-  {
-   "id": "807-2024-6",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第6题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "六．（20 分）如图，已知 \\(F\\) 作用在截面对称轴上且有偏心距 \\(e\\)，同时作用有扭矩 \\(m\\)，\\(\\alpha=45^\\circ\\)，\\(\\varepsilon_A=520\\times10^{-6}\\)、\\(\\varepsilon_B=-9\\times10^{-6}\\)、\\(\\varepsilon_C=200\\times10^{-6}\\)，圆杆为实心且 \\(D=100\\,\\mathrm{mm}\\)。圆轴表面上 \\(A\\)、\\(B\\)、\\(C\\) 分别为上表面、下表面以及与轴线夹角为 \\(45^\\circ\\) 的应变片。试求：（1）\\(F\\)、\\(m\\)、\\(e\\) 的大小；（2）\\(A\\)、\\(B\\)、\\(C\\) 三处的第三强度理论的相当应力。",
-   "answer": "\\(F\\approx401\\,\\mathrm{kN}\\)，\\(e\\approx12.9\\,\\mathrm{mm}\\)，\\(m\\approx3.34\\,\\mathrm{kN\\cdot m}\\)；三处第三强度理论相当应力：A 处 \\(\\sigma_{r3}\\approx109.4\\,\\mathrm{MPa}\\)，B 处 \\(\\sigma_{r3}\\approx34.1\\,\\mathrm{MPa}\\)，C 处 \\(\\sigma_{r3}\\approx61.4\\,\\mathrm{MPa}\\)。",
-   "steps": [
-    "考点：偏心拉伸与扭转的组合变形、应变片测量（广义胡克定律与应变变换）、第三强度理论。",
-    "应力分解：偏心力 \\(F\\) 产生均匀轴向应力 \\(\\sigma_N=\\dfrac{F}{A}\\) 与弯曲应力 \\(\\sigma_M=\\dfrac{Fe}{W}\\)，扭矩 \\(m\\) 在圆杆表面产生切应力 \\(\\tau=\\dfrac{m}{W_t}\\)。A 点（上表面）正应力为 \\(\\sigma_N+\\sigma_M\\)，B 点（下表面）为 \\(\\sigma_N-\\sigma_M\\)，两处轴向应变分别为 \\(\\varepsilon_A\\)、\\(\\varepsilon_B\\)。",
-    "截面量（\\(D=100\\,\\mathrm{mm}\\)）：\\(A=\\dfrac{\\pi D^2}{4}=7.854\\times10^{-3}\\,\\mathrm{m^2}\\)，\\(W=\\dfrac{\\pi D^3}{32}=9.82\\times10^{-5}\\,\\mathrm{m^3}\\)，\\(W_t=2W=1.964\\times10^{-4}\\,\\mathrm{m^3}\\)。",
-    "两应变相加消去弯曲项：\\(\\varepsilon_A+\\varepsilon_B=\\dfrac{2F}{EA}=511\\times10^{-6}\\)，得 \\(F=\\dfrac{511\\times10^{-6}\\times EA}{2}=\\dfrac{511\\times10^{-6}\\times200\\times10^9\\times7.854\\times10^{-3}}{2}\\approx4.01\\times10^5\\,\\mathrm{N}=401\\,\\mathrm{kN}\\)，相应 \\(\\sigma_N=\\dfrac{F}{A}\\approx51.1\\,\\mathrm{MPa}\\)。",
-    "两应变相减消去轴向项：\\(\\varepsilon_A-\\varepsilon_B=\\dfrac{2Fe}{EW}=529\\times10^{-6}\\)，得 \\(Fe=\\dfrac{529\\times10^{-6}\\times EW}{2}\\approx5.19\\times10^3\\,\\mathrm{N\\cdot m}\\)，故 \\(e=\\dfrac{5194}{4.014\\times10^5}\\approx1.29\\times10^{-2}\\,\\mathrm{m}=12.9\\,\\mathrm{mm}\\)（旧答案 129 mm 系数量级错误，差了 10 倍），相应 \\(\\sigma_M=\\dfrac{Fe}{W}\\approx52.9\\,\\mathrm{MPa}\\)。",
-    "由 C 片求扭矩：C 位于弯曲中性轴侧面，该点正应力只有 \\(\\sigma_x=\\sigma_N\\)，切应力为 \\(\\tau\\)。其轴向、横向应变分别为 \\(\\varepsilon_x=\\dfrac{\\sigma_N}{E}=255.5\\times10^{-6}\\)、\\(\\varepsilon_y=-\\mu\\dfrac{\\sigma_N}{E}=-76.7\\times10^{-6}\\)；由 \\(45^\\circ\\) 方向应变变换 \\(\\varepsilon_C=\\dfrac{\\varepsilon_x+\\varepsilon_y}{2}+\\dfrac{\\gamma_{xy}}{2}\\) 得 \\(\\gamma_{xy}=2\\varepsilon_C-(\\varepsilon_x+\\varepsilon_y)=400\\times10^{-6}-178.8\\times10^{-6}=221.2\\times10^{-6}\\)。",
-    "于是 \\(\\tau=G\\gamma_{xy}=\\dfrac{E}{2(1+\\mu)}\\gamma_{xy}=76.9\\times10^9\\times221.2\\times10^{-6}\\approx17.0\\,\\mathrm{MPa}\\)，扭矩 \\(m=\\tau W_t=17.0\\times10^6\\times1.964\\times10^{-4}\\approx3.34\\times10^3\\,\\mathrm{N\\cdot m}=3.34\\,\\mathrm{kN\\cdot m}\\)。",
-    "（2）三处正应力：\\(\\sigma_A=\\sigma_N+\\sigma_M=51.1+52.9=104.0\\,\\mathrm{MPa}\\)（与 \\(E\\varepsilon_A=104.0\\,\\mathrm{MPa}\\) 自洽），\\(\\sigma_B=\\sigma_N-\\sigma_M=-1.8\\,\\mathrm{MPa}\\)（与 \\(E\\varepsilon_B=-1.8\\,\\mathrm{MPa}\\) 自洽），\\(\\sigma_C=\\sigma_N=51.1\\,\\mathrm{MPa}\\)；三处表面切应力均为 \\(\\tau=17.0\\,\\mathrm{MPa}\\)。",
-    "由第三强度理论 \\(\\sigma_{r3}=\\sqrt{\\sigma^2+4\\tau^2}\\)：A 处 \\(\\sqrt{104.0^2+4\\times17.0^2}\\approx109.4\\,\\mathrm{MPa}\\)；B 处 \\(\\sqrt{(-1.8)^2+4\\times17.0^2}\\approx34.1\\,\\mathrm{MPa}\\)；C 处 \\(\\sqrt{51.1^2+4\\times17.0^2}\\approx61.4\\,\\mathrm{MPa}\\)。",
-    "结论：（1）\\(F\\approx401\\,\\mathrm{kN}\\)，\\(e\\approx12.9\\,\\mathrm{mm}\\)，\\(m\\approx3.34\\,\\mathrm{kN\\cdot m}\\)；（2）\\(\\sigma_{r3}^{A}\\approx109.4\\,\\mathrm{MPa}\\)，\\(\\sigma_{r3}^{B}\\approx34.1\\,\\mathrm{MPa}\\)，\\(\\sigma_{r3}^{C}\\approx61.4\\,\\mathrm{MPa}\\)。"
-   ],
-   "figures": [
-    "q807-2024-06.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 3,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-07",
-   "topicTitle": "应力状态与强度理论"
-  },
-  {
-   "id": "807-2024-7",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第7题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "七．（20 分）某结构失稳时挠曲线如图所示，即上端可水平移动但不能转动、下端固定。试推导临界力欧拉公式及挠曲线方程。",
-   "answer": "\\(P_{cr}=\\dfrac{\\pi^2EI}{l^2}\\)（长度系数 \\(\\mu=1\\))；挠曲线方程 \\(w(x)=\\delta\\left(1-\\cos\\dfrac{\\pi x}{l}\\right)\\)。",
-   "steps": [
-    "考点：压杆稳定欧拉公式的推导——滑动固定端（定向支座：可水平移动、不可转动）压杆的临界力。",
-    "建立坐标：\\(x\\) 自固定端（下端）量起，挠曲线为 \\(w(x)\\)。上端可侧移，失稳后荷载 \\(P\\) 的作用线相对固定端轴线偏移一个常数 \\(\\delta\\)（其大小与上端侧移及支座端弯矩相联系），故任一截面的弯矩为 \\(M(x)=P(\\delta-w(x))\\)。切勿套用上端自由（悬臂）时的 \\(M=Pw\\)——那正是原解析得错 \\(\\mu=2\\) 的根源。",
-    "挠曲线近似微分方程：\\(EI\\,w''=P(\\delta-w)\\)，即 \\(w''+k^2w=k^2\\delta\\)，其中 \\(k^2=\\dfrac{P}{EI}\\)。通解为 \\(w=\\delta+A\\sin kx+B\\cos kx\\)。",
-    "下端固定边界条件：\\(w(0)=0\\Rightarrow B=-\\delta\\)；\\(w'(0)=0\\Rightarrow A=0\\)。于是 \\(w=\\delta(1-\\cos kx)\\)，\\(w'=\\delta k\\sin kx\\)。",
-    "上端不可转动：\\(w'(l)=0\\Rightarrow\\sin kl=0\\)，取最小正根 \\(kl=\\pi\\)。",
-    "临界力：\\(P_{cr}=k^2EI=\\dfrac{\\pi^2EI}{l^2}\\)，即长度系数 \\(\\mu=1\\)（而非悬臂的 \\(\\mu=2\\)，临界力相差 4 倍）。挠曲线在跨中 \\(x=l/2\\) 处有反弯点，上端侧移 \\(w(l)=2\\delta\\)。",
-    "挠曲线方程：\\(w(x)=\\delta\\left(1-\\cos\\dfrac{\\pi x}{l}\\right)\\)，其中 \\(\\delta\\) 为任意小常量，由初始扰动确定；两端转角均为零，挠曲线对称于跨中。"
-   ],
-   "figures": [
-    "q807-2024-07.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 3,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-09",
-   "topicTitle": "压杆稳定"
-  },
-  {
-   "id": "807-2024-8",
-   "subject": "mechanics",
-   "chapter": "mech-807-2024",
-   "chapterTitle": "华南理工 807 · 2024 真题",
-   "kp": "",
-   "kpName": "第8题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2024",
-   "source": "华工 807 2024（回忆版；官方答案校对）",
-   "isReal": true,
-   "text": "八．（20 分）用单位荷载法或卡氏第二定理求 \\(A\\) 处竖直位移与 \\(B\\) 处转角。简支梁 \\(AC\\)，\\(A\\) 为铰支、\\(C\\) 为铰支，\\(B\\) 为中间支座（距 \\(A\\) 为 \\(l/3\\)、距 \\(C\\) 为 \\(2l/3\\)）；梁上作用三角形分布荷载，从 \\(A\\) 到 \\(C\\) 由 \\(0\\) 线性增至 \\(3q_0\\)；另在 \\(A\\) 点作用集中力 \\(F=q_0l\\)（向下）。",
-   "answer": "\\(A\\) 处竖直位移 \\(\\Delta_A=\\dfrac{38q_0l^4}{1215EI}\\)（向下）；\\(B\\) 处转角 \\(\\theta_B=\\dfrac{23q_0l^3}{405EI}\\)。",
-   "steps": [
-    "结构（见试题图）：\\(A\\) 为自由端，\\(B\\)、\\(C\\) 为支座，\\(AB=l/3\\)、\\(BC=2l/3\\)；\\(A\\) 点作用集中力 \\(F=q_0l\\)（向下）；三角形分布荷载只作用于 \\(BC\\) 段，由 \\(B\\) 处 \\(0\\) 增至 \\(C\\) 处 \\(3q_0\\)。本题为静定外伸梁。",
-    "支座反力：由 \\(\\sum M_B=0\\) 得 \\(F_C=\\dfrac{q_0l}{6}\\)（向上）；由 \\(\\sum F_y=0\\) 得 \\(F_B=\\dfrac{11q_0l}{6}\\)（向上）。",
-    "实际弯矩：\\(AB\\) 段（\\(x\\) 自 \\(A\\) 计）\\(M(x)=-q_0lx\\)；\\(BC\\) 段（\\(x\\) 自 \\(B\\) 计）\\(M(x)=-\\dfrac{q_0l^2}{3}+\\dfrac{5q_0l}{6}x-\\dfrac{3q_0}{4l}x^3\\)（分布荷载对截面的弯矩为 \\(\\int_0^x w(s)(x-s)\\,\\mathrm{d}s=\\dfrac{3q_0x^3}{4l}\\)，\\(w(s)=\\dfrac{9q_0s}{2l}\\)）。校核 \\(M(2l/3)=0\\) ✓。",
-    "求 \\(\\Delta_A\\)：在 \\(A\\) 加竖向单位力，\\(\\overline M_{AB}=-x\\)，\\(\\overline M_{BC}=\\dfrac x2-\\dfrac l3\\)。积分 \\(\\Delta_A=\\int\\dfrac{M\\overline M}{EI}\\mathrm{d}x=\\dfrac{38q_0l^4}{1215EI}\\)（向下）。",
-    "求 \\(\\theta_B\\)：在 \\(B\\) 加单位力偶，\\(\\overline M_{AB}=0\\)，\\(\\overline M_{BC}=1-\\dfrac{3x}{2l}\\)。积分 \\(\\theta_B=\\int\\dfrac{M\\overline M}{EI}\\mathrm{d}x=\\dfrac{23q_0l^3}{405EI}\\)。"
-   ],
-   "figures": [
-    "q807-2024-08.png"
-   ],
-   "pageImage": "content/bank-pages/2024-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
-   "sourcePage": 3,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-10",
-   "topicTitle": "能量法"
-  }
- ]
+  "items": [
+    {
+      "id": "807-2024-1",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第1题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "一．（15 分）如图，已知 \\(abc\\) 为等边三角形，\\(a\\)、\\(b\\)、\\(c\\) 处锚钉为单剪，直径均为 \\(10\\,\\mathrm{mm}\\)，\\([\\tau]=100\\,\\mathrm{MPa}\\)，试校核锚钉的剪切强度。",
+      "answer": "锚钉剪切强度不满足：最受力锚钉的剪力至少为平移分量 \\(F/3\\approx26.7\\,\\mathrm{kN}\\)，\\(\\tau_{\\max}\\ge\\dfrac{26.7\\times10^3}{\\pi\\times10^2/4}\\approx3.4\\times10^2\\,\\mathrm{MPa}>[\\tau]=100\\,\\mathrm{MPa}\\)（计入扭转分量后更大）。",
+      "steps": [
+        "题图与题面：\\(abc\\) 为等边三角形，共 3 个锚钉（\\(a\\)、\\(b\\)、\\(c\\) 处），单剪，直径 \\(d=10\\,\\mathrm{mm}\\)，外力 \\(F=80\\,\\mathrm{kN}\\) 作用于板角。",
+        "将 \\(F\\) 移至锚钉组形心：平移分量由 3 钉均担，每钉 \\(F/3\\approx26.7\\,\\mathrm{kN}\\)（竖直向下）；扭转分量 \\(\\displaystyle F_i'=M r_i/\\sum r_j^2\\) 与各钉到形心的距离成正比、方向垂直于连线。",
+        "最受力锚钉的合力不小于平移分量：\\(F_{\\max}\\ge F/3\\approx26.7\\,\\mathrm{kN}\\)（扭转分量在最不利钉处只会使其合力更大）。",
+        "单剪面积 \\(A_s=\\pi d^2/4=\\pi\\times10^2/4=78.54\\,\\mathrm{mm^2}\\)，故 \\(\\tau_{\\max}\\ge26700/78.54\\approx3.4\\times10^2\\,\\mathrm{MPa}\\)。",
+        "\\(\\tau_{\\max}>[\\tau]=100\\,\\mathrm{MPa}\\)，锚钉剪切强度不满足。"
+      ],
+      "figures": [
+        "q807-2024-01.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p1.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 1,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-13",
+      "topicTitle": "连接件的剪切与挤压"
+    },
+    {
+      "id": "807-2024-2",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第2题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "二．（20 分）如图，已知 \\(F=250\\,\\mathrm{kN}\\)，\\(\\delta=0.3\\,\\mathrm{mm}\\)，\\(AB\\) 钢杆横截面积 \\(A=2500\\,\\mathrm{mm^2}\\)，\\(E=100\\,\\mathrm{GPa}\\)，\\([\\sigma]=100\\,\\mathrm{MPa}\\)。（1）求 \\(A\\)、\\(D\\) 端约束力；（2）校核 \\(AB\\) 杆强度。",
+      "answer": "（1）\\(F_1=\\dfrac{325}{3}\\approx108.3\\,\\mathrm{kN}\\)，\\(F_2=\\dfrac{425}{3}\\approx141.7\\,\\mathrm{kN}\\)；（2）\\(\\sigma_{\\max}\\approx56.7\\,\\mathrm{MPa}<[\\sigma]=100\\,\\mathrm{MPa}\\)，强度满足。",
+      "steps": [
+        "考点：带间隙的一次超静定拉压杆——平衡方程与含间隙 \\(\\delta\\) 的变形协调方程联立求解。",
+        "结构：\\(AB\\) 杆 \\(A\\) 端固定，\\(B\\)（\\(D\\)）端与支座间有间隙 \\(\\delta=0.3\\,\\mathrm{mm}\\)；\\(C\\) 处受 \\(F=250\\,\\mathrm{kN}\\)，\\(AC\\) 段长 \\(2\\,\\mathrm{m}\\)，\\(CB\\) 段长 \\(1\\,\\mathrm{m}\\)。间隙闭合后两端共同受力，设 \\(A\\) 端反力 \\(F_1\\)、\\(D\\) 端反力 \\(F_2\\)。",
+        "平衡方程：\\(F_1+F_2=F=250\\,\\mathrm{kN}\\)。",
+        "协调方程：两段变形之差等于间隙，\\(\\dfrac{F_1l_1}{EA}-\\dfrac{F_2l_2}{EA}=\\delta\\)，即 \\(2F_1-F_2=\\delta EA\\)。其中 \\(\\delta EA=0.3\\times10^{-3}\\times100\\times10^9\\times2500\\times10^{-6}=75\\,\\mathrm{kN\\cdot m}\\)，故 \\(2F_1-F_2=75\\)（\\(F\\) 以 \\(\\mathrm{kN}\\) 计）。",
+        "联立解得 \\(F_1=\\dfrac{325}{3}\\approx108.3\\,\\mathrm{kN}\\)，\\(F_2=\\dfrac{425}{3}\\approx141.7\\,\\mathrm{kN}\\)（和为 \\(250\\,\\mathrm{kN}\\) ✓）。（旧解 \\(F_1=400/3\\)、\\(F_2=350/3\\) 对应 \\(\\delta EA=150\\,\\mathrm{kN\\cdot m}\\)，与题面 \\(E\\)、\\(\\delta\\) 不符。）",
+        "（2）最大轴力在 \\(CB\\) 段：\\(\\sigma_{\\max}=\\dfrac{F_2}{A}=\\dfrac{141.7\\times10^3}{2500}\\approx56.7\\,\\mathrm{MPa}<[\\sigma]=100\\,\\mathrm{MPa}\\)，强度满足。"
+      ],
+      "figures": [
+        "q807-2024-02.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p1.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 1,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-01",
+      "topicTitle": "绪论与力学简图"
+    },
+    {
+      "id": "807-2024-3",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第3题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "三．（20 分）如图所示，原先圆管 \\(A\\) 和圆杆 \\(B\\) 的铆钉孔相差 \\(\\beta\\)。已知圆管 \\(A\\) 的外径为 \\(D\\)、壁厚对应的内外径比为 \\(\\lambda\\)，圆杆 \\(B\\) 的直径为 \\(\\lambda D\\)，两构件的材料相同（切变模量 \\(G\\)），长度均为 \\(l\\)，一端固定。将两者扭转 \\(\\beta\\) 后销钉对齐、插入销钉并松开，系统处于平衡。试求：（1）\\(A\\)、\\(B\\) 内的扭矩；（2）两者的最大切应力。",
+      "answer": "（1）\\(M_1=M_2=\\dfrac{\\pi G\\beta D^4\\lambda^4\\left(1-\\lambda^4\\right)}{32l}\\)。（2）\\(\\tau_1=\\dfrac{G\\beta D\\lambda^4}{2l}\\)、\\(\\tau_2=\\dfrac{G\\beta D\\lambda\\left(1-\\lambda^4\\right)}{2l}\\)。",
+      "steps": [
+        "平衡：两构件经销钉串联，扭矩大小相等，\\(M_1=M_2=M\\)（方向相反，构成平衡）。",
+        "变形协调：两者相对扭转角之和等于初始预扭角，\\(\\varphi_1+\\varphi_2=\\beta\\)。",
+        "物理关系：\\(\\varphi_1=\\dfrac{M_1l}{GI_{p1}}\\)、\\(\\varphi_2=\\dfrac{M_2l}{GI_{p2}}\\)，其中 \\(I_{p1}=\\dfrac{\\pi D^4(1-\\lambda^4)}{32}\\)（圆管，外径 \\(D\\)）、\\(I_{p2}=\\dfrac{\\pi(\\lambda D)^4}{32}\\)（圆杆，直径 \\(\\lambda D\\)）。",
+        "代入协调式：\\[M\\left(\\dfrac{l}{GI_{p1}}+\\dfrac{l}{GI_{p2}}\\right)=\\beta\\]。",
+        "解得 \\[\\begin{aligned}\nM_1 &= M_2 \\\\\n&= \\dfrac{\\pi G\\beta D^4\\lambda^4(1-\\lambda^4)}{32l}\n\\end{aligned}\\]。",
+        "（2）最大切应力：圆管 \\(\\tau_1=\\dfrac{M_1}{W_{t1}}\\)，其中 \\(W_{t1}=\\dfrac{\\pi D^3(1-\\lambda^4)}{16}\\)。",
+        "\\[\\begin{aligned}\n\\tau_1 &= \\dfrac{\\pi G\\beta D^4\\lambda^4(1-\\lambda^4)}{32l}\\cdot\\dfrac{16}{\\pi D^3(1-\\lambda^4)} \\\\\n&= \\dfrac{G\\beta D\\lambda^4}{2l}\n\\end{aligned}\\]。",
+        "圆杆 \\(\\tau_2=\\dfrac{M_2}{W_{t2}}\\)，\\(W_{t2}=\\dfrac{\\pi(\\lambda D)^3}{16}\\)，得 \\(\\tau_2=\\dfrac{G\\beta D\\lambda(1-\\lambda^4)}{2l}\\)。",
+        "要点：预扭装配问题的标准两步——“扭矩相等（串联）+ 相对转角之和等于预扭角”；两者的抗扭截面系数不同，应力不可直接相等。"
+      ],
+      "figures": [
+        "q807-2024-03.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 2,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-03",
+      "topicTitle": "扭转"
+    },
+    {
+      "id": "807-2024-4",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第4题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "四．（20 分）如图，\\(F\\) 在全轴上移动，\\([\\sigma_t]=35\\,\\mathrm{MPa}\\)，\\([\\sigma_c]=140\\,\\mathrm{MPa}\\)，试求许可荷载 \\([F]\\)。截面参数如下：T 形截面总高 \\(100\\,\\mathrm{mm}\\)、翼缘厚 \\(20\\,\\mathrm{mm}\\)、\\(y_1=83.42\\,\\mathrm{mm}\\)（自顶至中性轴）、\\(y_2=36.58\\,\\mathrm{mm}\\)（自底至中性轴）。",
+      "answer": "\\(I_z=553\\,\\mathrm{cm^4}\\)；许可荷载由 \\(F\\) 位于悬臂端 \\(C\\) 时 \\(B\\) 截面的顶部拉应力控制：\\([F]=\\dfrac{[\\sigma_t]I_z}{l_1y_1}\\approx\\dfrac{2.32\\times10^3}{l_1}\\,\\mathrm{N}\\)（\\(l_1\\) 以 \\(\\mathrm{m}\\) 计；\\(l_1=l=1\\,\\mathrm{m}\\) 时 \\([F]\\approx2.32\\,\\mathrm{kN}\\)）。",
+      "steps": [
+        "截面为槽形（总高 \\(120\\,\\mathrm{mm}\\)）：\\[I_z=\\dfrac{110\\times20^3}{12}+110\\times20\\times(110-83.42)^2+\\dfrac{20\\times100^3}{12}+20\\times100\\times(50-83.42)^2=553\\,\\mathrm{cm^4}\\]。中性轴距顶 \\(y_1=83.42\\,\\mathrm{mm}\\)、距底 \\(y_2=36.58\\,\\mathrm{mm}\\)。",
+        "梁形：\\(A\\) 铰支、\\(B\\) 滚轴，\\(AB=l\\)，外伸段 \\(BC=l_1\\)，\\(F\\) 在全梁移动，须分工况取最不利弯矩。",
+        "工况一：\\(F\\) 位于悬臂端 \\(C\\)，\\(B\\) 截面弯矩 \\(|M|=Fl_1\\)（负弯矩），顶部受拉、底部受压。拉：\\(F\\le\\dfrac{[\\sigma_t]I_z}{l_1y_1}\\)；压：\\(F\\le\\dfrac{[\\sigma_c]I_z}{l_1y_2}\\)，前者小得多，由顶部拉应力控制。",
+        "工况二：\\(F\\) 位于 \\(AB\\) 跨中，\\(M_{\\max}=Fl/4\\)（正弯矩），底部受拉：\\(F\\le\\dfrac{4[\\sigma_t]I_z}{ly_2}\\)；顶部受压：\\(F\\le\\dfrac{4[\\sigma_c]I_z}{ly_1}\\)，均远大于工况一。",
+        "取最小值：\\([F]=\\dfrac{[\\sigma_t]I_z}{l_1y_1}=\\dfrac{35\\times10^6\\times553\\times10^{-8}}{0.08342\\,l_1}\\approx\\dfrac{2.32\\times10^3}{l_1}\\,\\mathrm{N}\\)（\\(l_1\\) 以 \\(\\mathrm{m}\\) 计）。"
+      ],
+      "figures": [
+        "q807-2024-04.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 2,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-05",
+      "topicTitle": "弯曲应力"
+    },
+    {
+      "id": "807-2024-5",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第5题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "五．（20 分）如图，已知挠曲线 \\(\\omega(x)=\\dfrac{Fx^2}{6EI}(3l-x)\\)，试求 \\(B\\) 处最大位移。悬臂梁 \\(AD\\)，\\(A\\) 端固定、\\(D\\) 端自由，在距 \\(A\\) 为 \\(l\\) 处有竖向杆 \\(BC\\) 连接一重为 \\(W\\) 的物块，\\(AB=l\\)、\\(BC=h\\)。",
+      "answer": "杆传力 \\(F_C=\\dfrac54W\\)，冲击点静位移 \\(\\Delta_{st}=\\dfrac{39Wl^3}{24EI}\\)，动荷系数 \\(k_d=1+\\sqrt{1+\\dfrac{2h}{\\Delta_{st}}}=1+\\sqrt{1+\\dfrac{48hEI}{39Wl^3}}\\)，\\(B\\) 处最大位移 \\(\\Delta_{\\max}=k_d\\Delta_{st}=\\left(1+\\sqrt{1+\\dfrac{48hEI}{39Wl^3}}\\right)\\dfrac{39Wl^3}{24EI}\\)（\\(h\\) 为重物下落高度）。",
+      "steps": [
+        "结构（见试题图）：上梁 \\(A\\) 端固定、长 \\(2l\\)，自由端 \\(B\\) 上方 \\(h\\) 处有重物 \\(W\\)（\\(h\\) 为下落高度）；下梁 \\(D\\) 端固定、长 \\(l\\)；竖直两力杆在距 \\(A\\) 为 \\(l\\) 处连接上梁与下梁端点 \\(C\\)，杆按刚性计（题面未给杆的 \\(EA\\)）。重物落在上梁端部 \\(B\\)。",
+        "设杆传力为 \\(F_C\\)。上梁在连接点（\\(x=l\\)）的挠度：端部力 \\(W\\) 作用下由题给挠曲线 \\(\\omega(x)=\\dfrac{Wx^2}{6EI}(3\\cdot2l-x)\\) 得 \\(\\omega(l)=\\dfrac{5Wl^3}{6EI}\\)，再减去 \\(F_C\\) 在该点的上挠 \\(\\dfrac{F_Cl^3}{3EI}\\)。",
+        "下梁端点 \\(C\\) 的挠度为 \\(\\dfrac{F_Cl^3}{3EI}\\)。变形协调（上梁连接点挠度 = 下梁端点挠度）：\\(\\dfrac{5Wl^3}{6EI}-\\dfrac{F_Cl^3}{3EI}=\\dfrac{F_Cl^3}{3EI}\\)，解得 \\(F_C=\\dfrac54W\\)。",
+        "冲击点 \\(B\\) 的静位移：\\[\\begin{aligned}\n\\Delta_{st} &= \\dfrac{W(2l)^3}{3EI}-\\left(\\dfrac{F_Cl^3}{3EI}+\\dfrac{F_Cl^2}{2EI}\\cdot l\\right) \\\\\n&= \\dfrac{8Wl^3}{3EI}-\\dfrac56F_C\\dfrac{l^3}{EI} \\\\\n&= \\dfrac{39Wl^3}{24EI}\n\\end{aligned}\\]（第二项为连接点挠度加转角乘外伸长度 \\(l\\)）。",
+        "落重冲击动荷系数 \\(k_d=1+\\sqrt{1+\\dfrac{2h}{\\Delta_{st}}}\\)，故 \\(B\\) 处最大位移 \\(\\Delta_{\\max}=k_d\\Delta_{st}\\)。"
+      ],
+      "figures": [
+        "q807-2024-05.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 2,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-04",
+      "topicTitle": "弯曲内力"
+    },
+    {
+      "id": "807-2024-6",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第6题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "六．（20 分）如图，已知 \\(F\\) 作用在截面对称轴上且有偏心距 \\(e\\)，同时作用有扭矩 \\(m\\)，\\(\\alpha=45^\\circ\\)，\\(\\varepsilon_A=520\\times10^{-6}\\)、\\(\\varepsilon_B=-9\\times10^{-6}\\)、\\(\\varepsilon_C=200\\times10^{-6}\\)，圆杆为实心且 \\(D=100\\,\\mathrm{mm}\\)。圆轴表面上 \\(A\\)、\\(B\\)、\\(C\\) 分别为上表面、下表面以及与轴线夹角为 \\(45^\\circ\\) 的应变片。试求：（1）\\(F\\)、\\(m\\)、\\(e\\) 的大小；（2）\\(A\\)、\\(B\\)、\\(C\\) 三处的第三强度理论的相当应力。",
+      "answer": "\\(F\\approx401\\,\\mathrm{kN}\\)，\\(e\\approx12.9\\,\\mathrm{mm}\\)，\\(m\\approx3.34\\,\\mathrm{kN\\cdot m}\\)；三处第三强度理论相当应力：A 处 \\(\\sigma_{r3}\\approx109.4\\,\\mathrm{MPa}\\)，B 处 \\(\\sigma_{r3}\\approx34.1\\,\\mathrm{MPa}\\)，C 处 \\(\\sigma_{r3}\\approx61.4\\,\\mathrm{MPa}\\)。",
+      "steps": [
+        "考点：偏心拉伸与扭转的组合变形、应变片测量（广义胡克定律与应变变换）、第三强度理论。",
+        "应力分解：偏心力 \\(F\\) 产生均匀轴向应力 \\(\\sigma_N=\\dfrac{F}{A}\\) 与弯曲应力 \\(\\sigma_M=\\dfrac{Fe}{W}\\)，扭矩 \\(m\\) 在圆杆表面产生切应力 \\(\\tau=\\dfrac{m}{W_t}\\)。A 点（上表面）正应力为 \\(\\sigma_N+\\sigma_M\\)，B 点（下表面）为 \\(\\sigma_N-\\sigma_M\\)，两处轴向应变分别为 \\(\\varepsilon_A\\)、\\(\\varepsilon_B\\)。",
+        "截面量（\\(D=100\\,\\mathrm{mm}\\)）：\\(A=\\dfrac{\\pi D^2}{4}=7.854\\times10^{-3}\\,\\mathrm{m^2}\\)，\\(W=\\dfrac{\\pi D^3}{32}=9.82\\times10^{-5}\\,\\mathrm{m^3}\\)，\\(W_t=2W=1.964\\times10^{-4}\\,\\mathrm{m^3}\\)。",
+        "两应变相加消去弯曲项：\\[\\begin{aligned}\n\\varepsilon_A+\\varepsilon_B &= \\dfrac{2F}{EA} \\\\\n&= 511\\times10^{-6}\n\\end{aligned}\\]，得 \\(F=\\dfrac{511\\times10^{-6}\\times EA}{2}=\\dfrac{511\\times10^{-6}\\times200\\times10^9\\times7.854\\times10^{-3}}{2}\\approx4.01\\times10^5\\,\\mathrm{N}=401\\,\\mathrm{kN}\\)，相应 \\(\\sigma_N=\\dfrac{F}{A}\\approx51.1\\,\\mathrm{MPa}\\)。",
+        "两应变相减消去轴向项：\\[\\begin{aligned}\n\\varepsilon_A-\\varepsilon_B &= \\dfrac{2Fe}{EW} \\\\\n&= 529\\times10^{-6}\n\\end{aligned}\\]，得 \\(Fe=\\dfrac{529\\times10^{-6}\\times EW}{2}\\approx5.19\\times10^3\\,\\mathrm{N\\cdot m}\\)，故 \\(e=\\dfrac{5194}{4.014\\times10^5}\\approx1.29\\times10^{-2}\\,\\mathrm{m}=12.9\\,\\mathrm{mm}\\)（旧答案 129 mm 系数量级错误，差了 10 倍），相应 \\(\\sigma_M=\\dfrac{Fe}{W}\\approx52.9\\,\\mathrm{MPa}\\)。",
+        "由 C 片求扭矩：C 位于弯曲中性轴侧面，该点正应力只有 \\(\\sigma_x=\\sigma_N\\)，切应力为 \\(\\tau\\)。其轴向、横向应变分别为 \\[\\begin{aligned}\n\\varepsilon_x &= \\dfrac{\\sigma_N}{E} \\\\\n&= 255.5\\times10^{-6}\n\\end{aligned}\\]、\\[\\begin{aligned}\n\\varepsilon_y &= -\\mu\\dfrac{\\sigma_N}{E} \\\\\n&= -76.7\\times10^{-6}\n\\end{aligned}\\]；由 \\(45^\\circ\\) 方向应变变换 \\[\\varepsilon_C=\\dfrac{\\varepsilon_x+\\varepsilon_y}{2}+\\dfrac{\\gamma_{xy}}{2}\\] 得 \\[\\begin{aligned}\n\\gamma_{xy} &= 2\\varepsilon_C-(\\varepsilon_x+\\varepsilon_y) \\\\\n&= 400\\times10^{-6}-178.8\\times10^{-6} \\\\\n&= 221.2\\times10^{-6}\n\\end{aligned}\\]。",
+        "于是 \\(\\tau=G\\gamma_{xy}=\\dfrac{E}{2(1+\\mu)}\\gamma_{xy}=76.9\\times10^9\\times221.2\\times10^{-6}\\approx17.0\\,\\mathrm{MPa}\\)，扭矩 \\(m=\\tau W_t=17.0\\times10^6\\times1.964\\times10^{-4}\\approx3.34\\times10^3\\,\\mathrm{N\\cdot m}=3.34\\,\\mathrm{kN\\cdot m}\\)。",
+        "（2）三处正应力：\\(\\sigma_A=\\sigma_N+\\sigma_M=51.1+52.9=104.0\\,\\mathrm{MPa}\\)（与 \\(E\\varepsilon_A=104.0\\,\\mathrm{MPa}\\) 自洽），\\(\\sigma_B=\\sigma_N-\\sigma_M=-1.8\\,\\mathrm{MPa}\\)（与 \\(E\\varepsilon_B=-1.8\\,\\mathrm{MPa}\\) 自洽），\\(\\sigma_C=\\sigma_N=51.1\\,\\mathrm{MPa}\\)；三处表面切应力均为 \\(\\tau=17.0\\,\\mathrm{MPa}\\)。",
+        "由第三强度理论 \\(\\sigma_{r3}=\\sqrt{\\sigma^2+4\\tau^2}\\)：A 处 \\(\\sqrt{104.0^2+4\\times17.0^2}\\approx109.4\\,\\mathrm{MPa}\\)；B 处 \\(\\sqrt{(-1.8)^2+4\\times17.0^2}\\approx34.1\\,\\mathrm{MPa}\\)；C 处 \\(\\sqrt{51.1^2+4\\times17.0^2}\\approx61.4\\,\\mathrm{MPa}\\)。",
+        "结论：（1）\\(F\\approx401\\,\\mathrm{kN}\\)，\\(e\\approx12.9\\,\\mathrm{mm}\\)，\\(m\\approx3.34\\,\\mathrm{kN\\cdot m}\\)；（2）\\(\\sigma_{r3}^{A}\\approx109.4\\,\\mathrm{MPa}\\)，\\(\\sigma_{r3}^{B}\\approx34.1\\,\\mathrm{MPa}\\)，\\(\\sigma_{r3}^{C}\\approx61.4\\,\\mathrm{MPa}\\)。"
+      ],
+      "figures": [
+        "q807-2024-06.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 3,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-07",
+      "topicTitle": "应力状态与强度理论"
+    },
+    {
+      "id": "807-2024-7",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第7题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "七．（20 分）某结构失稳时挠曲线如图所示，即上端可水平移动但不能转动、下端固定。试推导临界力欧拉公式及挠曲线方程。",
+      "answer": "\\(P_{cr}=\\dfrac{\\pi^2EI}{l^2}\\)（长度系数 \\(\\mu=1\\))；挠曲线方程 \\(w(x)=\\delta\\left(1-\\cos\\dfrac{\\pi x}{l}\\right)\\)。",
+      "steps": [
+        "考点：压杆稳定欧拉公式的推导——滑动固定端（定向支座：可水平移动、不可转动）压杆的临界力。",
+        "建立坐标：\\(x\\) 自固定端（下端）量起，挠曲线为 \\(w(x)\\)。上端可侧移，失稳后荷载 \\(P\\) 的作用线相对固定端轴线偏移一个常数 \\(\\delta\\)（其大小与上端侧移及支座端弯矩相联系），故任一截面的弯矩为 \\(M(x)=P(\\delta-w(x))\\)。切勿套用上端自由（悬臂）时的 \\(M=Pw\\)——那正是原解析得错 \\(\\mu=2\\) 的根源。",
+        "挠曲线近似微分方程：\\(EI\\,w''=P(\\delta-w)\\)，即 \\(w''+k^2w=k^2\\delta\\)，其中 \\(k^2=\\dfrac{P}{EI}\\)。通解为 \\(w=\\delta+A\\sin kx+B\\cos kx\\)。",
+        "下端固定边界条件：\\(w(0)=0\\Rightarrow B=-\\delta\\)；\\(w'(0)=0\\Rightarrow A=0\\)。于是 \\(w=\\delta(1-\\cos kx)\\)，\\(w'=\\delta k\\sin kx\\)。",
+        "上端不可转动：\\(w'(l)=0\\Rightarrow\\sin kl=0\\)，取最小正根 \\(kl=\\pi\\)。",
+        "临界力：\\[\\begin{aligned}\nP_{cr} &= k^2EI \\\\\n&= \\dfrac{\\pi^2EI}{l^2}\n\\end{aligned}\\]，即长度系数 \\(\\mu=1\\)（而非悬臂的 \\(\\mu=2\\)，临界力相差 4 倍）。挠曲线在跨中 \\(x=l/2\\) 处有反弯点，上端侧移 \\(w(l)=2\\delta\\)。",
+        "挠曲线方程：\\(w(x)=\\delta\\left(1-\\cos\\dfrac{\\pi x}{l}\\right)\\)，其中 \\(\\delta\\) 为任意小常量，由初始扰动确定；两端转角均为零，挠曲线对称于跨中。"
+      ],
+      "figures": [
+        "q807-2024-07.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 3,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-09",
+      "topicTitle": "压杆稳定"
+    },
+    {
+      "id": "807-2024-8",
+      "subject": "mechanics",
+      "chapter": "mech-807-2024",
+      "chapterTitle": "华南理工 807 · 2024 真题",
+      "kp": "",
+      "kpName": "第8题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2024",
+      "source": "华工 807 2024（回忆版；官方答案校对）",
+      "isReal": true,
+      "text": "八．（20 分）用单位荷载法或卡氏第二定理求 \\(A\\) 处竖直位移与 \\(B\\) 处转角。简支梁 \\(AC\\)，\\(A\\) 为铰支、\\(C\\) 为铰支，\\(B\\) 为中间支座（距 \\(A\\) 为 \\(l/3\\)、距 \\(C\\) 为 \\(2l/3\\)）；梁上作用三角形分布荷载，从 \\(A\\) 到 \\(C\\) 由 \\(0\\) 线性增至 \\(3q_0\\)；另在 \\(A\\) 点作用集中力 \\(F=q_0l\\)（向下）。",
+      "answer": "\\(A\\) 处竖直位移 \\(\\Delta_A=\\dfrac{38q_0l^4}{1215EI}\\)（向下）；\\(B\\) 处转角 \\(\\theta_B=\\dfrac{23q_0l^3}{405EI}\\)。",
+      "steps": [
+        "结构（见试题图）：\\(A\\) 为自由端，\\(B\\)、\\(C\\) 为支座，\\(AB=l/3\\)、\\(BC=2l/3\\)；\\(A\\) 点作用集中力 \\(F=q_0l\\)（向下）；三角形分布荷载只作用于 \\(BC\\) 段，由 \\(B\\) 处 \\(0\\) 增至 \\(C\\) 处 \\(3q_0\\)。本题为静定外伸梁。",
+        "支座反力：由 \\(\\displaystyle \\sum M_B=0\\) 得 \\(F_C=\\dfrac{q_0l}{6}\\)（向上）；由 \\(\\displaystyle \\sum F_y=0\\) 得 \\(F_B=\\dfrac{11q_0l}{6}\\)（向上）。",
+        "实际弯矩：\\(AB\\) 段（\\(x\\) 自 \\(A\\) 计）\\(M(x)=-q_0lx\\)；\\(BC\\) 段（\\(x\\) 自 \\(B\\) 计）\\(M(x)=-\\dfrac{q_0l^2}{3}+\\dfrac{5q_0l}{6}x-\\dfrac{3q_0}{4l}x^3\\)（分布荷载对截面的弯矩为 \\(\\int_0^x w(s)(x-s)\\,\\mathrm{d}s=\\dfrac{3q_0x^3}{4l}\\)，\\(w(s)=\\dfrac{9q_0s}{2l}\\)）。校核 \\(M(2l/3)=0\\) ✓。",
+        "求 \\(\\Delta_A\\)：在 \\(A\\) 加竖向单位力，\\(\\overline M_{AB}=-x\\)，\\(\\overline M_{BC}=\\dfrac x2-\\dfrac l3\\)。积分 \\[\\begin{aligned}\n\\Delta_A &= \\int\\dfrac{M\\overline M}{EI}\\mathrm{d}x \\\\\n&= \\dfrac{38q_0l^4}{1215EI}\n\\end{aligned}\\]（向下）。",
+        "求 \\(\\theta_B\\)：在 \\(B\\) 加单位力偶，\\(\\overline M_{AB}=0\\)，\\(\\overline M_{BC}=1-\\dfrac{3x}{2l}\\)。积分 \\[\\begin{aligned}\n\\theta_B &= \\int\\dfrac{M\\overline M}{EI}\\mathrm{d}x \\\\\n&= \\dfrac{23q_0l^3}{405EI}\n\\end{aligned}\\]。"
+      ],
+      "figures": [
+        "q807-2024-08.png"
+      ],
+      "pageImage": "content/bank-pages/2024-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/OtB06cwpOPbXD97zfUheRsKnQuQ9A-vZ.pdf",
+      "sourcePage": 3,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-10",
+      "topicTitle": "能量法"
+    }
+  ]
 }

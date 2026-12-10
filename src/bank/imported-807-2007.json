@@ -1,378 +1,378 @@
 {
- "items": [
-  {
-   "id": "807-2007-1",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第1题",
-   "kind": "选择题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "一、单项选择（共 3 小题，每题 5 分，共 15 分）\n1．图示（a）梁中的弹性应变能为 \\(U_1\\)，图示（b）梁中的弹性应变能则是（　）。\n（A）\\(U_2=2U_1\\)；\n（B）\\(U_2=4U_1\\)；\n（C）\\(U_2=6U_1\\)；\n（D）\\(U_2=8U_1\\)。",
-   "answer": "（B）\\(U_2=4U_1\\)。图（b）的荷载是图（a）的 2 倍，而应变能与荷载的平方成正比，故 \\(2^2=4\\) 倍。",
-   "steps": [
-    "读图：（a）、（b）是同一根简支梁（刚度 \\(EI\\)、跨度 \\(l\\) 相同），中点受集中力——（a）为 \\(P\\)，（b）为 \\(2P\\)。",
-    "简支梁中点受集中力 \\(P\\) 时，应变能为 \\(U=\\displaystyle\\int\\dfrac{M^2}{2EI}\\mathrm{d}x\\)。弯矩图在跨中最大 \\(M_{\\max}=\\dfrac{Pl}{4}\\)，全梁 \\(M\\propto P\\)。",
-    "因此 \\(U\\propto P^2\\)：弯矩整体放大 2 倍，\\(M^2\\) 放大 4 倍，积分后 \\(U\\) 放大 4 倍。",
-    "具体计算：\\(U_1=\\displaystyle\\int\\dfrac{M_1^2}{2EI}\\mathrm{d}x=\\dfrac{P^2l^3}{96EI}\\)（简支梁中点力）。",
-    "（b）中 \\(M_2=2M_1\\)，故 \\(U_2=\\displaystyle\\int\\dfrac{(2M_1)^2}{2EI}\\mathrm{d}x=4\\displaystyle\\int\\dfrac{M_1^2}{2EI}\\mathrm{d}x=4U_1\\)。",
-    "也可用 \\(U=\\dfrac12P\\delta\\) 验证：\\(U_1=\\dfrac12P\\cdot\\dfrac{Pl^3}{48EI}=\\dfrac{P^2l^3}{96EI}\\)；\\(U_2=\\dfrac12(2P)\\cdot\\dfrac{(2P)l^3}{48EI}=\\dfrac{4P^2l^3}{96EI}=4U_1\\)，一致。",
-    "结论选 B。要点：应变能是荷载的二次函数（\\(U\\propto P^2\\)），不是线性的——这是“叠加法不能用于能量”的根源。"
-   ],
-   "figures": [
-    "q807-2007-01.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p1.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 20,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-10",
-   "topicTitle": "能量法"
-  },
-  {
-   "id": "807-2007-2",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第2题",
-   "kind": "选择题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "2．图示钢杆上端固定，下端固联一个园盘，园盘上有一刚度系数为 \\(k\\) 的弹簧。钢杆横截面面积为 \\(A\\)，长为 \\(l\\)，材料的弹性模量为 \\(E\\)。一重力为 \\(W\\) 的重物自高度为 \\(h\\) 处自由落下，则钢杆的动荷系数为（　）。\n（A）\\(1+\\sqrt{1+\\dfrac{2(hk+W)EA}{Wlk}}\\)；\n（B）\\(1+\\sqrt{1+\\dfrac{hEAk}{2W(lk+EA)}}\\)；\n（C）\\(1+\\sqrt{1+\\dfrac{(hk+W)EA}{2Wlk}}\\)；\n（D）\\(1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)。",
-   "answer": "（D）\\(K_d=1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)。",
-   "steps": [
-    "求静位移 \\(\\delta_{st}\\)：重物 \\(W\\) 静置于圆盘上时，钢杆与弹簧串联——两者承受同一轴力 \\(W\\)，位移相加。",
-    "钢杆静伸长 \\(\\delta_1=\\dfrac{Wl}{EA}\\)；弹簧静压缩 \\(\\delta_2=\\dfrac{W}{k}\\)（刚度 \\(k\\)，力 \\(W\\)）。",
-    "合计 \\(\\delta_{st}=\\dfrac{Wl}{EA}+\\dfrac{W}{k}=W\\left(\\dfrac{l}{EA}+\\dfrac1k\\right)=\\dfrac{W(lk+EA)}{EA\\,k}\\)。",
-    "动荷系数 \\(K_d=1+\\sqrt{1+\\dfrac{2h}{\\delta_{st}}}\\)，代入上式：\\(\\dfrac{2h}{\\delta_{st}}=\\dfrac{2h}{\\dfrac{W(lk+EA)}{EA\\,k}}=\\dfrac{2h\\,EA\\,k}{W(lk+EA)}\\)。",
-    "故 \\(K_d=1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)，与选项 D 一致。",
-    "排除法：选项 A、C 中分母是 \\(Wlk\\)、分子含 \\((hk+W)\\)，量纲/结构都不对应“串联柔度相加”；选项 B 的根号内是 \\(\\dfrac{hEAk}{2W(lk+EA)}\\)，少了因子 2，对应的是“突变加载”而非自由落体。",
-    "结论选 D。要点：串联系统的静位移等于各段柔度之和（\\(l/EA+1/k\\)），动荷系数只依赖这个总静位移。"
-   ],
-   "figures": [
-    "q807-2007-02.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p1.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 20,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-11",
-   "topicTitle": "动载荷与冲击"
-  },
-  {
-   "id": "807-2007-3",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第3题",
-   "kind": "选择题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "3．两根长度相等、直径不等的圆轴承受相同的扭转外力偶矩作用后，轴表面上母线转过相同的角度。设直径大的轴和直径小的轴的横截面上的最大切应力分别为 \\(\\tau_{1\\max}\\) 和 \\(\\tau_{2\\max}\\)，材料的切变模量分别为 \\(G_1\\) 和 \\(G_2\\)。关于 \\(\\tau_{1\\max}\\) 和 \\(\\tau_{2\\max}\\) 的大小，有下列四种结论，请判断哪一种是正确的。\n（A）\\(\\tau_{1\\max}>\\tau_{2\\max}\\)；\n（B）\\(\\tau_{1\\max}<\\tau_{2\\max}\\)；\n（C）若 \\(G_1>G_2\\)，则有 \\(\\tau_{1\\max}>\\tau_{2\\max}\\)；\n（D）若 \\(G_1>G_2\\)，则有 \\(\\tau_{1\\max}<\\tau_{2\\max}\\)。",
-   "answer": "（B）\\(\\tau_{1\\max}<\\tau_{2\\max}\\)。最大切应力只由扭矩与直径决定：\\(\\tau_{\\max}=\\dfrac{16T}{\\pi D^3}\\)，直径大者应力小，与 \\(G\\) 无关。",
-   "steps": [
-    "圆轴扭转的最大切应力公式：\\(\\tau_{\\max}=\\dfrac{T}{W_p}\\)，抗扭截面系数 \\(W_p=\\dfrac{\\pi D^3}{16}\\)，故 \\(\\tau_{\\max}=\\dfrac{16T}{\\pi D^3}\\)。",
-    "两根轴承受相同的 \\(T\\)，因此 \\(\\tau_{\\max}\\) 只取决于直径 \\(D\\)：\\(D\\) 越大，\\(\\tau_{\\max}\\) 越小。",
-    "题设“直径大的轴”为 1 号（\\(D_1>D_2\\)），故 \\(\\tau_{1\\max}<\\tau_{2\\max}\\)——直接得 B，与 \\(G_1\\)、\\(G_2\\) 的大小无关。",
-    "“母线转过相同角度”这个条件是用来反推材料 \\(G\\) 的：扭转角 \\(\\varphi=\\dfrac{Tl}{GI_p}\\)，\\(\\varphi\\) 相同、\\(T\\)、\\(l\\) 相同，故 \\(G_1I_{p1}=G_2I_{p2}\\)，即 \\(G\\propto1/D^4\\)。它决定的是 \\(G\\) 的关系，不是应力的关系。",
-    "排除 C、D：它们把 \\(\\tau_{\\max}\\) 与 \\(G\\) 挂钩，但 \\(\\tau_{\\max}=16T/(\\pi D^3)\\) 中没有 \\(G\\)——应力只由内力和几何决定，\\(G\\) 只影响变形量（扭转角），不影响应力。",
-    "结论选 B。要点：这是“静定问题中应力与材料无关”的典型例子——多余约束不存在时，内力分布不依赖刚度；刚度只影响变形。"
-   ],
-   "figures": [
-    "q807-2007-03.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p1.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 20,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-07",
-   "topicTitle": "应力状态与强度理论"
-  },
-  {
-   "id": "807-2007-4",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第4题",
-   "kind": "填空题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "二、填空（共 2 小题，共 20 分）\n1．正方形钢块放置在刚性槽内，钢块顶面承受向下的荷载 \\(F_{\\mathrm{p}}\\)，钢块沿 \\(x\\)、\\(y\\)、\\(z\\) 方向的线应变和正应力的表达式分别为＿＿＿＿；＿＿＿＿。",
-   "answer": "正应力：\\(\\sigma_x=0\\)，\\(\\sigma_y=-10000\\mu F_p\\)，\\(\\sigma_z=-10000F_p\\)；线应变：\\(\\varepsilon_x=\\dfrac{10000F_p(\\mu+\\mu^2)}{E}\\)，\\(\\varepsilon_y=0\\)，\\(\\varepsilon_z=-\\dfrac{10000F_p(1-\\mu^2)}{E}\\)（式中 \\(10000=1/A\\)，顶面面积 \\(A=10\\times10\\)，\\(F_p\\) 以 \\(\\mathrm{N}\\) 计、长度以 \\(\\mathrm{mm}\\) 计时应力为 \\(\\mathrm{Pa}\\)）。",
-   "steps": [
-    "约束性质（见图）：钢块放在刚性槽内，槽壁只约束一个侧向方向（设为 \\(y\\) 方向），另一侧向（\\(x\\) 方向）自由——这与四周全约束的刚性模不同，只能令 \\(\\varepsilon_y=0\\)，不能令两个侧向应变同时为零。",
-    "顶面受压：\\(\\sigma_z=-\\dfrac{F_p}{A}=-10000F_p\\)（压）；自由方向 \\(\\sigma_x=0\\)。",
-    "由 \\(\\varepsilon_y=\\dfrac{1}{E}\\left[\\sigma_y-\\mu(\\sigma_z+\\sigma_x)\\right]=0\\) 得 \\(\\sigma_y=\\mu\\sigma_z=-10000\\mu F_p\\)（压）。",
-    "\\(\\varepsilon_x=\\dfrac{1}{E}\\left[\\sigma_x-\\mu(\\sigma_y+\\sigma_z)\\right]=\\dfrac{-\\mu\\left(-10000\\mu F_p-10000F_p\\right)}{E}=\\dfrac{10000F_p(\\mu+\\mu^2)}{E}\\)（侧向膨胀）。",
-    "\\(\\varepsilon_z=\\dfrac{1}{E}\\left[\\sigma_z-\\mu(\\sigma_x+\\sigma_y)\\right]=\\dfrac{-10000F_p+10000\\mu^2F_p}{E}=-\\dfrac{10000F_p(1-\\mu^2)}{E}\\)（压缩）。"
-   ],
-   "figures": [
-    "q807-2007-04.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 21,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-05",
-   "topicTitle": "弯曲应力"
-  },
-  {
-   "id": "807-2007-5",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第5题",
-   "kind": "填空题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "2．图示悬臂梁受 \\(P_1\\)、\\(P_2\\) 作用，截面分别选用矩形 \\(b\\times h\\) 和直径为 \\(d\\) 的圆形，则这两种截面梁的最大正应力分别为＿＿＿＿和＿＿＿＿。",
-   "answer": "矩形截面：\\(\\sigma_{\\max}=\\dfrac{6P_2l}{bh^2}+\\dfrac{12P_1l}{hb^2}\\)；圆形截面：\\(\\sigma_{\\max}=\\dfrac{32l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3}\\)。",
-   "steps": [
-    "内力（见图）：悬臂梁全长 \\(2l\\)；竖直力 \\(P_2\\) 作用在跨中（距固定端 \\(l\\)），在固定端产生弯矩 \\(M_2=P_2l\\)；水平力 \\(P_1\\) 作用在自由端（距固定端 \\(2l\\)），在固定端产生另一方向弯矩 \\(M_1=2P_1l\\)。固定端为危险截面，两弯矩相互垂直，属双向弯曲。",
-    "矩形截面（标量叠加）：\\(\\sigma_{\\max}=\\dfrac{M_2}{W_z}+\\dfrac{M_1}{W_y}=\\dfrac{P_2l}{bh^2/6}+\\dfrac{2P_1l}{hb^2/6}=\\dfrac{6P_2l}{bh^2}+\\dfrac{12P_1l}{hb^2}\\)。",
-    "圆形截面（矢量合成）：先合成弯矩 \\(M=\\sqrt{M_2^2+M_1^2}=l\\sqrt{P_2^2+4P_1^2}\\)，再 \\(\\sigma_{\\max}=\\dfrac{M}{W}=\\dfrac{l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3/32}=\\dfrac{32l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3}\\)。",
-    "要点：矩形截面两方向抗弯能力不同，正应力按标量相加；圆截面任意直径轴的 \\(W\\) 相同，先合成弯矩再计算。"
-   ],
-   "figures": [
-    "q807-2007-05.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 21,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-05",
-   "topicTitle": "弯曲应力"
-  },
-  {
-   "id": "807-2007-6",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第6题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "三、计算题（共 6 题，共 115 分）\n1．图示节点板用四个直径为 \\(d=17\\,\\mathrm{mm}\\) 的铆钉固定在立柱上，已知节点板承受荷载 \\(P=20\\,\\mathrm{kN}\\)，试求各铆钉内的剪应力。（15 分）",
-   "answer": "铆钉 \\(a\\)、\\(d\\) 的剪应力 \\(\\tau_a=\\tau_d=37\\,\\mathrm{MPa}\\)；铆钉 \\(b\\)、\\(c\\) 的剪应力 \\(\\tau_b=\\tau_c=24.2\\,\\mathrm{MPa}\\)。",
-   "steps": [
-    "受力性质（见答案图示几何）：荷载 \\(P=20\\,\\mathrm{kN}\\) 偏心作用，将 \\(P\\) 向铆钉群形心平移，得过形心的力 \\(P\\) 与力偶 \\(M=0.09P=0.09\\times20\\times10^3=1800\\,\\mathrm{N\\cdot m}\\)（偏心距 \\(0.09\\,\\mathrm{m}\\)）。",
-    "平移分量：每个铆钉分担竖直剪力 \\(F_{y}=\\dfrac{P}{4}=5\\,\\mathrm{kN}\\)。",
-    "旋转分量：剪力与铆钉到形心的距离成正比。外侧铆钉 \\(a\\)、\\(d\\) 距形心 \\(0.12\\,\\mathrm{m}\\)、内侧铆钉 \\(b\\)、\\(c\\) 距形心 \\(0.04\\,\\mathrm{m}\\)，比值为 3；由力偶平衡解得水平分量 \\(F_{ax}=F_{dx}=6.75\\,\\mathrm{kN}\\)，\\(F_{bx}=F_{cx}=2.25\\,\\mathrm{kN}\\)（校核：\\(2\\times(6.75\\times0.12+2.25\\times0.04)=1.8\\,\\mathrm{kN\\cdot m}=M\\)）。",
-    "铆钉截面积 \\(A=\\dfrac{\\pi d^2}{4}=\\dfrac{\\pi\\times17^2}{4}=227\\,\\mathrm{mm^2}\\)。",
-    "合成：\\(\\tau_a=\\tau_d=\\dfrac{\\sqrt{F_{ax}^2+F_y^2}}{A}=\\dfrac{\\sqrt{6.75^2+5^2}\\times10^3}{227\\times10^{-6}}\\approx37\\,\\mathrm{MPa}\\)；\\(\\tau_b=\\tau_c=\\dfrac{\\sqrt{2.25^2+5^2}\\times10^3}{227\\times10^{-6}}\\approx24.2\\,\\mathrm{MPa}\\)。"
-   ],
-   "figures": [
-    "q807-2007-06.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 21,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-13",
-   "topicTitle": "连接件的剪切与挤压"
-  },
-  {
-   "id": "807-2007-7",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第7题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "2．作图示杆件的轴力图。（15 分）",
-   "answer": "轴力图：\\(F_A=0\\)、\\(F_B=P\\)；杆内轴力分段为：\\(AC\\) 段 \\(N=0\\)，\\(CD\\) 段 \\(N=-P\\)（受压），\\(DB\\) 段 \\(N=+P\\)（受拉），按此作阶梯形轴力图。",
-   "steps": [
-    "结构（见图）：杆 \\(A\\!-\\!C\\!-\\!D\\!-\\!B\\) 三段等长（每段 \\(a\\)），\\(C\\)、\\(D\\) 处有轴向集中力，两端约束。取 \\(B\\) 端反力 \\(F_B\\) 为赘余未知量（一次超静定）。",
-    "静力平衡（按图示方向）：\\(F_B-F_A=P\\)。",
-    "变形协调：杆总长不变，各段变形之和为零：\\(\\Delta l=\\dfrac{F_Aa+F_Ba+(F_A-P)a}{EA}=0\\)，得 \\(2F_A+F_B=P\\)。",
-    "联立解得 \\(F_A=0\\)，\\(F_B=P\\)。",
-    "分段轴力：\\(AC\\) 段 \\(N=F_A=0\\)；\\(CD\\) 段 \\(N=F_A-P=-P\\)；\\(DB\\) 段 \\(N=+P\\)。作图：\\(AC\\) 段与轴线重合，\\(CD\\) 段为 \\(-P\\) 的负值平台，\\(DB\\) 段为 \\(+P\\) 的正值平台。"
-   ],
-   "figures": [
-    "q807-2007-07.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p2.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 21,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-02",
-   "topicTitle": "轴向拉压"
-  },
-  {
-   "id": "807-2007-8",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第8题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "3．结构受力如图所示，已知横梁 \\(AB\\) 部分由 25 号工字钢制成，\\(W_z=402\\times10^3\\,\\mathrm{mm^3}\\)，材料的许用应力 \\([\\sigma]=160\\,\\mathrm{MPa}\\)。试画出弯矩图，并校核该梁的强度。（15 分）",
-   "answer": "弯矩图最大值为 \\(M_{\\max}=61.25\\,\\mathrm{kN\\cdot m}\\)（在荷载作用点 \\(C\\) 处）；\\(\\sigma_{\\max}=\\dfrac{M_{\\max}}{W_z}=152\\,\\mathrm{MPa}<[\\sigma]=160\\,\\mathrm{MPa}\\)，横梁 \\(AB\\) 的强度合格。",
-   "steps": [
-    "支座反力：由静力平衡 \\(\\sum M_B=0\\)、\\(\\sum F_y=0\\) 解得 \\(F_A=7.5\\,\\mathrm{kN}\\)、\\(F_B=17.5\\,\\mathrm{kN}\\)（荷载 \\(P=25\\,\\mathrm{kN}\\)，校核 \\(7.5+17.5=25\\)）。",
-    "作弯矩图：由剪力与弯矩的微分关系逐段作图，弯矩在荷载作用点 \\(C\\) 处取得最大值 \\(M_{\\max}=61.25\\,\\mathrm{kN\\cdot m}\\)（\\(A\\) 端附近控制值 \\(11.25\\,\\mathrm{kN\\cdot m}\\)）。",
-    "强度校核：25 号工字钢 \\(W_z=402\\times10^3\\,\\mathrm{mm^3}\\)，\\(\\sigma_{\\max}=\\dfrac{61.25\\times10^3}{402\\times10^{-6}}=152\\,\\mathrm{MPa}\\)。",
-    "结论：\\(\\sigma_{\\max}=152\\,\\mathrm{MPa}<[\\sigma]=160\\,\\mathrm{MPa}\\)，强度合格。"
-   ],
-   "figures": [
-    "q807-2007-08.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 22,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-04",
-   "topicTitle": "弯曲内力"
-  },
-  {
-   "id": "807-2007-9",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第9题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "4．由杆件及梁组成的混合结构如图所示，设集中力 \\(P\\)、杆件的抗拉（压）刚度 \\(EA\\)、梁的抗弯刚度 \\(EI\\)、长度 \\(a\\) 均为已知，试求梁中点 \\(C\\) 的垂直位移。（20 分）",
-   "answer": "梁中点 \\(C\\) 的垂直位移 \\(\\Delta_C=\\dfrac{Pa^3}{6EI}+\\dfrac{3Pa}{4EA}\\)（向下），第一项为梁弯曲变形的贡献，第二项为杆件轴向变形的贡献。",
-   "steps": [
-    "受力分析（见图）：结构对称，梁在 \\(F\\) 铰点处只有竖直向上的力，由对称性 \\(F=F_B=\\dfrac{P}{2}\\)（\\(F_B\\) 为梁端支承力）。",
-    "对铰支点分解杆力：\\(\\sum F_x=0\\Rightarrow F_1\\cos60^\\circ=F_2\\)，\\(\\sum F_y=0\\Rightarrow F_1\\sin60^\\circ=F\\)，得 \\(F_1=\\dfrac{P}{\\sqrt3}\\)，\\(F_2=\\dfrac{P}{2\\sqrt3}\\)。",
-    "在 \\(C\\) 点加竖直单位载荷，用图乘法求梁弯曲贡献：\\(\\Delta_{C1}=\\dfrac{1}{EI}\\left(2\\times\\dfrac{P}{2}\\cdot a\\cdot a\\times\\dfrac12\\times\\dfrac23-\\dfrac12\\times\\dfrac{a}{2}\\times\\dfrac{a}{2}\\right)\\) 化简得 \\(\\Delta_{C1}=\\dfrac{Pa^3}{6EI}\\)（其中梁的弯矩图峰值为 \\(\\dfrac{Pa}{2}\\)，单位力弯矩图峰值为 \\(\\dfrac{a}{2}\\)）。",
-    "杆件轴向变形贡献：\\(\\Delta_{C2}=\\dfrac{1}{EA}\\left(F_2\\bar F_2 l_{FH}+F_1\\bar F_1 l_{FB}\\right)=\\dfrac{3Pa}{4EA}\\)。",
-    "总位移：\\(\\Delta_C=\\Delta_{C1}+\\Delta_{C2}=\\dfrac{Pa^3}{6EI}+\\dfrac{3Pa}{4EA}\\)，方向向下。"
-   ],
-   "figures": [
-    "q807-2007-09.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 22,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-04",
-   "topicTitle": "弯曲内力"
-  },
-  {
-   "id": "807-2007-10",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第10题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "5．由三根在顶端铰接的钢管构成的支架如图示。钢管的外径 \\(D=30\\,\\mathrm{mm}\\)，内径 \\(d=22\\,\\mathrm{mm}\\)，长度 \\(l=2.5\\,\\mathrm{m}\\)，材料的弹性模量 \\(E=210\\,\\mathrm{GPa}\\)，比例极限 \\(\\sigma_p=200\\,\\mathrm{MPa}\\)，屈服极限 \\(\\sigma_s=240\\,\\mathrm{MPa}\\)，稳定安全系数 \\(n_{st}=3\\)。试求支架的许可荷载。（15 分）",
-   "answer": "支架的许可荷载 \\([P]\\approx7.5\\,\\mathrm{kN}\\)（单杆许用压力 \\([N]=3124\\,\\mathrm{N}\\)，每杆轴力 \\(F_N=\\dfrac{5}{12}P\\)）。",
-   "steps": [
-    "截面几何：\\(A=\\dfrac{\\pi(D^2-d^2)}{4}=326.7\\,\\mathrm{mm^2}\\)，\\(I=\\dfrac{\\pi(D^4-d^4)}{64}=2.826\\times10^4\\,\\mathrm{mm^4}\\)，惯性半径 \\(i=\\sqrt{I/A}=9.30\\,\\mathrm{mm}\\)。",
-    "柔度：两端铰支 \\(\\mu=1\\)，\\(\\lambda=\\dfrac{\\mu l}{i}=\\dfrac{2500}{9.30}=268.8\\)；临界柔度 \\(\\lambda_p=\\pi\\sqrt{E/\\sigma_p}=\\pi\\sqrt{210\\times10^3/200}\\approx102\\)。\\(\\lambda>\\lambda_p\\)，属大柔度杆，用欧拉公式。",
-    "单杆临界力：\\(F_{cr}=\\dfrac{\\pi^2EI}{(\\mu l)^2}=\\dfrac{\\pi^2\\times210\\times10^9\\times2.826\\times10^{-8}}{2.5^2}=9372\\,\\mathrm{N}\\)；许用压力 \\([N]=\\dfrac{F_{cr}}{n_{st}}=\\dfrac{9372}{3}=3124\\,\\mathrm{N}\\)。",
-    "支架几何：三杆对称布置，杆轴线与铅垂方向夹角 \\(\\theta\\) 满足 \\(\\cos\\theta=\\dfrac45\\)，顶端竖直荷载 \\(P\\) 由三杆均分：\\(3F_N\\cos\\theta=P\\)，即 \\(F_N=\\dfrac{P}{3\\cos\\theta}=\\dfrac{5}{12}P\\)。",
-    "由 \\(F_N\\le[N]\\)：\\(\\dfrac{5}{12}P\\le3124\\,\\mathrm{N}\\)，得 \\([P]=7497.6\\,\\mathrm{N}\\approx7.5\\,\\mathrm{kN}\\)。"
-   ],
-   "figures": [
-    "q807-2007-10.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p3.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 22,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-09",
-   "topicTitle": "压杆稳定"
-  },
-  {
-   "id": "807-2007-11",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第11题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "6．悬臂梁 \\(AB\\) 受均布荷载 \\(q\\) 和集中力 \\(P\\) 如图示，横截面为正方形 \\(a\\times a\\)，中性轴即正方形对角线。试计算最大剪应力的大小及其所在位置。（20 分）",
-   "answer": "最大剪应力 \\(\\tau_{\\max}=\\dfrac{9(P+ql)}{8a^2}\\)，位于固定端截面上距中性轴（对角线）\\(\\dfrac{\\sqrt2}{8}a\\) 处（不在中性轴上）。",
-   "steps": [
-    "剪力：悬臂梁固定端剪力最大，\\(F_A=P+ql\\)；最大剪应力必出现在固定端截面。",
-    "截面（见图）：正方形绕对角线（中性轴）弯曲，截面呈菱形；绕对角线惯性矩 \\(I_z=\\dfrac{a^4}{12}\\)。取距中性轴为 \\(y\\) 的水平层以上面积对中性轴的静矩：\\(S_z^*=\\left(\\dfrac{\\sqrt2}{2}a-y\\right)^2\\left(\\dfrac{\\sqrt2}{6}a+\\dfrac{2}{3}y\\right)\\)。",
-    "剪应力公式 \\(\\tau=\\dfrac{F_AS_z^*}{I_zb}\\)（\\(b\\) 为该层宽度，随 \\(y\\) 线性变化）化简得 \\(\\tau=\\dfrac{6F_A}{a^4}\\left(\\dfrac{\\sqrt2}{2}a-y\\right)\\left(\\dfrac{\\sqrt2}{6}a+\\dfrac{2}{3}y\\right)\\)。",
-    "求极值：\\(\\dfrac{\\mathrm{d}\\tau}{\\mathrm{d}y}=0\\) 得 \\(y=\\dfrac{\\sqrt2}{8}a\\)。即最大剪应力不在中性轴上——中性轴处宽度最大把剪应力摊薄，极值点偏离中性轴。",
-    "代入得 \\(\\tau_{\\max}=\\dfrac{9F_A}{8a^2}=\\dfrac{9(P+ql)}{8a^2}\\)。作为对照，中性轴处 \\(\\tau=\\dfrac{F_A}{a^2}\\)，小于 \\(\\tau_{\\max}\\)。"
-   ],
-   "figures": [
-    "q807-2007-11.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p4.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 23,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-03",
-   "topicTitle": "扭转"
-  },
-  {
-   "id": "807-2007-12",
-   "subject": "mechanics",
-   "chapter": "mech-807-2007",
-   "chapterTitle": "华南理工 807 · 2007 真题",
-   "kp": "",
-   "kpName": "第12题",
-   "kind": "计算题",
-   "difficulty": "中",
-   "year": "2007",
-   "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
-   "isReal": true,
-   "text": "7．直杆 \\(AB\\) 与直径 \\(d=40\\,\\mathrm{mm}\\) 的圆柱焊成一体，结构受力如图所示，若不忽略弯曲剪力的影响，试确定固定端上点 \\(a\\) 和点 \\(b\\) 的应力状态，并按第四强度理论计算其相当应力 \\(\\sigma_{r4}\\)。（15 分）",
-   "answer": "点 \\(a\\)：\\(\\sigma_a=13.5\\,\\mathrm{MPa}\\)，\\(\\tau_a=19.1\\,\\mathrm{MPa}\\)，\\(\\sigma_{r4}=35.7\\,\\mathrm{MPa}\\)；点 \\(b\\)：\\(\\sigma_b=-3.98\\,\\mathrm{MPa}\\)（压），\\(\\tau_b=19.5\\,\\mathrm{MPa}\\)，\\(\\sigma_{r4}=34.0\\,\\mathrm{MPa}\\)。",
-   "steps": [
-    "结构与内力（见图）：竖直圆柱高 \\(275\\,\\mathrm{mm}\\)、\\(d=40\\,\\mathrm{mm}\\)，顶端横杆中点受 \\(5\\,\\mathrm{kN}\\) 向下力（沿柱轴），两端分别受 \\(600\\,\\mathrm{N}\\) 与 \\(1000\\,\\mathrm{N}\\) 水平力（方向相反，力臂各 \\(150\\,\\mathrm{mm}\\)）。固定端截面内力：轴力 \\(F=5\\,\\mathrm{kN}\\)（压），扭矩 \\(T=600\\times0.15+1000\\times0.15=240\\,\\mathrm{N\\cdot m}\\)，弯矩 \\(M=(1000-600)\\times0.275=110\\,\\mathrm{N\\cdot m}\\)，剪力 \\(F_S=1000-600=400\\,\\mathrm{N}\\)。",
-    "截面常数：\\(A=\\dfrac{\\pi d^2}{4}=1256.6\\,\\mathrm{mm^2}\\)，\\(W=\\dfrac{\\pi d^3}{32}=6283\\,\\mathrm{mm^3}\\)，\\(W_t=\\dfrac{\\pi d^3}{16}=12566\\,\\mathrm{mm^3}\\)。",
-    "点 \\(a\\)（弯曲正应力最大侧的外缘点）：\\(\\sigma_a=\\dfrac{M}{W}-\\dfrac{F}{A}=\\dfrac{110}{6.283\\times10^{-6}}-\\dfrac{5000}{1.2566\\times10^{-3}}=17.5-4.0=13.5\\,\\mathrm{MPa}\\)；该点弯曲切应力为零，只有扭转切应力 \\(\\tau_a=\\dfrac{T}{W_t}=\\dfrac{240}{1.2566\\times10^{-5}}=19.1\\,\\mathrm{MPa}\\)。\\(\\sigma_{r4}=\\sqrt{\\sigma_a^2+3\\tau_a^2}=\\sqrt{13.5^2+3\\times19.1^2}=35.7\\,\\mathrm{MPa}\\)。",
-    "点 \\(b\\)（中性轴上的外缘点）：弯曲正应力为零，\\(\\sigma_b=-\\dfrac{F}{A}=-3.98\\,\\mathrm{MPa}\\)；切应力为扭转与弯曲切应力同向叠加：\\(\\tau_b=\\dfrac{T}{W_t}+\\dfrac{4F_S}{3A}=19.1+\\dfrac{4\\times400}{3\\times1256.6\\times10^{-6}}\\times10^{-6}=19.1+0.4=19.5\\,\\mathrm{MPa}\\)。\\(\\sigma_{r4}=\\sqrt{\\sigma_b^2+3\\tau_b^2}=\\sqrt{3.98^2+3\\times19.5^2}=34.0\\,\\mathrm{MPa}\\)。"
-   ],
-   "figures": [
-    "q807-2007-12.png"
-   ],
-   "pageImage": "content/bank-pages/2007-hi-p4.png",
-   "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
-   "sourcePage": 23,
-   "subjectName": "807 材料力学",
-   "topicChapter": "mech-07",
-   "topicTitle": "应力状态与强度理论"
-  }
- ]
+  "items": [
+    {
+      "id": "807-2007-1",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第1题",
+      "kind": "选择题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "一、单项选择（共 3 小题，每题 5 分，共 15 分）\n1．图示（a）梁中的弹性应变能为 \\(U_1\\)，图示（b）梁中的弹性应变能则是（　）。\n（A）\\(U_2=2U_1\\)；\n（B）\\(U_2=4U_1\\)；\n（C）\\(U_2=6U_1\\)；\n（D）\\(U_2=8U_1\\)。",
+      "answer": "（B）\\(U_2=4U_1\\)。图（b）的荷载是图（a）的 2 倍，而应变能与荷载的平方成正比，故 \\(2^2=4\\) 倍。",
+      "steps": [
+        "读图：（a）、（b）是同一根简支梁（刚度 \\(EI\\)、跨度 \\(l\\) 相同），中点受集中力——（a）为 \\(P\\)，（b）为 \\(2P\\)。",
+        "简支梁中点受集中力 \\(P\\) 时，应变能为 \\(\\displaystyle U=\\displaystyle\\int\\dfrac{M^2}{2EI}\\mathrm{d}x\\)。弯矩图在跨中最大 \\(M_{\\max}=\\dfrac{Pl}{4}\\)，全梁 \\(M\\propto P\\)。",
+        "因此 \\(U\\propto P^2\\)：弯矩整体放大 2 倍，\\(M^2\\) 放大 4 倍，积分后 \\(U\\) 放大 4 倍。",
+        "具体计算：\\[\\begin{aligned}\nU_1 &= \\displaystyle\\int\\dfrac{M_1^2}{2EI}\\mathrm{d}x \\\\\n&= \\dfrac{P^2l^3}{96EI}\n\\end{aligned}\\]（简支梁中点力）。",
+        "（b）中 \\(M_2=2M_1\\)，故 \\[\\begin{aligned}\nU_2 &= \\displaystyle\\int\\dfrac{(2M_1)^2}{2EI}\\mathrm{d}x \\\\\n&= 4\\displaystyle\\int\\dfrac{M_1^2}{2EI}\\mathrm{d}x \\\\\n&= 4U_1\n\\end{aligned}\\]。",
+        "也可用 \\(U=\\dfrac12P\\delta\\) 验证：\\[\\begin{aligned}\nU_1 &= \\dfrac12P\\cdot\\dfrac{Pl^3}{48EI} \\\\\n&= \\dfrac{P^2l^3}{96EI}\n\\end{aligned}\\]；\\[\\begin{aligned}\nU_2 &= \\dfrac12(2P)\\cdot\\dfrac{(2P)l^3}{48EI} \\\\\n&= \\dfrac{4P^2l^3}{96EI} \\\\\n&= 4U_1\n\\end{aligned}\\]，一致。",
+        "结论选 B。要点：应变能是荷载的二次函数（\\(U\\propto P^2\\)），不是线性的——这是“叠加法不能用于能量”的根源。"
+      ],
+      "figures": [
+        "q807-2007-01.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p1.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 20,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-10",
+      "topicTitle": "能量法"
+    },
+    {
+      "id": "807-2007-2",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第2题",
+      "kind": "选择题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "2．图示钢杆上端固定，下端固联一个园盘，园盘上有一刚度系数为 \\(k\\) 的弹簧。钢杆横截面面积为 \\(A\\)，长为 \\(l\\)，材料的弹性模量为 \\(E\\)。一重力为 \\(W\\) 的重物自高度为 \\(h\\) 处自由落下，则钢杆的动荷系数为（　）。\n（A）\\(1+\\sqrt{1+\\dfrac{2(hk+W)EA}{Wlk}}\\)；\n（B）\\(1+\\sqrt{1+\\dfrac{hEAk}{2W(lk+EA)}}\\)；\n（C）\\(1+\\sqrt{1+\\dfrac{(hk+W)EA}{2Wlk}}\\)；\n（D）\\(1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)。",
+      "answer": "（D）\\(K_d=1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)。",
+      "steps": [
+        "求静位移 \\(\\delta_{st}\\)：重物 \\(W\\) 静置于圆盘上时，钢杆与弹簧串联——两者承受同一轴力 \\(W\\)，位移相加。",
+        "钢杆静伸长 \\(\\delta_1=\\dfrac{Wl}{EA}\\)；弹簧静压缩 \\(\\delta_2=\\dfrac{W}{k}\\)（刚度 \\(k\\)，力 \\(W\\)）。",
+        "合计 \\[\\begin{aligned}\n\\delta_{st} &= \\dfrac{Wl}{EA}+\\dfrac{W}{k} \\\\\n&= W\\left(\\dfrac{l}{EA}+\\dfrac1k\\right) \\\\\n&= \\dfrac{W(lk+EA)}{EA\\,k}\n\\end{aligned}\\]。",
+        "动荷系数 \\(K_d=1+\\sqrt{1+\\dfrac{2h}{\\delta_{st}}}\\)，代入上式：\\[\\begin{aligned}\n\\dfrac{2h}{\\delta_{st}} &= \\dfrac{2h}{\\dfrac{W(lk+EA)}{EA\\,k}} \\\\\n&= \\dfrac{2h\\,EA\\,k}{W(lk+EA)}\n\\end{aligned}\\]。",
+        "故 \\(K_d=1+\\sqrt{1+\\dfrac{2hEAk}{W(lk+EA)}}\\)，与选项 D 一致。",
+        "排除法：选项 A、C 中分母是 \\(Wlk\\)、分子含 \\((hk+W)\\)，量纲/结构都不对应“串联柔度相加”；选项 B 的根号内是 \\(\\dfrac{hEAk}{2W(lk+EA)}\\)，少了因子 2，对应的是“突变加载”而非自由落体。",
+        "结论选 D。要点：串联系统的静位移等于各段柔度之和（\\(l/EA+1/k\\)），动荷系数只依赖这个总静位移。"
+      ],
+      "figures": [
+        "q807-2007-02.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p1.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 20,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-11",
+      "topicTitle": "动载荷与冲击"
+    },
+    {
+      "id": "807-2007-3",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第3题",
+      "kind": "选择题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "3．两根长度相等、直径不等的圆轴承受相同的扭转外力偶矩作用后，轴表面上母线转过相同的角度。设直径大的轴和直径小的轴的横截面上的最大切应力分别为 \\(\\tau_{1\\max}\\) 和 \\(\\tau_{2\\max}\\)，材料的切变模量分别为 \\(G_1\\) 和 \\(G_2\\)。关于 \\(\\tau_{1\\max}\\) 和 \\(\\tau_{2\\max}\\) 的大小，有下列四种结论，请判断哪一种是正确的。\n（A）\\(\\tau_{1\\max}>\\tau_{2\\max}\\)；\n（B）\\(\\tau_{1\\max}<\\tau_{2\\max}\\)；\n（C）若 \\(G_1>G_2\\)，则有 \\(\\tau_{1\\max}>\\tau_{2\\max}\\)；\n（D）若 \\(G_1>G_2\\)，则有 \\(\\tau_{1\\max}<\\tau_{2\\max}\\)。",
+      "answer": "（B）\\(\\tau_{1\\max}<\\tau_{2\\max}\\)。最大切应力只由扭矩与直径决定：\\(\\tau_{\\max}=\\dfrac{16T}{\\pi D^3}\\)，直径大者应力小，与 \\(G\\) 无关。",
+      "steps": [
+        "圆轴扭转的最大切应力公式：\\(\\tau_{\\max}=\\dfrac{T}{W_p}\\)，抗扭截面系数 \\(W_p=\\dfrac{\\pi D^3}{16}\\)，故 \\(\\tau_{\\max}=\\dfrac{16T}{\\pi D^3}\\)。",
+        "两根轴承受相同的 \\(T\\)，因此 \\(\\tau_{\\max}\\) 只取决于直径 \\(D\\)：\\(D\\) 越大，\\(\\tau_{\\max}\\) 越小。",
+        "题设“直径大的轴”为 1 号（\\(D_1>D_2\\)），故 \\(\\tau_{1\\max}<\\tau_{2\\max}\\)——直接得 B，与 \\(G_1\\)、\\(G_2\\) 的大小无关。",
+        "“母线转过相同角度”这个条件是用来反推材料 \\(G\\) 的：扭转角 \\(\\varphi=\\dfrac{Tl}{GI_p}\\)，\\(\\varphi\\) 相同、\\(T\\)、\\(l\\) 相同，故 \\(G_1I_{p1}=G_2I_{p2}\\)，即 \\(G\\propto1/D^4\\)。它决定的是 \\(G\\) 的关系，不是应力的关系。",
+        "排除 C、D：它们把 \\(\\tau_{\\max}\\) 与 \\(G\\) 挂钩，但 \\(\\tau_{\\max}=16T/(\\pi D^3)\\) 中没有 \\(G\\)——应力只由内力和几何决定，\\(G\\) 只影响变形量（扭转角），不影响应力。",
+        "结论选 B。要点：这是“静定问题中应力与材料无关”的典型例子——多余约束不存在时，内力分布不依赖刚度；刚度只影响变形。"
+      ],
+      "figures": [
+        "q807-2007-03.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p1.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 20,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-07",
+      "topicTitle": "应力状态与强度理论"
+    },
+    {
+      "id": "807-2007-4",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第4题",
+      "kind": "填空题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "二、填空（共 2 小题，共 20 分）\n1．正方形钢块放置在刚性槽内，钢块顶面承受向下的荷载 \\(F_{\\mathrm{p}}\\)，钢块沿 \\(x\\)、\\(y\\)、\\(z\\) 方向的线应变和正应力的表达式分别为＿＿＿＿；＿＿＿＿。",
+      "answer": "正应力：\\(\\sigma_x=0\\)，\\(\\sigma_y=-10000\\mu F_p\\)，\\(\\sigma_z=-10000F_p\\)；线应变：\\(\\varepsilon_x=\\dfrac{10000F_p(\\mu+\\mu^2)}{E}\\)，\\(\\varepsilon_y=0\\)，\\(\\varepsilon_z=-\\dfrac{10000F_p(1-\\mu^2)}{E}\\)（式中 \\(10000=1/A\\)，顶面面积 \\(A=10\\times10\\)，\\(F_p\\) 以 \\(\\mathrm{N}\\) 计、长度以 \\(\\mathrm{mm}\\) 计时应力为 \\(\\mathrm{Pa}\\)）。",
+      "steps": [
+        "约束性质（见图）：钢块放在刚性槽内，槽壁只约束一个侧向方向（设为 \\(y\\) 方向），另一侧向（\\(x\\) 方向）自由——这与四周全约束的刚性模不同，只能令 \\(\\varepsilon_y=0\\)，不能令两个侧向应变同时为零。",
+        "顶面受压：\\[\\begin{aligned}\n\\sigma_z &= -\\dfrac{F_p}{A} \\\\\n&= -10000F_p\n\\end{aligned}\\]（压）；自由方向 \\(\\sigma_x=0\\)。",
+        "由 \\[\\begin{aligned}\n\\varepsilon_y &= \\dfrac{1}{E}\\left[\\sigma_y-\\mu(\\sigma_z+\\sigma_x)\\right] \\\\\n&= 0\n\\end{aligned}\\] 得 \\[\\begin{aligned}\n\\sigma_y &= \\mu\\sigma_z \\\\\n&= -10000\\mu F_p\n\\end{aligned}\\]（压）。",
+        "\\[\\begin{aligned}\n\\varepsilon_x &= \\dfrac{1}{E}\\left[\\sigma_x-\\mu(\\sigma_y+\\sigma_z)\\right] \\\\\n&= \\dfrac{-\\mu\\left(-10000\\mu F_p-10000F_p\\right)}{E} \\\\\n&= \\dfrac{10000F_p(\\mu+\\mu^2)}{E}\n\\end{aligned}\\]（侧向膨胀）。",
+        "\\[\\begin{aligned}\n\\varepsilon_z &= \\dfrac{1}{E}\\left[\\sigma_z-\\mu(\\sigma_x+\\sigma_y)\\right] \\\\\n&= \\dfrac{-10000F_p+10000\\mu^2F_p}{E} \\\\\n&= -\\dfrac{10000F_p(1-\\mu^2)}{E}\n\\end{aligned}\\]（压缩）。"
+      ],
+      "figures": [
+        "q807-2007-04.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 21,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-05",
+      "topicTitle": "弯曲应力"
+    },
+    {
+      "id": "807-2007-5",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第5题",
+      "kind": "填空题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "2．图示悬臂梁受 \\(P_1\\)、\\(P_2\\) 作用，截面分别选用矩形 \\(b\\times h\\) 和直径为 \\(d\\) 的圆形，则这两种截面梁的最大正应力分别为＿＿＿＿和＿＿＿＿。",
+      "answer": "矩形截面：\\(\\sigma_{\\max}=\\dfrac{6P_2l}{bh^2}+\\dfrac{12P_1l}{hb^2}\\)；圆形截面：\\(\\sigma_{\\max}=\\dfrac{32l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3}\\)。",
+      "steps": [
+        "内力（见图）：悬臂梁全长 \\(2l\\)；竖直力 \\(P_2\\) 作用在跨中（距固定端 \\(l\\)），在固定端产生弯矩 \\(M_2=P_2l\\)；水平力 \\(P_1\\) 作用在自由端（距固定端 \\(2l\\)），在固定端产生另一方向弯矩 \\(M_1=2P_1l\\)。固定端为危险截面，两弯矩相互垂直，属双向弯曲。",
+        "矩形截面（标量叠加）：\\[\\begin{aligned}\n\\sigma_{\\max} &= \\dfrac{M_2}{W_z}+\\dfrac{M_1}{W_y} \\\\\n&= \\dfrac{P_2l}{bh^2/6}+\\dfrac{2P_1l}{hb^2/6} \\\\\n&= \\dfrac{6P_2l}{bh^2}+\\dfrac{12P_1l}{hb^2}\n\\end{aligned}\\]。",
+        "圆形截面（矢量合成）：先合成弯矩 \\[\\begin{aligned}\nM &= \\sqrt{M_2^2+M_1^2} \\\\\n&= l\\sqrt{P_2^2+4P_1^2}\n\\end{aligned}\\]，再 \\[\\begin{aligned}\n\\sigma_{\\max} &= \\dfrac{M}{W} \\\\\n&= \\dfrac{l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3/32} \\\\\n&= \\dfrac{32l\\sqrt{P_2^2+4P_1^2}}{\\pi d^3}\n\\end{aligned}\\]。",
+        "要点：矩形截面两方向抗弯能力不同，正应力按标量相加；圆截面任意直径轴的 \\(W\\) 相同，先合成弯矩再计算。"
+      ],
+      "figures": [
+        "q807-2007-05.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 21,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-05",
+      "topicTitle": "弯曲应力"
+    },
+    {
+      "id": "807-2007-6",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第6题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "三、计算题（共 6 题，共 115 分）\n1．图示节点板用四个直径为 \\(d=17\\,\\mathrm{mm}\\) 的铆钉固定在立柱上，已知节点板承受荷载 \\(P=20\\,\\mathrm{kN}\\)，试求各铆钉内的剪应力。（15 分）",
+      "answer": "铆钉 \\(a\\)、\\(d\\) 的剪应力 \\(\\tau_a=\\tau_d=37\\,\\mathrm{MPa}\\)；铆钉 \\(b\\)、\\(c\\) 的剪应力 \\(\\tau_b=\\tau_c=24.2\\,\\mathrm{MPa}\\)。",
+      "steps": [
+        "受力性质（见答案图示几何）：荷载 \\(P=20\\,\\mathrm{kN}\\) 偏心作用，将 \\(P\\) 向铆钉群形心平移，得过形心的力 \\(P\\) 与力偶 \\(M=0.09P=0.09\\times20\\times10^3=1800\\,\\mathrm{N\\cdot m}\\)（偏心距 \\(0.09\\,\\mathrm{m}\\)）。",
+        "平移分量：每个铆钉分担竖直剪力 \\(F_{y}=\\dfrac{P}{4}=5\\,\\mathrm{kN}\\)。",
+        "旋转分量：剪力与铆钉到形心的距离成正比。外侧铆钉 \\(a\\)、\\(d\\) 距形心 \\(0.12\\,\\mathrm{m}\\)、内侧铆钉 \\(b\\)、\\(c\\) 距形心 \\(0.04\\,\\mathrm{m}\\)，比值为 3；由力偶平衡解得水平分量 \\(F_{ax}=F_{dx}=6.75\\,\\mathrm{kN}\\)，\\(F_{bx}=F_{cx}=2.25\\,\\mathrm{kN}\\)（校核：\\(2\\times(6.75\\times0.12+2.25\\times0.04)=1.8\\,\\mathrm{kN\\cdot m}=M\\)）。",
+        "铆钉截面积 \\[A=\\dfrac{\\pi d^2}{4}=\\dfrac{\\pi\\times17^2}{4}=227\\,\\mathrm{mm^2}\\]。",
+        "合成：\\[\\tau_a=\\tau_d=\\dfrac{\\sqrt{F_{ax}^2+F_y^2}}{A}=\\dfrac{\\sqrt{6.75^2+5^2}\\times10^3}{227\\times10^{-6}}\\approx37\\,\\mathrm{MPa}\\]；\\[\\tau_b=\\tau_c=\\dfrac{\\sqrt{2.25^2+5^2}\\times10^3}{227\\times10^{-6}}\\approx24.2\\,\\mathrm{MPa}\\]。"
+      ],
+      "figures": [
+        "q807-2007-06.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 21,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-13",
+      "topicTitle": "连接件的剪切与挤压"
+    },
+    {
+      "id": "807-2007-7",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第7题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "2．作图示杆件的轴力图。（15 分）",
+      "answer": "轴力图：\\(F_A=0\\)、\\(F_B=P\\)；杆内轴力分段为：\\(AC\\) 段 \\(N=0\\)，\\(CD\\) 段 \\(N=-P\\)（受压），\\(DB\\) 段 \\(N=+P\\)（受拉），按此作阶梯形轴力图。",
+      "steps": [
+        "结构（见图）：杆 \\(A\\!-\\!C\\!-\\!D\\!-\\!B\\) 三段等长（每段 \\(a\\)），\\(C\\)、\\(D\\) 处有轴向集中力，两端约束。取 \\(B\\) 端反力 \\(F_B\\) 为赘余未知量（一次超静定）。",
+        "静力平衡（按图示方向）：\\(F_B-F_A=P\\)。",
+        "变形协调：杆总长不变，各段变形之和为零：\\[\\begin{aligned}\n\\Delta l &= \\dfrac{F_Aa+F_Ba+(F_A-P)a}{EA} \\\\\n&= 0\n\\end{aligned}\\]，得 \\(2F_A+F_B=P\\)。",
+        "联立解得 \\(F_A=0\\)，\\(F_B=P\\)。",
+        "分段轴力：\\(AC\\) 段 \\(N=F_A=0\\)；\\(CD\\) 段 \\(N=F_A-P=-P\\)；\\(DB\\) 段 \\(N=+P\\)。作图：\\(AC\\) 段与轴线重合，\\(CD\\) 段为 \\(-P\\) 的负值平台，\\(DB\\) 段为 \\(+P\\) 的正值平台。"
+      ],
+      "figures": [
+        "q807-2007-07.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p2.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 21,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-02",
+      "topicTitle": "轴向拉压"
+    },
+    {
+      "id": "807-2007-8",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第8题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "3．结构受力如图所示，已知横梁 \\(AB\\) 部分由 25 号工字钢制成，\\(W_z=402\\times10^3\\,\\mathrm{mm^3}\\)，材料的许用应力 \\([\\sigma]=160\\,\\mathrm{MPa}\\)。试画出弯矩图，并校核该梁的强度。（15 分）",
+      "answer": "弯矩图最大值为 \\(M_{\\max}=61.25\\,\\mathrm{kN\\cdot m}\\)（在荷载作用点 \\(C\\) 处）；\\(\\sigma_{\\max}=\\dfrac{M_{\\max}}{W_z}=152\\,\\mathrm{MPa}<[\\sigma]=160\\,\\mathrm{MPa}\\)，横梁 \\(AB\\) 的强度合格。",
+      "steps": [
+        "支座反力：由静力平衡 \\(\\displaystyle \\sum M_B=0\\)、\\(\\displaystyle \\sum F_y=0\\) 解得 \\(F_A=7.5\\,\\mathrm{kN}\\)、\\(F_B=17.5\\,\\mathrm{kN}\\)（荷载 \\(P=25\\,\\mathrm{kN}\\)，校核 \\(7.5+17.5=25\\)）。",
+        "作弯矩图：由剪力与弯矩的微分关系逐段作图，弯矩在荷载作用点 \\(C\\) 处取得最大值 \\(M_{\\max}=61.25\\,\\mathrm{kN\\cdot m}\\)（\\(A\\) 端附近控制值 \\(11.25\\,\\mathrm{kN\\cdot m}\\)）。",
+        "强度校核：25 号工字钢 \\(W_z=402\\times10^3\\,\\mathrm{mm^3}\\)，\\[\\sigma_{\\max}=\\dfrac{61.25\\times10^3}{402\\times10^{-6}}=152\\,\\mathrm{MPa}\\]。",
+        "结论：\\(\\sigma_{\\max}=152\\,\\mathrm{MPa}<[\\sigma]=160\\,\\mathrm{MPa}\\)，强度合格。"
+      ],
+      "figures": [
+        "q807-2007-08.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 22,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-04",
+      "topicTitle": "弯曲内力"
+    },
+    {
+      "id": "807-2007-9",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第9题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "4．由杆件及梁组成的混合结构如图所示，设集中力 \\(P\\)、杆件的抗拉（压）刚度 \\(EA\\)、梁的抗弯刚度 \\(EI\\)、长度 \\(a\\) 均为已知，试求梁中点 \\(C\\) 的垂直位移。（20 分）",
+      "answer": "梁中点 \\(C\\) 的垂直位移 \\(\\Delta_C=\\dfrac{Pa^3}{6EI}+\\dfrac{3Pa}{4EA}\\)（向下），第一项为梁弯曲变形的贡献，第二项为杆件轴向变形的贡献。",
+      "steps": [
+        "受力分析（见图）：结构对称，梁在 \\(F\\) 铰点处只有竖直向上的力，由对称性 \\(F=F_B=\\dfrac{P}{2}\\)（\\(F_B\\) 为梁端支承力）。",
+        "对铰支点分解杆力：\\(\\displaystyle \\sum F_x=0\\Rightarrow F_1\\cos60^\\circ=F_2\\)，\\(\\displaystyle \\sum F_y=0\\Rightarrow F_1\\sin60^\\circ=F\\)，得 \\(F_1=\\dfrac{P}{\\sqrt3}\\)，\\(F_2=\\dfrac{P}{2\\sqrt3}\\)。",
+        "在 \\(C\\) 点加竖直单位载荷，用图乘法求梁弯曲贡献：\\(\\Delta_{C1}=\\dfrac{1}{EI}\\left(2\\times\\dfrac{P}{2}\\cdot a\\cdot a\\times\\dfrac12\\times\\dfrac23-\\dfrac12\\times\\dfrac{a}{2}\\times\\dfrac{a}{2}\\right)\\) 化简得 \\(\\Delta_{C1}=\\dfrac{Pa^3}{6EI}\\)（其中梁的弯矩图峰值为 \\(\\dfrac{Pa}{2}\\)，单位力弯矩图峰值为 \\(\\dfrac{a}{2}\\)）。",
+        "杆件轴向变形贡献：\\[\\begin{aligned}\n\\Delta_{C2} &= \\dfrac{1}{EA}\\left(F_2\\bar F_2 l_{FH}+F_1\\bar F_1 l_{FB}\\right) \\\\\n&= \\dfrac{3Pa}{4EA}\n\\end{aligned}\\]。",
+        "总位移：\\[\\begin{aligned}\n\\Delta_C &= \\Delta_{C1}+\\Delta_{C2} \\\\\n&= \\dfrac{Pa^3}{6EI}+\\dfrac{3Pa}{4EA}\n\\end{aligned}\\]，方向向下。"
+      ],
+      "figures": [
+        "q807-2007-09.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 22,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-04",
+      "topicTitle": "弯曲内力"
+    },
+    {
+      "id": "807-2007-10",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第10题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "5．由三根在顶端铰接的钢管构成的支架如图示。钢管的外径 \\(D=30\\,\\mathrm{mm}\\)，内径 \\(d=22\\,\\mathrm{mm}\\)，长度 \\(l=2.5\\,\\mathrm{m}\\)，材料的弹性模量 \\(E=210\\,\\mathrm{GPa}\\)，比例极限 \\(\\sigma_p=200\\,\\mathrm{MPa}\\)，屈服极限 \\(\\sigma_s=240\\,\\mathrm{MPa}\\)，稳定安全系数 \\(n_{st}=3\\)。试求支架的许可荷载。（15 分）",
+      "answer": "支架的许可荷载 \\([P]\\approx7.5\\,\\mathrm{kN}\\)（单杆许用压力 \\([N]=3124\\,\\mathrm{N}\\)，每杆轴力 \\(F_N=\\dfrac{5}{12}P\\)）。",
+      "steps": [
+        "截面几何：\\(A=\\dfrac{\\pi(D^2-d^2)}{4}=326.7\\,\\mathrm{mm^2}\\)，\\(I=\\dfrac{\\pi(D^4-d^4)}{64}=2.826\\times10^4\\,\\mathrm{mm^4}\\)，惯性半径 \\(i=\\sqrt{I/A}=9.30\\,\\mathrm{mm}\\)。",
+        "柔度：两端铰支 \\(\\mu=1\\)，\\[\\begin{aligned}\n\\lambda &= \\dfrac{\\mu l}{i} \\\\\n&= \\dfrac{2500}{9.30} \\\\\n&= 268.8\n\\end{aligned}\\]；临界柔度 \\[\\begin{aligned}\n\\lambda_p &= \\pi\\sqrt{E/\\sigma_p} \\\\\n&= \\pi\\sqrt{210\\times10^3/200}\\approx102\n\\end{aligned}\\]。\\(\\lambda>\\lambda_p\\)，属大柔度杆，用欧拉公式。",
+        "单杆临界力：\\[F_{cr}=\\dfrac{\\pi^2EI}{(\\mu l)^2}=\\dfrac{\\pi^2\\times210\\times10^9\\times2.826\\times10^{-8}}{2.5^2}=9372\\,\\mathrm{N}\\]；许用压力 \\[[N]=\\dfrac{F_{cr}}{n_{st}}=\\dfrac{9372}{3}=3124\\,\\mathrm{N}\\]。",
+        "支架几何：三杆对称布置，杆轴线与铅垂方向夹角 \\(\\theta\\) 满足 \\(\\cos\\theta=\\dfrac45\\)，顶端竖直荷载 \\(P\\) 由三杆均分：\\(3F_N\\cos\\theta=P\\)，即 \\[\\begin{aligned}\nF_N &= \\dfrac{P}{3\\cos\\theta} \\\\\n&= \\dfrac{5}{12}P\n\\end{aligned}\\]。",
+        "由 \\(F_N\\le[N]\\)：\\(\\dfrac{5}{12}P\\le3124\\,\\mathrm{N}\\)，得 \\([P]=7497.6\\,\\mathrm{N}\\approx7.5\\,\\mathrm{kN}\\)。"
+      ],
+      "figures": [
+        "q807-2007-10.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p3.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 22,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-09",
+      "topicTitle": "压杆稳定"
+    },
+    {
+      "id": "807-2007-11",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第11题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "6．悬臂梁 \\(AB\\) 受均布荷载 \\(q\\) 和集中力 \\(P\\) 如图示，横截面为正方形 \\(a\\times a\\)，中性轴即正方形对角线。试计算最大剪应力的大小及其所在位置。（20 分）",
+      "answer": "最大剪应力 \\(\\tau_{\\max}=\\dfrac{9(P+ql)}{8a^2}\\)，位于固定端截面上距中性轴（对角线）\\(\\dfrac{\\sqrt2}{8}a\\) 处（不在中性轴上）。",
+      "steps": [
+        "剪力：悬臂梁固定端剪力最大，\\(F_A=P+ql\\)；最大剪应力必出现在固定端截面。",
+        "截面（见图）：正方形绕对角线（中性轴）弯曲，截面呈菱形；绕对角线惯性矩 \\(I_z=\\dfrac{a^4}{12}\\)。取距中性轴为 \\(y\\) 的水平层以上面积对中性轴的静矩：\\[S_z^*=\\left(\\dfrac{\\sqrt2}{2}a-y\\right)^2\\left(\\dfrac{\\sqrt2}{6}a+\\dfrac{2}{3}y\\right)\\]。",
+        "剪应力公式 \\(\\tau=\\dfrac{F_AS_z^*}{I_zb}\\)（\\(b\\) 为该层宽度，随 \\(y\\) 线性变化）化简得 \\[\\tau=\\dfrac{6F_A}{a^4}\\left(\\dfrac{\\sqrt2}{2}a-y\\right)\\left(\\dfrac{\\sqrt2}{6}a+\\dfrac{2}{3}y\\right)\\]。",
+        "求极值：\\(\\dfrac{\\mathrm{d}\\tau}{\\mathrm{d}y}=0\\) 得 \\(y=\\dfrac{\\sqrt2}{8}a\\)。即最大剪应力不在中性轴上——中性轴处宽度最大把剪应力摊薄，极值点偏离中性轴。",
+        "代入得 \\[\\begin{aligned}\n\\tau_{\\max} &= \\dfrac{9F_A}{8a^2} \\\\\n&= \\dfrac{9(P+ql)}{8a^2}\n\\end{aligned}\\]。作为对照，中性轴处 \\(\\tau=\\dfrac{F_A}{a^2}\\)，小于 \\(\\tau_{\\max}\\)。"
+      ],
+      "figures": [
+        "q807-2007-11.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p4.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 23,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-03",
+      "topicTitle": "扭转"
+    },
+    {
+      "id": "807-2007-12",
+      "subject": "mechanics",
+      "chapter": "mech-807-2007",
+      "chapterTitle": "华南理工 807 · 2007 真题",
+      "kp": "",
+      "kpName": "第12题",
+      "kind": "计算题",
+      "difficulty": "中",
+      "year": "2007",
+      "source": "华工 801 2007（原卷扫描；2020 年前科目代码为 801，现 807）",
+      "isReal": true,
+      "text": "7．直杆 \\(AB\\) 与直径 \\(d=40\\,\\mathrm{mm}\\) 的圆柱焊成一体，结构受力如图所示，若不忽略弯曲剪力的影响，试确定固定端上点 \\(a\\) 和点 \\(b\\) 的应力状态，并按第四强度理论计算其相当应力 \\(\\sigma_{r4}\\)。（15 分）",
+      "answer": "点 \\(a\\)：\\(\\sigma_a=13.5\\,\\mathrm{MPa}\\)，\\(\\tau_a=19.1\\,\\mathrm{MPa}\\)，\\(\\sigma_{r4}=35.7\\,\\mathrm{MPa}\\)；点 \\(b\\)：\\(\\sigma_b=-3.98\\,\\mathrm{MPa}\\)（压），\\(\\tau_b=19.5\\,\\mathrm{MPa}\\)，\\(\\sigma_{r4}=34.0\\,\\mathrm{MPa}\\)。",
+      "steps": [
+        "结构与内力（见图）：竖直圆柱高 \\(275\\,\\mathrm{mm}\\)、\\(d=40\\,\\mathrm{mm}\\)，顶端横杆中点受 \\(5\\,\\mathrm{kN}\\) 向下力（沿柱轴），两端分别受 \\(600\\,\\mathrm{N}\\) 与 \\(1000\\,\\mathrm{N}\\) 水平力（方向相反，力臂各 \\(150\\,\\mathrm{mm}\\)）。固定端截面内力：轴力 \\(F=5\\,\\mathrm{kN}\\)（压），扭矩 \\(T=600\\times0.15+1000\\times0.15=240\\,\\mathrm{N\\cdot m}\\)，弯矩 \\(M=(1000-600)\\times0.275=110\\,\\mathrm{N\\cdot m}\\)，剪力 \\(F_S=1000-600=400\\,\\mathrm{N}\\)。",
+        "截面常数：\\(A=\\dfrac{\\pi d^2}{4}=1256.6\\,\\mathrm{mm^2}\\)，\\(W=\\dfrac{\\pi d^3}{32}=6283\\,\\mathrm{mm^3}\\)，\\(W_t=\\dfrac{\\pi d^3}{16}=12566\\,\\mathrm{mm^3}\\)。",
+        "点 \\(a\\)（弯曲正应力最大侧的外缘点）：\\[\\sigma_a=\\dfrac{M}{W}-\\dfrac{F}{A}=\\dfrac{110}{6.283\\times10^{-6}}-\\dfrac{5000}{1.2566\\times10^{-3}}=17.5-4.0=13.5\\,\\mathrm{MPa}\\]；该点弯曲切应力为零，只有扭转切应力 \\[\\tau_a=\\dfrac{T}{W_t}=\\dfrac{240}{1.2566\\times10^{-5}}=19.1\\,\\mathrm{MPa}\\]。\\(\\sigma_{r4}=\\sqrt{\\sigma_a^2+3\\tau_a^2}=\\sqrt{13.5^2+3\\times19.1^2}=35.7\\,\\mathrm{MPa}\\)。",
+        "点 \\(b\\)（中性轴上的外缘点）：弯曲正应力为零，\\(\\sigma_b=-\\dfrac{F}{A}=-3.98\\,\\mathrm{MPa}\\)；切应力为扭转与弯曲切应力同向叠加：\\[\\tau_b=\\dfrac{T}{W_t}+\\dfrac{4F_S}{3A}=19.1+\\dfrac{4\\times400}{3\\times1256.6\\times10^{-6}}\\times10^{-6}=19.1+0.4=19.5\\,\\mathrm{MPa}\\]。\\(\\sigma_{r4}=\\sqrt{\\sigma_b^2+3\\tau_b^2}=\\sqrt{3.98^2+3\\times19.5^2}=34.0\\,\\mathrm{MPa}\\)。"
+      ],
+      "figures": [
+        "q807-2007-12.png"
+      ],
+      "pageImage": "content/bank-pages/2007-hi-p4.png",
+      "sourcePdf": "bank/mech-zhenti/华南理工大学801材料力学2001-2015考研真题汇编.Image.Marked.pdf",
+      "sourcePage": 23,
+      "subjectName": "807 材料力学",
+      "topicChapter": "mech-07",
+      "topicTitle": "应力状态与强度理论"
+    }
+  ]
 }

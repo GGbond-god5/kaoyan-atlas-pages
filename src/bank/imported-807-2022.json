@@ -1,253 +1,253 @@
 {
- "items": [
-  {
-   "id": "807-2022-1",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第1题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "如图所示，BE 杆件的许用应力为 \\([\\sigma]=90\\,\\mathrm{MPa}\\)，横截面积为 \\(A=b\\cdot h=0.012\\times0.025\\,\\mathrm{m^2}\\)；C 处有一螺钉，直径 \\(d=10\\,\\mathrm{mm}\\)，单向剪切。求结构的最大剪切应力 \\(\\tau\\)。",
-   "answer": "\\(F_{\\max}\\approx4.35\\,\\mathrm{kN}\\)，铰 \\(C\\) 处螺钉剪力 \\(F_C=0.6F\\approx2.61\\,\\mathrm{kN}\\)，最大剪切应力 \\(\\tau_{\\max}\\approx33.3\\,\\mathrm{MPa}\\)。",
-   "steps": [
-    "题图尺寸：\\(A\\!-\\!B=100\\,\\mathrm{mm}\\)、\\(A\\!-\\!C=450\\,\\mathrm{mm}\\)、\\(C\\!-\\!D=250\\,\\mathrm{mm}\\)，两个 \\(F\\) 分别作用于 \\(C\\) 左、右各 \\(100\\,\\mathrm{mm}\\) 处。",
-    "取辅助梁 \\(CD\\)：\\(C\\) 为中间铰、\\(D\\) 为滚轴。由 \\(\\sum M_D=0\\)：\\(F_C\\times250=F\\times150\\)，得铰 \\(C\\) 的传力 \\(F_C=\\dfrac35F=0.6F\\)。",
-    "取主梁 \\(AC\\)（\\(A\\) 铰支、\\(B\\) 处 \\(BE\\) 杆拉力 \\(N_{BE}\\)）：由 \\(\\sum M_A=0\\)：\\(N_{BE}\\times100=F\\times350+F_C\\times450=620F\\)，得 \\(N_{BE}=6.2F\\)。",
-    "\\(BE\\) 杆强度控制：\\(N_{BE}\\le[\\sigma]A=90\\times10^6\\times(0.012\\times0.025)=27.0\\,\\mathrm{kN}\\)，故 \\(F_{\\max}=27.0/6.2\\approx4.35\\,\\mathrm{kN}\\)。",
-    "螺钉在 \\(C\\) 处单剪，剪力为 \\(F_C=0.6\\times4.35\\approx2.61\\,\\mathrm{kN}\\)；\\(A_s=\\pi d^2/4=78.54\\,\\mathrm{mm^2}\\)，\\(\\tau_{\\max}=2613/78.54\\approx33.3\\,\\mathrm{MPa}\\)。"
-   ],
-   "figures": [
-    "q807-2022-1.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 1,
-   "pageImage": "content/bank-pages/2022-hi-p1.png",
-   "topicChapter": "mech-13",
-   "topicTitle": "连接件的剪切与挤压"
-  },
-  {
-   "id": "807-2022-2",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第2题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构如图所示，各杆材料、横截面积均相同；在 A 点作用竖向荷载 \\(P\\)，求各杆内力。其中 3 杆长为 \\(l\\)。",
-   "answer": "\\(N_1=N_2=\\dfrac{3P}{3\\sqrt3+2}\\approx0.417P\\)（拉）；\\(N_3=N_4=N_5=\\dfrac{2P}{3\\sqrt3+2}\\approx0.278P\\)（拉）。",
-   "steps": [
-    "由图中角度：杆 4、5 与水平线成 \\(30^\\circ\\)，杆 1、2 与水平线成 \\(60^\\circ\\)（与竖直杆 3 成 \\(30^\\circ\\)）；结构左右对称，故 \\(N_1=N_2,\\ N_4=N_5\\)。",
-    "设 C、D 水平间距为 \\(2s\\)。杆 4 从 C 到 B：B 在对称轴上，水平投影 \\(s=L_4\\cos30^\\circ\\)，故 \\(L_4=2s/\\sqrt3\\)；杆 1 从 C 到 A：水平投影 \\(s=L_1\\cos60^\\circ\\)，故 \\(L_1=2s\\)。二者竖直高度差 \\(L_1\\sin60^\\circ-L_4\\sin30^\\circ=\\sqrt3s-s/\\sqrt3=2s/\\sqrt3=l\\)，得 \\(s=\\sqrt3l/2\\)。于是 \\(L_4=L_5=l,\\ L_1=L_2=\\sqrt3l\\)。",
-    "节点 A 平衡：\\(\\sum F_x=0\\) 自动满足；\\(\\sum F_y=0\\)：\\(2N_1\\sin60^\\circ+N_3=P\\)，即 \\(\\sqrt3N_1+N_3=P\\)。",
-    "节点 B 平衡：\\(2N_4\\sin30^\\circ-N_3=0\\)，即 \\(N_4=N_3\\)。",
-    "变形协调：设 A、B 的竖向位移分别为 \\(\\delta_A,\\delta_B\\)（向下为正）。杆 1 的伸长 \\(\\Delta_1=\\delta_A\\sin60^\\circ\\)，杆 4 的伸长 \\(\\Delta_4=\\delta_B\\sin30^\\circ\\)，杆 3 的伸长为 \\(\\Delta_3=\\delta_B-\\delta_A\\)。",
-    "物理关系：\\(N_1=\\dfrac{EA\\Delta_1}{\\sqrt3l}=\\dfrac{EA\\delta_A}{2l}\\)，\\(N_4=\\dfrac{EA\\Delta_4}{l}=\\dfrac{EA\\delta_B}{2l}\\)，\\(N_3=\\dfrac{EA(\\delta_A-\\delta_B)}{l}\\)。",
-    "由 \\(N_4=N_3\\) 得 \\(\\delta_A=\\dfrac32\\delta_B\\)；代回 A 点平衡：\\(\\sqrt3\\cdot\\dfrac{3EA\\delta_B}{4l}+\\dfrac{EA\\delta_B}{2l}=P\\)，即 \\(\\dfrac{EA\\delta_B}{l}=\\dfrac{4P}{3\\sqrt3+2}\\)。",
-    "回代：\\(N_1=N_2=\\dfrac{3P}{3\\sqrt3+2}\\approx0.417P\\)，\\(N_3=N_4=N_5=\\dfrac{2P}{3\\sqrt3+2}\\approx0.278P\\)，均为拉力。校核 A 点竖向：\\(\\sqrt3(0.417P)+0.278P\\approx P\\)。"
-   ],
-   "figures": [
-    "q807-2022-2.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 1,
-   "pageImage": "content/bank-pages/2022-hi-p1.png",
-   "topicChapter": "mech-01",
-   "topicTitle": "绪论与力学简图"
-  },
-  {
-   "id": "807-2022-3",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第3题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构如图所示，荷载为 \\(M_t=3\\,\\mathrm{kN\\cdot m}\\)、\\(m=2\\,\\mathrm{kN\\cdot m/m}\\)、\\(D=0.1\\,\\mathrm{m}\\)。试求：(1) 当荷载作用在图 a 时，求 \\(\\tau_{\\max}\\)、单元体以及主应力；(2) 当荷载作用在图 b 时，求 BC 杆内径，使 \\(\\varphi_{AB}=\\varphi_{BC}\\)。",
-   "answer": "(1) \\(T_{AB}=3.4\\,\\mathrm{kN\\cdot m}\\)，\\(\\tau_{\\max}=17.3\\,\\mathrm{MPa}\\)，主应力 \\(\\sigma_1=17.3\\,\\mathrm{MPa},\\sigma_2=0,\\sigma_3=-17.3\\,\\mathrm{MPa}\\)；(2) \\(d=50\\,\\mathrm{mm}\\)。",
-   "steps": [
-    "图 a：AB 段作用均布力偶 \\(m=2\\,\\mathrm{kN\\cdot m/m}\\)，长 0.2 m；BC 段长 0.2 m，端部作用 \\(M_t=3\\,\\mathrm{kN\\cdot m}\\)。由扭矩平衡，\\(T_{BC}=3\\,\\mathrm{kN\\cdot m}\\)，\\(T_{AB}=3+2\\times0.2=3.4\\,\\mathrm{kN\\cdot m}\\)。",
-    "抗扭截面系数 \\(W_p=\\dfrac{\\pi D^3}{16}=\\dfrac{\\pi(0.1)^3}{16}=1.963\\times10^{-4}\\,\\mathrm{m^3}\\)。最大切应力在 AB 段外表面：\\(\\tau_{\\max}=\\dfrac{T_{AB}}{W_p}=\\dfrac{3400}{1.963\\times10^{-4}}=17.3\\,\\mathrm{MPa}\\)。",
-    "取外表面纯剪切单元体：左右面切应力 \\(\\tau=17.3\\,\\mathrm{MPa}\\)，正应力为零。主应力 \\(\\sigma_{1,2}=\\pm\\tau\\)，即 \\(\\sigma_1=17.3\\,\\mathrm{MPa},\\sigma_2=0,\\sigma_3=-17.3\\,\\mathrm{MPa}\\)，主平面与轴线成 \\(45^\\circ\\)。",
-    "图 b：BC 改为空心圆管，外径仍为 D，内径为 d。两段长度均为 0.2 m，材料相同，故 \\(GI_p\\) 为常数因子。",
-    "图 b：\\(BC\\) 改为空心圆管（外径 \\(D\\)、内径 \\(d\\)）。注意 \\(AB\\) 段扭矩沿轴线线性变化 \\(T_{AB}(x)=3.4-2x\\,\\mathrm{kN\\cdot m}\\)（分布力偶 \\(m=2\\,\\mathrm{kN\\cdot m/m}\\)），故 \\(\\varphi_{AB}=\\dfrac{1}{GI_{p1}}\\int_0^{0.2}T_{AB}(x)\\,\\mathrm{d}x=\\dfrac{0.64}{GI_{p1}}\\)（单位 \\(\\mathrm{kN\\cdot m^2}\\)），不能按恒定扭矩 \\(3.4\\) 计算。",
-    "\\(\\varphi_{BC}=\\dfrac{T_{BC}\\cdot0.2}{GI_{p2}}=\\dfrac{0.60}{GI_{p2}}\\)。令 \\(\\varphi_{AB}=\\varphi_{BC}\\)：\\(\\dfrac{I_{p2}}{I_{p1}}=\\dfrac{0.60}{0.64}=0.9375\\)。",
-    "由 \\(1-(d/D)^4=0.9375\\) 得 \\((d/D)^4=0.0625\\)，\\(d/D=0.5\\)，即 \\(d=0.5\\times100=50\\,\\mathrm{mm}\\)。"
-   ],
-   "figures": [
-    "q807-2022-3.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 2,
-   "pageImage": "content/bank-pages/2022-hi-p2.png",
-   "topicChapter": "mech-07",
-   "topicTitle": "应力状态与强度理论"
-  },
-  {
-   "id": "807-2022-4",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第4题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构截面如图所示，\\(h_1=88\\,\\mathrm{mm}\\)、\\(h_2=52\\,\\mathrm{mm}\\)、\\(a=1\\,\\mathrm{m}\\)，\\([\\sigma_t]=40\\,\\mathrm{MPa}\\)、\\([\\sigma_c]=120\\,\\mathrm{MPa}\\)。试求：(1) \\(I_z\\)；(2) 画出内力图，并由危险截面求 \\([q]\\)。",
-   "answer": "(1) \\(I_z\\approx7.64\\times10^6\\,\\mathrm{mm^4}\\)；(2) \\([q]\\approx2.94\\,\\mathrm{kN/m}\\)（由 \\(x=a\\) 截面左侧的拉应力控制）。",
-   "steps": [
-    "截面为槽形：上翼板 \\(80\\times20\\,\\mathrm{mm}\\)，两腿 \\(10\\times120\\,\\mathrm{mm}\\)（总高 \\(140\\,\\mathrm{mm}\\)）。面积 \\(A=1600+2400=4000\\,\\mathrm{mm^2}\\)。",
-    "形心距顶边 \\(\\bar y=\\dfrac{1600\\times10+2400\\times80}{4000}=52\\,\\mathrm{mm}\\)，即 \\(h_2=52\\,\\mathrm{mm}\\)、\\(h_1=88\\,\\mathrm{mm}\\)，与题给一致。",
-    "\\(I_z=\\left[\\dfrac{80\\times20^3}{12}+1600(52-10)^2\\right]+2\\left[\\dfrac{10\\times120^3}{12}+1200(80-52)^2\\right]\\approx7.64\\times10^6\\,\\mathrm{mm^4}\\)。",
-    "梁为悬臂梁（右端固定）：自由端作用 \\(2qa\\) 向下，\\(x=a\\) 处作用力偶 \\(3qa^2\\)，\\(a\\le x\\le3a\\) 段作用均布载荷 \\(q\\)（方向向上，见题图）。",
-    "弯矩：\\(0<x<a\\) 段 \\(M(x)=-2qax\\)，\\(x=a\\) 左侧 \\(M=-2qa^2\\)；\\(a<x<3a\\) 段 \\(M(x)=-2qax+3qa^2+\\dfrac q2(x-a)^2\\)，\\(x=a\\) 右侧 \\(M=+qa^2\\)，墙端 \\(M=-qa^2\\)。最大 \\(|M|=2qa^2\\) 在 \\(x=a\\) 左侧截面。",
-    "该截面负弯矩使上缘受拉（\\(y=h_2=52\\,\\mathrm{mm}\\)）：\\(q\\le\\dfrac{I_z[\\sigma_t]}{2a^2h_2}=2937\\,\\mathrm{N/m}\\)；下缘受压：\\(q\\le\\dfrac{I_z[\\sigma_c]}{2a^2h_1}=5207\\,\\mathrm{N/m}\\)。",
-    "其余截面（\\(|M|=qa^2\\)）：下缘受拉 \\(q\\le3472\\,\\mathrm{N/m}\\)，上缘受压 \\(q\\le17.6\\,\\mathrm{kN/m}\\)，均不控制。",
-    "取最小值：\\([q]\\approx2.94\\,\\mathrm{kN/m}\\)。"
-   ],
-   "figures": [
-    "q807-2022-4.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 2,
-   "pageImage": "content/bank-pages/2022-hi-p2.png",
-   "topicChapter": "mech-01",
-   "topicTitle": "绪论与力学简图"
-  },
-  {
-   "id": "807-2022-5",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第5题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构如图所示，试求：当 \\(a\\) 为多少时，使 \\(\\theta_B=0\\)。",
-   "answer": "\\(a=\\dfrac{3l}{16}\\)。",
-   "steps": [
-    "结构为带左伸臂的简支梁：B、A 为支座，BA 跨长 \\(l\\)；左端伸出长度 \\(a\\)，端部作用 \\(F_P\\)；BA 跨中（距 B 为 l/2）另作用 \\(F_P\\)。",
-    "左伸臂端荷载对 B 截面产生弯矩 \\(M_B=-F_Pa\\)。对 BA 跨而言，它等效为 B 端的集中力偶 \\(M_B\\) 与 B 处竖向力；竖向力直接由支座 B 承担，不引起跨内弯矩，故只需考虑端力偶。",
-    "B 端作用力偶 \\(M_B\\) 时，简支梁 B 端转角（绝对值）\\(\\theta_1=\\dfrac{|M_B|l}{3EI}=\\dfrac{F_Pal}{3EI}\\)，方向使梁在 B 处顺时针转。",
-    "跨中集中力 \\(F_P\\) 使 B 端产生的转角（绝对值）\\(\\theta_2=\\dfrac{F_Pl^2}{16EI}\\)，方向与前者相反。",
-    "叠加并令 \\(\\theta_B=0\\)：\\(\\dfrac{F_Pal}{3EI}=\\dfrac{F_Pl^2}{16EI}\\)。",
-    "约去 \\(F_Pl/EI\\)：\\(\\dfrac{a}{3}=\\dfrac{l}{16}\\)，故 \\(a=\\dfrac{3l}{16}\\)。",
-    "校核：a 增大则伸臂端弯矩增大，B 端顺时针转角增大；a 过小则跨中荷载占优，转角反向，故解唯一。"
-   ],
-   "figures": [
-    "q807-2022-5.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 3,
-   "pageImage": "content/bank-pages/2022-hi-p3.png",
-   "topicChapter": "mech-01",
-   "topicTitle": "绪论与力学简图"
-  },
-  {
-   "id": "807-2022-6",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第6题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构如图所示，斜杆 AB 直径为 \\(d\\)，受自重作用，B 点与墙面光滑接触。试求：(1) \\(x\\) 为多少时正应力最大；(2) 求 \\(\\tau_{\\max}\\)。",
-   "answer": "(1) \\(x=\\dfrac l2+\\dfrac d8\\tan\\alpha\\)（自 B 沿杆量取）时压应力最大；(2) \\(\\tau_{\\max}=\\dfrac{2}{3}\\gamma l\\cos\\alpha\\)。",
-   "steps": [
-    "设杆长 \\(l\\)、与水平夹角 \\(\\alpha\\)、自重集度 \\(q=\\gamma A\\)（\\(A=\\pi d^2/4\\)）。B 与光滑墙面接触，只有水平反力 \\(N\\)；A 为铰支座。",
-    "整体对 A 取矩：\\(N\\cdot l\\sin\\alpha=q l\\cdot\\dfrac l2\\cos\\alpha\\)，得 \\(N=\\dfrac{ql}{2}\\cot\\alpha\\)。",
-    "距 B 为 \\(x\\) 处截开，取 B 侧段：截面弯矩 \\(M(x)=N x\\sin\\alpha-qx\\cdot\\dfrac x2\\cos\\alpha=\\dfrac{q\\cos\\alpha}{2}x(l-x)\\)。",
-    "截面轴力为压力：\\(C(x)=N\\cos\\alpha+qx\\sin\\alpha=\\dfrac{ql\\cos^2\\alpha}{2\\sin\\alpha}+qx\\sin\\alpha\\)。",
-    "压应力 \\(\\sigma_c=\\dfrac{C}{A}+\\dfrac{M}{W}\\)，其中 \\(W=\\pi d^3/32\\)，且 \\(q=\\gamma A\\)、\\(A/W=8/d\\)。代入得 \\(\\dfrac{\\sigma_c}{\\gamma}=\\dfrac{l\\cos^2\\alpha}{2\\sin\\alpha}+x\\sin\\alpha+\\dfrac{4\\cos\\alpha}{d}x(l-x)\\)。",
-    "对 x 求导并令零：\\(\\sin\\alpha+\\dfrac{4\\cos\\alpha}{d}(l-2x)=0\\)，解得 \\(x=\\dfrac l2+\\dfrac d8\\tan\\alpha\\)。此为压应力最大位置。",
-    "最大剪力：\\(Q(x)=N\\sin\\alpha-qx\\cos\\alpha=q\\cos\\alpha\\left(\\dfrac l2-x\\right)\\)，故 \\(|Q|_{\\max}=\\dfrac{ql\\cos\\alpha}{2}\\)。",
-    "圆截面最大弯曲切应力 \\(\\tau_{\\max}=\\dfrac{4Q_{\\max}}{3A}=\\dfrac{4}{3A}\\cdot\\dfrac{\\gamma A l\\cos\\alpha}{2}=\\dfrac{2}{3}\\gamma l\\cos\\alpha\\)。"
-   ],
-   "figures": [
-    "q807-2022-6.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 3,
-   "pageImage": "content/bank-pages/2022-hi-p3.png",
-   "topicChapter": "mech-05",
-   "topicTitle": "弯曲应力"
-  },
-  {
-   "id": "807-2022-7",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第7题",
-   "kind": "计算题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "结构如图所示，\\(l\\) 已知。试求：(1) 用卡氏第二定理求 BD 杆内力；(2) 已知 \\(l=800\\,\\mathrm{mm}\\)，BD 杆 \\(\\lambda_p=100\\)、\\(n_{st}=5\\)、\\(E=210\\,\\mathrm{GPa}\\)、\\(d=25\\,\\mathrm{mm}\\)，求杆件许可荷载 \\([q]\\)。",
-   "answer": "(1) \\(X=\\dfrac{17ql/8}{1+\\dfrac{3EI}{EAl^2}}\\)（刚梁近似 \\(X=\\dfrac{17ql}{8}\\)）；(2) \\([q]\\approx7.3\\,\\mathrm{kN/m}\\)。",
-   "steps": [
-    "取 BD 杆轴力 \\(X\\) 为多余未知力（对梁向上，杆受压）。梁为 C 端固定、A 端自由的悬臂梁，B 在跨中（距固定端 \\(l\\)，总长 \\(2l\\)），全跨受均布 q。",
-    "悬臂梁均布 q 在 B 处的挠度（向下）：\\(v_q=\\dfrac{17ql^4}{24EI}\\)（由 \\(v(x)=\\dfrac{qx^2(6L^2-4Lx+x^2)}{24EI}\\)，取 L=2l、x=l）。",
-    "B 处向上集中力 X 在 B 处产生的挠度：\\(v_X=\\dfrac{Xl^3}{3EI}\\)（向上）。",
-    "BD 杆受压缩短：\\(\\Delta=\\dfrac{Xl}{EA}\\)。变形协调：\\(v_q-v_X=\\Delta\\)。",
-    "代入：\\(\\dfrac{17ql^4}{24EI}-\\dfrac{Xl^3}{3EI}=\\dfrac{Xl}{EA}\\)，整理得 \\(X=\\dfrac{17ql/8}{1+\\dfrac{3EI}{EAl^2}}\\)。若梁的抗弯刚度远大于杆的轴向刚度，则 \\(X\\approx\\dfrac{17ql}{8}\\)。",
-    "第二部分按刚梁近似取 \\(X=17ql/8\\)。杆为两端铰支，\\(\\mu=1\\)；惯性半径 \\(i=d/4=6.25\\,\\mathrm{mm}\\)，长细比 \\(\\lambda=\\mu l/i=800/6.25=128\\)。",
-    "\\(\\lambda=128>\\lambda_p=100\\)，属大柔度杆，用欧拉公式：\\(\\sigma_{cr}=\\dfrac{\\pi^2E}{\\lambda^2}=\\dfrac{\\pi^2\\times210000}{128^2}=126.5\\,\\mathrm{MPa}\\)。",
-    "稳定许用应力 \\([\\sigma]=\\sigma_{cr}/n_{st}=25.3\\,\\mathrm{MPa}\\)；杆面积 \\(A=\\pi d^2/4=490.9\\,\\mathrm{mm^2}\\)，许用轴力 \\([N]=12.42\\,\\mathrm{kN}\\)。",
-    "由 \\(X=17ql/8\\) 得 \\([q]=\\dfrac{8[N]}{17l}=\\dfrac{8\\times12420}{17\\times0.8}=7306\\,\\mathrm{N/m}\\approx7.3\\,\\mathrm{kN/m}\\)。"
-   ],
-   "figures": [
-    "q807-2022-7.png"
-   ],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 4,
-   "pageImage": "content/bank-pages/2022-hi-p4.png",
-   "topicChapter": "mech-10",
-   "topicTitle": "能量法"
-  },
-  {
-   "id": "807-2022-8",
-   "subject": "mechanics",
-   "chapter": "mech-807-2022",
-   "chapterTitle": "华南理工 807 · 2022 真题",
-   "kp": "",
-   "kpName": "第8题",
-   "kind": "简答题",
-   "year": "2022",
-   "source": "华工 807 2022（回忆版）",
-   "isReal": true,
-   "text": "说明四大强度理论是由什么引起的，写出对应的表达式，并说明第三强度理论和第四强度理论谁更保守，举例说明。",
-   "answer": "第一强度理论（最大拉应力）\\(\\sigma_1\\le[\\sigma]\\)；第二（最大拉应变）\\(\\sigma_1-\\mu(\\sigma_2+\\sigma_3)\\le[\\sigma]\\)；第三（最大切应力）\\(\\sigma_1-\\sigma_3\\le[\\sigma]\\)；第四（畸变能）\\(\\sqrt{\\sigma_1^2+\\sigma_2^2+\\sigma_3^2-\\sigma_1\\sigma_2-\\sigma_2\\sigma_3-\\sigma_3\\sigma_1}\\le[\\sigma]\\)。第三强度理论更保守；纯剪切时第三给出 \\(\\tau\\le0.5[\\sigma]\\)，第四给出 \\(\\tau\\le0.577[\\sigma]\\)。",
-   "steps": [
-    "第一强度理论（最大拉应力理论）：认为脆性断裂由最大拉应力引起，\\(\\sigma_1\\le[\\sigma]\\)，适用于铸铁等脆性材料受拉。",
-    "第二强度理论（最大拉应变理论）：认为断裂由最大拉应变引起，\\(\\sigma_1-\\mu(\\sigma_2+\\sigma_3)\\le[\\sigma]\\)，适用于脆性材料。",
-    "第三强度理论（最大切应力理论，Tresca）：认为屈服由最大切应力引起，\\(\\tau_{\\max}=(\\sigma_1-\\sigma_3)/2\\le[\\sigma]/2\\)，即 \\(\\sigma_1-\\sigma_3\\le[\\sigma]\\)，适用于塑性材料。",
-    "第四强度理论（畸变能理论，von Mises）：认为屈服由畸变能密度引起，\\(\\sqrt{\\sigma_1^2+\\sigma_2^2+\\sigma_3^2-\\sigma_1\\sigma_2-\\sigma_2\\sigma_3-\\sigma_3\\sigma_1}\\le[\\sigma]\\)。",
-    "纯剪切状态：\\(\\sigma_1=\\tau,\\sigma_2=0,\\sigma_3=-\\tau\\)。第三理论：\\(2\\tau\\le[\\sigma]\\Rightarrow\\tau\\le0.5[\\sigma]\\)；第四理论：\\(\\sqrt3\\tau\\le[\\sigma]\\Rightarrow\\tau\\le0.577[\\sigma]\\)。",
-    "因此第三理论允许的切应力更小，更保守；第四理论更接近塑性材料的试验结果。例：低碳钢圆轴扭转屈服，按第三理论设计更安全，按第四理论更经济。",
-    "选用原则：脆性材料用第一/第二理论；塑性材料用第三/第四理论；复杂应力状态优先第四，要求更保守时用第三。"
-   ],
-   "figures": [],
-   "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
-   "sourcePage": 4,
-   "pageImage": "content/bank-pages/2022-hi-p4.png",
-   "topicChapter": "mech-07",
-   "topicTitle": "应力状态与强度理论"
-  }
- ]
+  "items": [
+    {
+      "id": "807-2022-1",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第1题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "如图所示，BE 杆件的许用应力为 \\([\\sigma]=90\\,\\mathrm{MPa}\\)，横截面积为 \\(A=b\\cdot h=0.012\\times0.025\\,\\mathrm{m^2}\\)；C 处有一螺钉，直径 \\(d=10\\,\\mathrm{mm}\\)，单向剪切。求结构的最大剪切应力 \\(\\tau\\)。",
+      "answer": "\\(F_{\\max}\\approx4.35\\,\\mathrm{kN}\\)，铰 \\(C\\) 处螺钉剪力 \\(F_C=0.6F\\approx2.61\\,\\mathrm{kN}\\)，最大剪切应力 \\(\\tau_{\\max}\\approx33.3\\,\\mathrm{MPa}\\)。",
+      "steps": [
+        "题图尺寸：\\(A\\!-\\!B=100\\,\\mathrm{mm}\\)、\\(A\\!-\\!C=450\\,\\mathrm{mm}\\)、\\(C\\!-\\!D=250\\,\\mathrm{mm}\\)，两个 \\(F\\) 分别作用于 \\(C\\) 左、右各 \\(100\\,\\mathrm{mm}\\) 处。",
+        "取辅助梁 \\(CD\\)：\\(C\\) 为中间铰、\\(D\\) 为滚轴。由 \\(\\displaystyle \\sum M_D=0\\)：\\(F_C\\times250=F\\times150\\)，得铰 \\(C\\) 的传力 \\(F_C=\\dfrac35F=0.6F\\)。",
+        "取主梁 \\(AC\\)（\\(A\\) 铰支、\\(B\\) 处 \\(BE\\) 杆拉力 \\(N_{BE}\\)）：由 \\(\\displaystyle \\sum M_A=0\\)：\\[\\begin{aligned}\nN_{BE}\\times100 &= F\\times350+F_C\\times450 \\\\\n&= 620F\n\\end{aligned}\\]，得 \\(N_{BE}=6.2F\\)。",
+        "\\(BE\\) 杆强度控制：\\(N_{BE}\\le[\\sigma]A=90\\times10^6\\times(0.012\\times0.025)=27.0\\,\\mathrm{kN}\\)，故 \\(F_{\\max}=27.0/6.2\\approx4.35\\,\\mathrm{kN}\\)。",
+        "螺钉在 \\(C\\) 处单剪，剪力为 \\(F_C=0.6\\times4.35\\approx2.61\\,\\mathrm{kN}\\)；\\(A_s=\\pi d^2/4=78.54\\,\\mathrm{mm^2}\\)，\\(\\tau_{\\max}=2613/78.54\\approx33.3\\,\\mathrm{MPa}\\)。"
+      ],
+      "figures": [
+        "q807-2022-1.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 1,
+      "pageImage": "content/bank-pages/2022-hi-p1.png",
+      "topicChapter": "mech-13",
+      "topicTitle": "连接件的剪切与挤压"
+    },
+    {
+      "id": "807-2022-2",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第2题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构如图所示，各杆材料、横截面积均相同；在 A 点作用竖向荷载 \\(P\\)，求各杆内力。其中 3 杆长为 \\(l\\)。",
+      "answer": "\\(N_1=N_2=\\dfrac{3P}{3\\sqrt3+2}\\approx0.417P\\)（拉）；\\(N_3=N_4=N_5=\\dfrac{2P}{3\\sqrt3+2}\\approx0.278P\\)（拉）。",
+      "steps": [
+        "由图中角度：杆 4、5 与水平线成 \\(30^\\circ\\)，杆 1、2 与水平线成 \\(60^\\circ\\)（与竖直杆 3 成 \\(30^\\circ\\)）；结构左右对称，故 \\(N_1=N_2,\\ N_4=N_5\\)。",
+        "设 C、D 水平间距为 \\(2s\\)。杆 4 从 C 到 B：B 在对称轴上，水平投影 \\(s=L_4\\cos30^\\circ\\)，故 \\(L_4=2s/\\sqrt3\\)；杆 1 从 C 到 A：水平投影 \\(s=L_1\\cos60^\\circ\\)，故 \\(L_1=2s\\)。二者竖直高度差 \\[\\begin{aligned}\nL_1\\sin60^\\circ-L_4\\sin30^\\circ &= \\sqrt3s-s/\\sqrt3 \\\\\n&= 2s/\\sqrt3 \\\\\n&= l\n\\end{aligned}\\]，得 \\(s=\\sqrt3l/2\\)。于是 \\(L_4=L_5=l,\\ L_1=L_2=\\sqrt3l\\)。",
+        "节点 A 平衡：\\(\\displaystyle \\sum F_x=0\\) 自动满足；\\(\\displaystyle \\sum F_y=0\\)：\\(2N_1\\sin60^\\circ+N_3=P\\)，即 \\(\\sqrt3N_1+N_3=P\\)。",
+        "节点 B 平衡：\\(2N_4\\sin30^\\circ-N_3=0\\)，即 \\(N_4=N_3\\)。",
+        "变形协调：设 A、B 的竖向位移分别为 \\(\\delta_A,\\delta_B\\)（向下为正）。杆 1 的伸长 \\(\\Delta_1=\\delta_A\\sin60^\\circ\\)，杆 4 的伸长 \\(\\Delta_4=\\delta_B\\sin30^\\circ\\)，杆 3 的伸长为 \\(\\Delta_3=\\delta_B-\\delta_A\\)。",
+        "物理关系：\\[\\begin{aligned}\nN_1 &= \\dfrac{EA\\Delta_1}{\\sqrt3l} \\\\\n&= \\dfrac{EA\\delta_A}{2l}\n\\end{aligned}\\]，\\[\\begin{aligned}\nN_4 &= \\dfrac{EA\\Delta_4}{l} \\\\\n&= \\dfrac{EA\\delta_B}{2l}\n\\end{aligned}\\]，\\(N_3=\\dfrac{EA(\\delta_A-\\delta_B)}{l}\\)。",
+        "由 \\(N_4=N_3\\) 得 \\(\\delta_A=\\dfrac32\\delta_B\\)；代回 A 点平衡：\\(\\sqrt3\\cdot\\dfrac{3EA\\delta_B}{4l}+\\dfrac{EA\\delta_B}{2l}=P\\)，即 \\(\\dfrac{EA\\delta_B}{l}=\\dfrac{4P}{3\\sqrt3+2}\\)。",
+        "回代：\\[\\begin{aligned}\nN_1 &= N_2 \\\\\n&= \\dfrac{3P}{3\\sqrt3+2}\\approx0.417P\n\\end{aligned}\\]，\\[\\begin{aligned}\nN_3 &= N_4 \\\\\n&= N_5 \\\\\n&= \\dfrac{2P}{3\\sqrt3+2}\\approx0.278P\n\\end{aligned}\\]，均为拉力。校核 A 点竖向：\\(\\sqrt3(0.417P)+0.278P\\approx P\\)。"
+      ],
+      "figures": [
+        "q807-2022-2.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 1,
+      "pageImage": "content/bank-pages/2022-hi-p1.png",
+      "topicChapter": "mech-01",
+      "topicTitle": "绪论与力学简图"
+    },
+    {
+      "id": "807-2022-3",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第3题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构如图所示，荷载为 \\(M_t=3\\,\\mathrm{kN\\cdot m}\\)、\\(m=2\\,\\mathrm{kN\\cdot m/m}\\)、\\(D=0.1\\,\\mathrm{m}\\)。试求：(1) 当荷载作用在图 a 时，求 \\(\\tau_{\\max}\\)、单元体以及主应力；(2) 当荷载作用在图 b 时，求 BC 杆内径，使 \\(\\varphi_{AB}=\\varphi_{BC}\\)。",
+      "answer": "(1) \\(T_{AB}=3.4\\,\\mathrm{kN\\cdot m}\\)，\\(\\tau_{\\max}=17.3\\,\\mathrm{MPa}\\)，主应力 \\(\\sigma_1=17.3\\,\\mathrm{MPa},\\sigma_2=0,\\sigma_3=-17.3\\,\\mathrm{MPa}\\)；(2) \\(d=50\\,\\mathrm{mm}\\)。",
+      "steps": [
+        "图 a：AB 段作用均布力偶 \\(m=2\\,\\mathrm{kN\\cdot m/m}\\)，长 0.2 m；BC 段长 0.2 m，端部作用 \\(M_t=3\\,\\mathrm{kN\\cdot m}\\)。由扭矩平衡，\\(T_{BC}=3\\,\\mathrm{kN\\cdot m}\\)，\\(T_{AB}=3+2\\times0.2=3.4\\,\\mathrm{kN\\cdot m}\\)。",
+        "抗扭截面系数 \\[W_p=\\dfrac{\\pi D^3}{16}=\\dfrac{\\pi(0.1)^3}{16}=1.963\\times10^{-4}\\,\\mathrm{m^3}\\]。最大切应力在 AB 段外表面：\\[\\tau_{\\max}=\\dfrac{T_{AB}}{W_p}=\\dfrac{3400}{1.963\\times10^{-4}}=17.3\\,\\mathrm{MPa}\\]。",
+        "取外表面纯剪切单元体：左右面切应力 \\(\\tau=17.3\\,\\mathrm{MPa}\\)，正应力为零。主应力 \\(\\sigma_{1,2}=\\pm\\tau\\)，即 \\(\\sigma_1=17.3\\,\\mathrm{MPa},\\sigma_2=0,\\sigma_3=-17.3\\,\\mathrm{MPa}\\)，主平面与轴线成 \\(45^\\circ\\)。",
+        "图 b：BC 改为空心圆管，外径仍为 D，内径为 d。两段长度均为 0.2 m，材料相同，故 \\(GI_p\\) 为常数因子。",
+        "图 b：\\(BC\\) 改为空心圆管（外径 \\(D\\)、内径 \\(d\\)）。注意 \\(AB\\) 段扭矩沿轴线线性变化 \\(T_{AB}(x)=3.4-2x\\,\\mathrm{kN\\cdot m}\\)（分布力偶 \\(m=2\\,\\mathrm{kN\\cdot m/m}\\)），故 \\(\\varphi_{AB}=\\dfrac{1}{GI_{p1}}\\int_0^{0.2}T_{AB}(x)\\,\\mathrm{d}x=\\dfrac{0.64}{GI_{p1}}\\)（单位 \\(\\mathrm{kN\\cdot m^2}\\)），不能按恒定扭矩 \\(3.4\\) 计算。",
+        "\\[\\begin{aligned}\n\\varphi_{BC} &= \\dfrac{T_{BC}\\cdot0.2}{GI_{p2}} \\\\\n&= \\dfrac{0.60}{GI_{p2}}\n\\end{aligned}\\]。令 \\(\\varphi_{AB}=\\varphi_{BC}\\)：\\[\\begin{aligned}\n\\dfrac{I_{p2}}{I_{p1}} &= \\dfrac{0.60}{0.64} \\\\\n&= 0.9375\n\\end{aligned}\\]。",
+        "由 \\(1-(d/D)^4=0.9375\\) 得 \\((d/D)^4=0.0625\\)，\\(d/D=0.5\\)，即 \\(d=0.5\\times100=50\\,\\mathrm{mm}\\)。"
+      ],
+      "figures": [
+        "q807-2022-3.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 2,
+      "pageImage": "content/bank-pages/2022-hi-p2.png",
+      "topicChapter": "mech-07",
+      "topicTitle": "应力状态与强度理论"
+    },
+    {
+      "id": "807-2022-4",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第4题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构截面如图所示，\\(h_1=88\\,\\mathrm{mm}\\)、\\(h_2=52\\,\\mathrm{mm}\\)、\\(a=1\\,\\mathrm{m}\\)，\\([\\sigma_t]=40\\,\\mathrm{MPa}\\)、\\([\\sigma_c]=120\\,\\mathrm{MPa}\\)。试求：(1) \\(I_z\\)；(2) 画出内力图，并由危险截面求 \\([q]\\)。",
+      "answer": "(1) \\(I_z\\approx7.64\\times10^6\\,\\mathrm{mm^4}\\)；(2) \\([q]\\approx2.94\\,\\mathrm{kN/m}\\)（由 \\(x=a\\) 截面左侧的拉应力控制）。",
+      "steps": [
+        "截面为槽形：上翼板 \\(80\\times20\\,\\mathrm{mm}\\)，两腿 \\(10\\times120\\,\\mathrm{mm}\\)（总高 \\(140\\,\\mathrm{mm}\\)）。面积 \\(A=1600+2400=4000\\,\\mathrm{mm^2}\\)。",
+        "形心距顶边 \\(\\bar y=\\dfrac{1600\\times10+2400\\times80}{4000}=52\\,\\mathrm{mm}\\)，即 \\(h_2=52\\,\\mathrm{mm}\\)、\\(h_1=88\\,\\mathrm{mm}\\)，与题给一致。",
+        "\\[I_z=\\left[\\dfrac{80\\times20^3}{12}+1600(52-10)^2\\right]+2\\left[\\dfrac{10\\times120^3}{12}+1200(80-52)^2\\right]\\approx7.64\\times10^6\\,\\mathrm{mm^4}\\]。",
+        "梁为悬臂梁（右端固定）：自由端作用 \\(2qa\\) 向下，\\(x=a\\) 处作用力偶 \\(3qa^2\\)，\\(a\\le x\\le3a\\) 段作用均布载荷 \\(q\\)（方向向上，见题图）。",
+        "弯矩：\\(0<x<a\\) 段 \\(M(x)=-2qax\\)，\\(x=a\\) 左侧 \\(M=-2qa^2\\)；\\(a<x<3a\\) 段 \\(M(x)=-2qax+3qa^2+\\dfrac q2(x-a)^2\\)，\\(x=a\\) 右侧 \\(M=+qa^2\\)，墙端 \\(M=-qa^2\\)。最大 \\(|M|=2qa^2\\) 在 \\(x=a\\) 左侧截面。",
+        "该截面负弯矩使上缘受拉（\\(y=h_2=52\\,\\mathrm{mm}\\)）：\\[q\\le\\dfrac{I_z[\\sigma_t]}{2a^2h_2}=2937\\,\\mathrm{N/m}\\]；下缘受压：\\[q\\le\\dfrac{I_z[\\sigma_c]}{2a^2h_1}=5207\\,\\mathrm{N/m}\\]。",
+        "其余截面（\\(|M|=qa^2\\)）：下缘受拉 \\(q\\le3472\\,\\mathrm{N/m}\\)，上缘受压 \\(q\\le17.6\\,\\mathrm{kN/m}\\)，均不控制。",
+        "取最小值：\\([q]\\approx2.94\\,\\mathrm{kN/m}\\)。"
+      ],
+      "figures": [
+        "q807-2022-4.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 2,
+      "pageImage": "content/bank-pages/2022-hi-p2.png",
+      "topicChapter": "mech-01",
+      "topicTitle": "绪论与力学简图"
+    },
+    {
+      "id": "807-2022-5",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第5题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构如图所示，试求：当 \\(a\\) 为多少时，使 \\(\\theta_B=0\\)。",
+      "answer": "\\(a=\\dfrac{3l}{16}\\)。",
+      "steps": [
+        "结构为带左伸臂的简支梁：B、A 为支座，BA 跨长 \\(l\\)；左端伸出长度 \\(a\\)，端部作用 \\(F_P\\)；BA 跨中（距 B 为 l/2）另作用 \\(F_P\\)。",
+        "左伸臂端荷载对 B 截面产生弯矩 \\(M_B=-F_Pa\\)。对 BA 跨而言，它等效为 B 端的集中力偶 \\(M_B\\) 与 B 处竖向力；竖向力直接由支座 B 承担，不引起跨内弯矩，故只需考虑端力偶。",
+        "B 端作用力偶 \\(M_B\\) 时，简支梁 B 端转角（绝对值）\\[\\begin{aligned}\n\\theta_1 &= \\dfrac{|M_B|l}{3EI} \\\\\n&= \\dfrac{F_Pal}{3EI}\n\\end{aligned}\\]，方向使梁在 B 处顺时针转。",
+        "跨中集中力 \\(F_P\\) 使 B 端产生的转角（绝对值）\\(\\theta_2=\\dfrac{F_Pl^2}{16EI}\\)，方向与前者相反。",
+        "叠加并令 \\(\\theta_B=0\\)：\\(\\dfrac{F_Pal}{3EI}=\\dfrac{F_Pl^2}{16EI}\\)。",
+        "约去 \\(F_Pl/EI\\)：\\(\\dfrac{a}{3}=\\dfrac{l}{16}\\)，故 \\(a=\\dfrac{3l}{16}\\)。",
+        "校核：a 增大则伸臂端弯矩增大，B 端顺时针转角增大；a 过小则跨中荷载占优，转角反向，故解唯一。"
+      ],
+      "figures": [
+        "q807-2022-5.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 3,
+      "pageImage": "content/bank-pages/2022-hi-p3.png",
+      "topicChapter": "mech-01",
+      "topicTitle": "绪论与力学简图"
+    },
+    {
+      "id": "807-2022-6",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第6题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构如图所示，斜杆 AB 直径为 \\(d\\)，受自重作用，B 点与墙面光滑接触。试求：(1) \\(x\\) 为多少时正应力最大；(2) 求 \\(\\tau_{\\max}\\)。",
+      "answer": "(1) \\(x=\\dfrac l2+\\dfrac d8\\tan\\alpha\\)（自 B 沿杆量取）时压应力最大；(2) \\(\\tau_{\\max}=\\dfrac{2}{3}\\gamma l\\cos\\alpha\\)。",
+      "steps": [
+        "设杆长 \\(l\\)、与水平夹角 \\(\\alpha\\)、自重集度 \\(q=\\gamma A\\)（\\(A=\\pi d^2/4\\)）。B 与光滑墙面接触，只有水平反力 \\(N\\)；A 为铰支座。",
+        "整体对 A 取矩：\\(N\\cdot l\\sin\\alpha=q l\\cdot\\dfrac l2\\cos\\alpha\\)，得 \\(N=\\dfrac{ql}{2}\\cot\\alpha\\)。",
+        "距 B 为 \\(x\\) 处截开，取 B 侧段：截面弯矩 \\[\\begin{aligned}\nM(x) &= N x\\sin\\alpha-qx\\cdot\\dfrac x2\\cos\\alpha \\\\\n&= \\dfrac{q\\cos\\alpha}{2}x(l-x)\n\\end{aligned}\\]。",
+        "截面轴力为压力：\\[\\begin{aligned}\nC(x) &= N\\cos\\alpha+qx\\sin\\alpha \\\\\n&= \\dfrac{ql\\cos^2\\alpha}{2\\sin\\alpha}+qx\\sin\\alpha\n\\end{aligned}\\]。",
+        "压应力 \\(\\sigma_c=\\dfrac{C}{A}+\\dfrac{M}{W}\\)，其中 \\(W=\\pi d^3/32\\)，且 \\(q=\\gamma A\\)、\\(A/W=8/d\\)。代入得 \\[\\dfrac{\\sigma_c}{\\gamma}=\\dfrac{l\\cos^2\\alpha}{2\\sin\\alpha}+x\\sin\\alpha+\\dfrac{4\\cos\\alpha}{d}x(l-x)\\]。",
+        "对 x 求导并令零：\\(\\sin\\alpha+\\dfrac{4\\cos\\alpha}{d}(l-2x)=0\\)，解得 \\(x=\\dfrac l2+\\dfrac d8\\tan\\alpha\\)。此为压应力最大位置。",
+        "最大剪力：\\[\\begin{aligned}\nQ(x) &= N\\sin\\alpha-qx\\cos\\alpha \\\\\n&= q\\cos\\alpha\\left(\\dfrac l2-x\\right)\n\\end{aligned}\\]，故 \\(|Q|_{\\max}=\\dfrac{ql\\cos\\alpha}{2}\\)。",
+        "圆截面最大弯曲切应力 \\[\\begin{aligned}\n\\tau_{\\max} &= \\dfrac{4Q_{\\max}}{3A} \\\\\n&= \\dfrac{4}{3A}\\cdot\\dfrac{\\gamma A l\\cos\\alpha}{2} \\\\\n&= \\dfrac{2}{3}\\gamma l\\cos\\alpha\n\\end{aligned}\\]。"
+      ],
+      "figures": [
+        "q807-2022-6.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 3,
+      "pageImage": "content/bank-pages/2022-hi-p3.png",
+      "topicChapter": "mech-05",
+      "topicTitle": "弯曲应力"
+    },
+    {
+      "id": "807-2022-7",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第7题",
+      "kind": "计算题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "结构如图所示，\\(l\\) 已知。试求：(1) 用卡氏第二定理求 BD 杆内力；(2) 已知 \\(l=800\\,\\mathrm{mm}\\)，BD 杆 \\(\\lambda_p=100\\)、\\(n_{st}=5\\)、\\(E=210\\,\\mathrm{GPa}\\)、\\(d=25\\,\\mathrm{mm}\\)，求杆件许可荷载 \\([q]\\)。",
+      "answer": "(1) \\(X=\\dfrac{17ql/8}{1+\\dfrac{3EI}{EAl^2}}\\)（刚梁近似 \\(X=\\dfrac{17ql}{8}\\)）；(2) \\([q]\\approx7.3\\,\\mathrm{kN/m}\\)。",
+      "steps": [
+        "取 BD 杆轴力 \\(X\\) 为多余未知力（对梁向上，杆受压）。梁为 C 端固定、A 端自由的悬臂梁，B 在跨中（距固定端 \\(l\\)，总长 \\(2l\\)），全跨受均布 q。",
+        "悬臂梁均布 q 在 B 处的挠度（向下）：\\(v_q=\\dfrac{17ql^4}{24EI}\\)（由 \\(v(x)=\\dfrac{qx^2(6L^2-4Lx+x^2)}{24EI}\\)，取 L=2l、x=l）。",
+        "B 处向上集中力 X 在 B 处产生的挠度：\\(v_X=\\dfrac{Xl^3}{3EI}\\)（向上）。",
+        "BD 杆受压缩短：\\(\\Delta=\\dfrac{Xl}{EA}\\)。变形协调：\\(v_q-v_X=\\Delta\\)。",
+        "代入：\\(\\dfrac{17ql^4}{24EI}-\\dfrac{Xl^3}{3EI}=\\dfrac{Xl}{EA}\\)，整理得 \\(X=\\dfrac{17ql/8}{1+\\dfrac{3EI}{EAl^2}}\\)。若梁的抗弯刚度远大于杆的轴向刚度，则 \\(X\\approx\\dfrac{17ql}{8}\\)。",
+        "第二部分按刚梁近似取 \\(X=17ql/8\\)。杆为两端铰支，\\(\\mu=1\\)；惯性半径 \\(i=d/4=6.25\\,\\mathrm{mm}\\)，长细比 \\[\\begin{aligned}\n\\lambda &= \\mu l/i \\\\\n&= 800/6.25 \\\\\n&= 128\n\\end{aligned}\\]。",
+        "\\(\\lambda=128>\\lambda_p=100\\)，属大柔度杆，用欧拉公式：\\[\\sigma_{cr}=\\dfrac{\\pi^2E}{\\lambda^2}=\\dfrac{\\pi^2\\times210000}{128^2}=126.5\\,\\mathrm{MPa}\\]。",
+        "稳定许用应力 \\([\\sigma]=\\sigma_{cr}/n_{st}=25.3\\,\\mathrm{MPa}\\)；杆面积 \\(A=\\pi d^2/4=490.9\\,\\mathrm{mm^2}\\)，许用轴力 \\([N]=12.42\\,\\mathrm{kN}\\)。",
+        "由 \\(X=17ql/8\\) 得 \\[[q]=\\dfrac{8[N]}{17l}=\\dfrac{8\\times12420}{17\\times0.8}=7306\\,\\mathrm{N/m}\\approx7.3\\,\\mathrm{kN/m}\\]。"
+      ],
+      "figures": [
+        "q807-2022-7.png"
+      ],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 4,
+      "pageImage": "content/bank-pages/2022-hi-p4.png",
+      "topicChapter": "mech-10",
+      "topicTitle": "能量法"
+    },
+    {
+      "id": "807-2022-8",
+      "subject": "mechanics",
+      "chapter": "mech-807-2022",
+      "chapterTitle": "华南理工 807 · 2022 真题",
+      "kp": "",
+      "kpName": "第8题",
+      "kind": "简答题",
+      "year": "2022",
+      "source": "华工 807 2022（回忆版）",
+      "isReal": true,
+      "text": "说明四大强度理论是由什么引起的，写出对应的表达式，并说明第三强度理论和第四强度理论谁更保守，举例说明。",
+      "answer": "第一强度理论（最大拉应力）\\(\\sigma_1\\le[\\sigma]\\)；第二（最大拉应变）\\(\\sigma_1-\\mu(\\sigma_2+\\sigma_3)\\le[\\sigma]\\)；第三（最大切应力）\\(\\sigma_1-\\sigma_3\\le[\\sigma]\\)；第四（畸变能）\\(\\sqrt{\\sigma_1^2+\\sigma_2^2+\\sigma_3^2-\\sigma_1\\sigma_2-\\sigma_2\\sigma_3-\\sigma_3\\sigma_1}\\le[\\sigma]\\)。第三强度理论更保守；纯剪切时第三给出 \\(\\tau\\le0.5[\\sigma]\\)，第四给出 \\(\\tau\\le0.577[\\sigma]\\)。",
+      "steps": [
+        "第一强度理论（最大拉应力理论）：认为脆性断裂由最大拉应力引起，\\(\\sigma_1\\le[\\sigma]\\)，适用于铸铁等脆性材料受拉。",
+        "第二强度理论（最大拉应变理论）：认为断裂由最大拉应变引起，\\(\\sigma_1-\\mu(\\sigma_2+\\sigma_3)\\le[\\sigma]\\)，适用于脆性材料。",
+        "第三强度理论（最大切应力理论，Tresca）：认为屈服由最大切应力引起，\\(\\tau_{\\max}=(\\sigma_1-\\sigma_3)/2\\le[\\sigma]/2\\)，即 \\(\\sigma_1-\\sigma_3\\le[\\sigma]\\)，适用于塑性材料。",
+        "第四强度理论（畸变能理论，von Mises）：认为屈服由畸变能密度引起，\\(\\sqrt{\\sigma_1^2+\\sigma_2^2+\\sigma_3^2-\\sigma_1\\sigma_2-\\sigma_2\\sigma_3-\\sigma_3\\sigma_1}\\le[\\sigma]\\)。",
+        "纯剪切状态：\\(\\sigma_1=\\tau,\\sigma_2=0,\\sigma_3=-\\tau\\)。第三理论：\\(2\\tau\\le[\\sigma]\\Rightarrow\\tau\\le0.5[\\sigma]\\)；第四理论：\\(\\sqrt3\\tau\\le[\\sigma]\\Rightarrow\\tau\\le0.577[\\sigma]\\)。",
+        "因此第三理论允许的切应力更小，更保守；第四理论更接近塑性材料的试验结果。例：低碳钢圆轴扭转屈服，按第三理论设计更安全，按第四理论更经济。",
+        "选用原则：脆性材料用第一/第二理论；塑性材料用第三/第四理论；复杂应力状态优先第四，要求更保守时用第三。"
+      ],
+      "figures": [],
+      "sourcePdf": "bank/mech-zhenti/E9OCd6uzZa-FA0_sx6A0j2RC8zaErBe2.pdf",
+      "sourcePage": 4,
+      "pageImage": "content/bank-pages/2022-hi-p4.png",
+      "topicChapter": "mech-07",
+      "topicTitle": "应力状态与强度理论"
+    }
+  ]
 }

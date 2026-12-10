@@ -28,12 +28,15 @@
       return pre + blank(n);
     });
   }
-  function passageHTML(text, blanks) {
-    const paras = String(text || "").split(/\n\s*\n/);
+  function passageHTML(text, blanks, isEnglish) {
+    const paras = String(text || "").split(/\n\s*\n/).map(p => p.trim()).filter(p => p && !/^-\s*\d+\s*-$/.test(p));
+    let pno = 0;
     return paras.map((p, i) => {
       let h = inline(p.replace(/\n/g, " "));
       if (blanks) h = withBlanks(h);
-      if (i === 0 && /^Text\s+\d+\s*$/.test(p.trim())) return `<p class="passage-title">${h}</p>`;
+      if (i === 0 && /^Text\s+\d+\s*$/i.test(p)) return `<p class="passage-title">${h}</p>`;
+      if (isEnglish && /^Directions?\s*[:：]/i.test(p)) return `<p class="passage-title">${h}</p>`;
+      if (isEnglish) return `<p class="eng-para"><span class="p-idx" aria-hidden="true">${++pno}</span>${h}</p>`;
       return `<p>${h}</p>`;
     }).join("");
   }
@@ -60,8 +63,13 @@
   const OBJ_KINDS = ["选择题", "单选题", "多选题", "阅读", "完形", "新题型"];
   function answerLetters(q) {
     if (["pending", "needs_review"].includes(q.reviewStatus)) return "";
-    const a = String(q.answer || "");
-    return /^[A-H]{1,4}$/.test(a) ? a : "";
+    const a = String(q.answer || "").trim();
+    if (/^[A-H]{1,4}$/.test(a)) return a;
+    if (q && isObjective(q)) {
+      const m = a.match(/^(?:答案\s*[：:]\s*)?[（(\[【]\s*([A-H](?:[\s,，、]*[A-H])*)\s*[）)\]】]/i);
+      if (m) return m[1].toUpperCase().replace(/[^A-H]/g, "");
+    }
+    return "";
   }
   // 单选 / 多选以题型为准，绝不用答案字母个数倒推——答案可能缺字母
   const MULTI_KINDS = ["多选题", "多项选择题"];
@@ -76,8 +84,8 @@
     const stem = [];
     const opts = [];
     for (const ln of String(q.text || "").split("\n")) {
-      const m = /^([A-H])[.．、]\s*(.*)$/.exec(ln.trim());
-      if (m) opts.push({ l: m[1], t: m[2] });
+      const m = /^(?:([A-H])[.．、]|[（(]\s*([A-H])\s*[）)])\s*(.*)$/.exec(ln.trim());
+      if (m) opts.push({ l: m[1] || m[2], t: m[3] });
       else stem.push(ln);
     }
     let bi = 0;
@@ -143,54 +151,171 @@
     session.notes[q.id] = composeBlanks(currentBlanks().map(i => i.value));
     updateBlankPreview();
   }
+  function smartToTex(raw) {
+    let t = String(raw || "").trim();
+    if (!t) return "（未填）";
+    const uniMap = [
+      [/∞/g, "\\infty"], [/±/g, "\\pm"], [/≤|<=/g, "\\le"], [/≥|>=/g, "\\ge"], [/≠|!=/g, "\\ne"],
+      [/≈/g, "\\approx"], [/→|->/g, "\\to"], [/°/g, "{}^{\\circ}"], [/π/g, "\\pi"],
+      [/×/g, "\\times"], [/·/g, "\\cdot"], [/α/g, "\\alpha"], [/β/g, "\\beta"], [/γ/g, "\\gamma"],
+      [/δ/g, "\\delta"], [/ε/g, "\\varepsilon"], [/θ/g, "\\theta"], [/λ/g, "\\lambda"], [/μ/g, "\\mu"],
+      [/ρ/g, "\\rho"], [/σ/g, "\\sigma"], [/τ/g, "\\tau"], [/φ/g, "\\varphi"], [/ω/g, "\\omega"],
+      [/Δ/g, "\\Delta"], [/Ω/g, "\\Omega"],
+    ];
+    for (const [re, rep] of uniMap) t = t.replace(re, rep);
+    t = t.replace(/nthroot\s*\(\s*([^,]+)\s*,\s*([^)]+)\s*\)/gi, "\\sqrt[$1]{$2}");
+    t = t.replace(/(?:sqrt|√)\s*\(([^)]+)\)/gi, "\\sqrt{$1}").replace(/√\s*([0-9a-zA-Z]+)/g, "\\sqrt{$1}");
+    if (!/\\d?frac\b/.test(t)) {
+      t = t.replace(/(^|[=+\-*\s,(])(-?[A-Za-z0-9\\]+)\s*\/\s*([A-Za-z0-9\\]+)/g, "$1\\dfrac{$2}{$3}");
+    }
+    if (!/\\/.test(t) && !/[\^_]/.test(t)) return esc(t);
+    return `\\(${esc(t)}\\)`;
+  }
   function updateBlankPreview() {
     const el = $("#blankPreview"); if (!el || !session) return;
-    const values = currentBlanks().map(i => i.value);
-    if (!values.some(v => v.trim())) { el.textContent = "（还没填）"; return; }
-    el.innerHTML = values.map((v, i) => {
-      const t = v.trim();
-      const body = !t ? "（未填）" : (/\\|[\^_]\{|[\^_][a-zA-Z0-9]/.test(t) ? `\\(${esc(t)}\\)` : esc(t));
-      return `第${i + 1}空 ${body}`;
-    }).join("；");
+    const blanks = currentBlanks();
+    if (blanks.length) {
+      const values = blanks.map(i => i.value);
+      if (!values.some(v => v.trim())) { el.textContent = "（还没填）"; return; }
+      el.innerHTML = values.map((v, i) => `第${i + 1}空 ${smartToTex(v)}`).join("；");
+    } else {
+      const w = ($("#work") && $("#work").value || "").trim();
+      if (!w) { el.textContent = "（还没填，可在下方输入框或点符号面板录入）"; return; }
+      el.innerHTML = w.split(/[；;]/).map(seg => smartToTex(seg)).join("；");
+    }
     renderMath(el);
   }
-  function setupFill(q, n) {
-    const bar = $("#blankBar");
-    const area = document.querySelector(".workarea");
-    if (area) area.classList.toggle("fill-mode", n > 0);
-    if (area) area.classList.toggle("obj-mode", n === 0 && isObjective(q)); // 客观题只给选项：整块作答区（关键步骤/拍照）不渲染
-    if (bar) bar.hidden = !(n > 0);
-    if (!(n > 0)) return;
-    const values = blankValues(session.notes[q.id], n);
-    currentBlanks().forEach((inp, i) => { inp.value = values[i] || ""; inp.disabled = !!session.ended; });
-    updateBlankPreview();
-  }
-  const BLANK_TOOLS = [
-    ["分数", "\\frac{}{}", 6], ["根号", "\\sqrt{}", 6], ["次方", "^{}", 2], ["平方", "^{2}", -1],
-    ["下标", "_{}", 2], ["π", "\\pi", -1], ["≤", "\\le", -1], ["≥", "\\ge", -1],
-    ["∞", "\\infty", -1], ["∫", "\\int", -1], ["∑", "\\sum", -1], ["α", "\\alpha", -1],
-    ["β", "\\beta", -1], ["θ", "\\theta", -1], ["λ", "\\lambda", -1], ["μ", "\\mu", -1],
-    ["·", "\\cdot", -1], ["×", "\\times", -1], ["→", "\\to", -1], ["'", "'", -1],
-  ];
-  function buildBlankTools() {
-    const box = $("#blankTools"); if (!box || box.childElementCount) return;
-    for (const [label, ins, cur] of BLANK_TOOLS) {
+  const BLANK_TOOL_GROUPS = {
+    common: {
+      label: "常用",
+      items: [
+        ["分数", "\\dfrac{}{}", 7, true], ["根号", "\\sqrt{}", 6, true], ["n次根", "\\sqrt[]{}", 6, false],
+        ["次方", "^{}", 2, true], ["平方", "^{2}", -1, false], ["下标", "_{}", 2, true],
+        ["eˣ", "e^{}", 3, true], ["ln", "\\ln ", -1, false], ["π", "\\pi", -1, false],
+        ["∞", "\\infty", -1, false], ["±", "\\pm", -1, false], ["≤", "\\le", -1, false],
+        ["≥", "\\ge", -1, false], ["≠", "\\ne", -1, false], ["sin", "\\sin ", -1, false],
+        ["cos", "\\cos ", -1, false], ["arctan", "\\arctan ", -1, false],
+        ["→", "\\to", -1, false], ["·", "\\cdot", -1, false], ["×", "\\times", -1, false], ["'", "'", -1, false],
+      ],
+    },
+    calc: {
+      label: "微积分·线代",
+      items: [
+        ["定积分", "\\int_{}^{}", 6, false], ["不定积分", "\\int ", -1, false],
+        ["极限", "\\lim_{x \\to }", 11, false], ["求和", "\\sum_{n=1}^{\\infty}", -1, false],
+        ["偏导 ∂", "\\partial ", -1, false], ["微分 d", "\\mathrm{d}", -1, false],
+        ["二阶矩阵", "\\begin{pmatrix}  &  \\\\  &  \\end{pmatrix}", 16, false],
+        ["三阶矩阵", "\\begin{pmatrix}  &  &  \\\\  &  &  \\\\  &  &  \\end{pmatrix}", 16, false],
+        ["列向量", "(,,)^{\\mathrm{T}}", 1, false], ["转置 ᵀ", "^{\\mathrm{T}}", -1, false],
+        ["上划线", "\\overline{}", 10, true], ["∈", "\\in", -1, false],
+        ["∪", "\\cup", -1, false], ["| |", "\\left|  \\right|", 7, true], ["(-∞,+∞)", "(-\\infty,+\\infty)", -1, false],
+      ],
+    },
+    greek: {
+      label: "希腊·力学",
+      items: [
+        ["α", "\\alpha", -1, false], ["β", "\\beta", -1, false], ["γ", "\\gamma", -1, false],
+        ["δ", "\\delta", -1, false], ["ε", "\\varepsilon", -1, false], ["θ", "\\theta", -1, false],
+        ["λ", "\\lambda", -1, false], ["μ", "\\mu", -1, false], ["ρ", "\\rho", -1, false],
+        ["σ", "\\sigma", -1, false], ["τ", "\\tau", -1, false], ["φ", "\\varphi", -1, false],
+        ["ω", "\\omega", -1, false], ["Δ", "\\Delta", -1, false], ["Ω", "\\Omega", -1, false],
+        ["EI", "EI", -1, false], ["GI_p", "GI_p", -1, false], ["°", "^{\\circ}", -1, false],
+      ],
+    },
+  };
+  let activeBlankTab = "common";
+  function renderBlankToolsTab(tab) {
+    const box = $("#blankTools"); if (!box) return;
+    activeBlankTab = BLANK_TOOL_GROUPS[tab] ? tab : "common";
+    const tabsEl = $("#blankTabs");
+    if (tabsEl) {
+      tabsEl.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.btab === activeBlankTab));
+    }
+    const items = BLANK_TOOL_GROUPS[activeBlankTab].items;
+    box.innerHTML = "";
+    for (const [label, ins, cur, wrap] of items) {
       const b = document.createElement("button");
       b.type = "button"; b.className = "blank-tool"; b.textContent = label; b.tabIndex = -1;
       b.addEventListener("mousedown", e => e.preventDefault());
       b.addEventListener("click", () => {
-        const inputs = currentBlanks(); if (!inputs.length) return;
-        const inp = (lastBlank && inputs.includes(lastBlank)) ? lastBlank : (inputs.find(i => !i.value.trim()) || inputs[0]);
+        const inputs = currentBlanks();
+        const workEl = $("#work");
+        const inp = inputs.length
+          ? ((lastBlank && inputs.includes(lastBlank)) ? lastBlank : (inputs.find(i => !i.value.trim()) || inputs[0]))
+          : (lastBlank === workEl ? workEl : workEl);
+        if (!inp || inp.disabled || inp.readOnly) return;
         inp.focus();
         const st = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
         const en = inp.selectionEnd != null ? inp.selectionEnd : inp.value.length;
-        inp.value = inp.value.slice(0, st) + ins + inp.value.slice(en);
-        const pos = cur >= 0 ? st + cur : st + ins.length;
-        try { inp.setSelectionRange(pos, pos); } catch (e) {}
-        syncBlanks();
+        const sel = inp.value.slice(st, en);
+        let textToInsert = ins;
+        let caret = cur >= 0 ? st + cur : st + ins.length;
+        if (sel && wrap) {
+          if (ins.startsWith("\\dfrac{")) {
+            textToInsert = `\\dfrac{${sel}}{}`;
+            caret = st + textToInsert.length - 1;
+          } else if (ins.includes("\\left|  \\right|")) {
+            textToInsert = `\\left| ${sel} \\right|`;
+            caret = st + textToInsert.length;
+          } else {
+            textToInsert = ins.replace("{}", `{${sel}}`);
+            caret = st + textToInsert.length;
+          }
+        }
+        inp.value = inp.value.slice(0, st) + textToInsert + inp.value.slice(en);
+        try { inp.setSelectionRange(caret, caret); } catch (e) {}
+        if (inputs.length) syncBlanks();
+        else if (session && current()) {
+          const cq = current();
+          const before = qAnswered(cq);
+          session.notes[cq.id] = inp.value;
+          updateBlankPreview();
+          refreshSheetOnAnswerChange(cq, before);
+        }
       });
       box.appendChild(b);
     }
+  }
+  function setBlankTabForSubject(subject) {
+    const want = subject === "mechanics" ? "greek" : "common";
+    if (want !== activeBlankTab) renderBlankToolsTab(want);
+  }
+  function setupFill(q, n) {
+    const isFill = !!(q && q.kind === "填空题");
+    const bar = $("#blankBar");
+    const area = document.querySelector(".workarea");
+    const hasRenderedOpts = $("#qtext .q-opt") !== null;
+    if (area) area.classList.toggle("fill-mode", n > 0);
+    if (area) area.classList.toggle("obj-mode", n === 0 && isObjective(q) && hasRenderedOpts); // 有交互选项的客观题隐藏作答框；无选项方法题保留作答框
+    if (bar) bar.hidden = !isFill;
+    if (!isFill) return;
+    setBlankTabForSubject(q.subject);
+    if (n > 0) {
+      const values = blankValues(session.notes[q.id], n);
+      currentBlanks().forEach((inp, i) => { inp.value = values[i] || ""; inp.disabled = !!session.ended; });
+    }
+    updateBlankPreview();
+  }
+  function buildBlankTools() {
+    const box = $("#blankTools"); if (!box || box.dataset.built === "1") return;
+    box.dataset.built = "1";
+    const tabs = document.createElement("div");
+    tabs.id = "blankTabs"; tabs.className = "blank-tabs";
+    tabs.innerHTML = Object.entries(BLANK_TOOL_GROUPS).map(([k, g]) =>
+      `<button type="button" class="blank-tab${k === activeBlankTab ? " on" : ""}" data-btab="${k}">${g.label}</button>`
+    ).join("");
+    tabs.addEventListener("mousedown", e => e.preventDefault());
+    tabs.addEventListener("click", e => {
+      const b = e.target.closest("[data-btab]");
+      if (b) renderBlankToolsTab(b.dataset.btab);
+    });
+    box.parentNode.insertBefore(tabs, box);
+    const tip = document.createElement("div");
+    tip.className = "blank-tip";
+    tip.textContent = "支持直接输 1/2、4π/15、sqrt(2)、±2 或点上方符号，系统会自动转成公式预览与判分；多步也可拍照。";
+    const prev = box.parentNode.querySelector(".blank-preview");
+    if (prev) prev.after(tip);
+    renderBlankToolsTab(activeBlankTab);
   }
 
   const KEY = "atlas.practice.v1";
@@ -675,7 +800,7 @@
   function refreshPassageWords() {
     const q = current(); if (!q || !(q.passage && q.passage.trim())) return;
     const el = $("#qpassagebody"); if (!el) return;
-    el.innerHTML = passageHTML(q.passage, q.kind === "完形");
+    el.innerHTML = passageHTML(q.passage, q.kind === "完形", ["english", "english2"].includes(q.subject));
     renderMath(el);
     if (["english", "english2"].includes(q.subject)) enhanceEnglishWords(el);
   }
@@ -705,7 +830,7 @@
     $("#paperCard").classList.toggle("has-passage", hasPassage);
     if (hasPassage) {
       const isCloze = q.kind === "完形";
-      $("#qpassagebody").innerHTML = passageHTML(q.passage, isCloze);
+      $("#qpassagebody").innerHTML = passageHTML(q.passage, isCloze, ["english", "english2"].includes(q.subject));
       renderMath($("#qpassagebody"));
       if (["english", "english2"].includes(q.subject)) enhanceEnglishWords($("#qpassagebody"));
       $("#qpassage").open = true;
@@ -1406,11 +1531,13 @@
   $("#gradebar").addEventListener("click", e => {
     const b = e.target.closest("[data-grade]"); if (b && !b.disabled) grade(b.dataset.grade);
   });
+  $("#work").addEventListener("focusin", e => { lastBlank = e.target; });
   $("#work").addEventListener("input", e => {
     if (!session) return;
     const q = current(); if (!q) return;
     const before = qAnswered(q);
     session.notes[q.id] = e.target.value;
+    if (q.kind === "填空题" && !currentBlanks().length) updateBlankPreview();
     refreshSheetOnAnswerChange(q, before);
   });
   $("#aiAsk").addEventListener("click", () => { const q = current(); if (session.ended && ["english", "english2"].includes(q.subject) && /翻译|作文/.test(q.kind)) window.AtlasCoach.open({subject:q.subject, question:q, work:session.notes[q.id] || "", attemptId:session.attempt && session.attempt.id}); else aiGrade(false); });

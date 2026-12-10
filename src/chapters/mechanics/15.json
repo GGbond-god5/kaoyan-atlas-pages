@@ -44,9 +44,9 @@
           "text": "矩形截面梁宽 \\(b\\)、高 \\(h\\)，材料理想弹塑性，屈服极限 \\(\\sigma_s\\)。求边缘屈服弯矩 \\(M_e\\) 与极限弯矩 \\(M_u\\)。",
           "answer": "\\(M_e=\\sigma_s bh^2/6\\)，\\(M_u=\\sigma_s bh^2/4\\)，\\(M_u/M_e=1.5\\)。",
           "steps": [
-            "弹性阶段：\\(\\sigma_{\\max}=M/W\\le\\sigma_s\\)，故 \\(M_e=\\sigma_s W=\\sigma_s bh^2/6\\)。",
+            "弹性阶段：\\(\\sigma_{\\max}=M/W\\le\\sigma_s\\)，故 \\[\\begin{aligned}\nM_e &= \\sigma_s W \\\\\n&= \\sigma_s bh^2/6\n\\end{aligned}\\]。",
             "塑性极限：全截面受拉/受压区应力均达到 \\(\\sigma_s\\)，合力 \\(C=T=\\sigma_s bh/2\\)。",
-            "拉压合力作用线相距 \\(h/2\\)，故 \\(M_u=C\\cdot h/2=\\sigma_s bh^2/4\\)。",
+            "拉压合力作用线相距 \\(h/2\\)，故 \\[\\begin{aligned}\nM_u &= C\\cdot h/2 \\\\\n&= \\sigma_s bh^2/4\n\\end{aligned}\\]。",
             "两式相比得形状系数 \\(M_u/M_e=1.5\\)。",
             "结论：从边缘屈服到全截面屈服还有 50% 的弯矩储备；形成塑性铰后弯矩不再增加。"
           ]
@@ -87,9 +87,9 @@
           "answer": "\\(P_u=6M_u/l\\)。",
           "steps": [
             "破坏机构：固定端 A 与跨中 C 各形成塑性铰。",
-            "设跨中虚位移 \\(\\delta\\)，则 A 端转角 \\(\\theta_A=\\delta/(l/2)=2\\delta/l\\)。",
+            "设跨中虚位移 \\(\\delta\\)，则 A 端转角 \\[\\begin{aligned}\n\\theta_A &= \\delta/(l/2) \\\\\n&= 2\\delta/l\n\\end{aligned}\\]。",
             "C 点左右两段相对转角 \\(\\theta_C=4\\delta/l\\)。",
-            "虚功：\\(P_u\\delta=M_u\\theta_A+M_u\\theta_C=M_u(2\\delta/l+4\\delta/l)\\)。",
+            "虚功：\\[\\begin{aligned}\nP_u\\delta &= M_u\\theta_A+M_u\\theta_C \\\\\n&= M_u(2\\delta/l+4\\delta/l)\n\\end{aligned}\\]。",
             "约去 \\(\\delta\\) 得 \\(P_u=6M_u/l\\)。"
           ]
         }
@@ -253,7 +253,7 @@
             "取 dθ 微元，质量 \\(dm=\\rho A R\\,d\\theta\\)，向心加速度 \\(R\\omega^2\\)。",
             "惯性力 \\(dF=dm\\,R\\omega^2=\\rho A R^2\\omega^2d\\theta\\)。",
             "两端环向拉力 T 的径向分量平衡惯性力：\\(2T\\sin(d\\theta/2)=dF\\)。",
-            "小角近似得 \\(T=\\rho A R^2\\omega^2\\)，故 \\(\\sigma=T/A=\\rho R^2\\omega^2=\\rho v^2\\)。",
+            "小角近似得 \\(T=\\rho A R^2\\omega^2\\)，故 \\[\\begin{aligned}\n\\sigma &= T/A \\\\\n&= \\rho R^2\\omega^2 \\\\\n&= \\rho v^2\n\\end{aligned}\\]。",
             "结论：与 A 无关，只能降转速或减小半径；807 不考转动动载荷，本节只作理解。"
           ]
         }

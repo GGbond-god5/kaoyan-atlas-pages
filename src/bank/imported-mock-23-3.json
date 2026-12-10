@@ -16,10 +16,10 @@
       "text": "设非零常数 \\(a\\) 使得 \\(\\lim_{x \\to +\\infty} \\left[(x+a)^{1+\\frac{1}{x}} - x^{1+\\frac{1}{x}}\\right] = 1\\)，则 \\(a =\\)\nA. 1\nB. \\(\\mathrm{e}\\)\nC. \\(\\frac{1}{\\mathrm{e}}\\)\nD. \\(-1\\)",
       "answer": "A",
       "steps": [
-        "提取公因式 \\(x^{1+\\frac{1}{x}}\\)，原式化为 \\[\\lim_{x \\to +\\infty} x^{\\frac{1}{x}} \\cdot \\lim_{x \\to +\\infty} x\\left[\\left(1 + \\frac{a}{x}\\right)^{1+\\frac{1}{x}} - 1\\right].\\]",
-        "因为 \\(\\lim_{x \\to +\\infty} x^{\\frac{1}{x}} = \\mathrm{e}^{\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}} = 1\\)，只需计算第二个极限。",
-        "令 \\(t = \\frac{1}{x} \\to 0^+\\)，则第二个极限变为 \\[\\lim_{t \\to 0^+} \\frac{(1+at)^{t+1} - 1}{t} = \\lim_{t \\to 0^+} \\frac{\\mathrm{e}^{(t+1)\\ln(1+at)} - 1}{t}.\\]",
-        "利用等价无穷小 \\(\\mathrm{e}^u - 1 \\sim u\\) 与 \\(\\ln(1+at) \\sim at\\)，得极限为 \\(\\lim_{t \\to 0^+} \\frac{(t+1)at}{t} = a\\)。由题意 \\(a = 1\\)，选 A。"
+        "提取公因式 \\(x^{1+\\frac{1}{x}}\\)，原式化为 \\[\\lim_{x \\to +\\infty} x^{\\frac{1}{x}} \\cdot \\lim_{x \\to +\\infty} x\\left[\\left(1 + \\dfrac{a}{x}\\right)^{1+\\frac{1}{x}} - 1\\right].\\]",
+        "因为 \\[\\begin{aligned}\n\\lim_{x \\to +\\infty} x^{\\frac{1}{x}} &= \\mathrm{e}^{\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}} \\\\\n&= 1\n\\end{aligned}\\]，只需计算第二个极限。",
+        "令 \\(t = \\dfrac{1}{x} \\to 0^+\\)，则第二个极限变为 \\[\\lim_{t \\to 0^+} \\dfrac{(1+at)^{t+1} - 1}{t} = \\lim_{t \\to 0^+} \\dfrac{\\mathrm{e}^{(t+1)\\ln(1+at)} - 1}{t}.\\]",
+        "利用等价无穷小 \\(\\mathrm{e}^u - 1 \\sim u\\) 与 \\(\\ln(1+at) \\sim at\\)，得极限为 \\(\\lim_{t \\to 0^+} \\dfrac{(t+1)at}{t} = a\\)。由题意 \\(a = 1\\)，选 A。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-07.png",
@@ -42,10 +42,10 @@
       "text": "设 \\(f(x)\\) 有连续导数，且 \\(\\lim_{x \\to 0} \\frac{f(x)}{x} = 6\\)，则当 \\(x \\to 0\\) 时，\\(\\int_0^{x^3} f(t)\\,\\mathrm{d}t\\) 是 \\(\\left[\\int_0^x f(t)\\,\\mathrm{d}t\\right]^3\\) 的\nA. 等价无穷小．\nB. 同阶但不等价无穷小．\nC. 高阶无穷小．\nD. 低阶无穷小．",
       "answer": "B",
       "steps": [
-        "由 \\(f(x)\\) 连续且 \\(\\lim_{x \\to 0} \\frac{f(x)}{x} = 6\\)，知 \\(f(0) = 0\\) 且 \\(f'(0) = 6\\)。",
+        "由 \\(f(x)\\) 连续且 \\(\\lim_{x \\to 0} \\dfrac{f(x)}{x} = 6\\)，知 \\(f(0) = 0\\) 且 \\(f'(0) = 6\\)。",
         "令 \\(F(x) = \\int_0^x f(t)\\,\\mathrm{d}t\\)，则 \\(F(0) = 0,\\ F'(0) = f(0) = 0,\\ F''(0) = f'(0) = 6\\)。",
-        "由洛必达法则，\\[\\lim_{x \\to 0} \\frac{F(x)}{x^2} = \\lim_{x \\to 0} \\frac{f(x)}{2x} = 3,\\] 从而 \\(F(x) \\sim 3x^2\\)（\\(x \\to 0\\)）。",
-        "因此 \\(\\int_0^{x^3} f(t)\\,\\mathrm{d}t = F(x^3) \\sim 3(x^3)^2 = 3x^6\\)，而 \\([F(x)]^3 \\sim (3x^2)^3 = 27x^6\\)。两者比值极限为 \\(\\frac{3}{27} = \\frac{1}{9} \\neq 0, 1\\)，故为同阶但不等价无穷小，选 B。"
+        "由洛必达法则，\\[\\lim_{x \\to 0} \\dfrac{F(x)}{x^2} = \\lim_{x \\to 0} \\dfrac{f(x)}{2x} = 3,\\] 从而 \\(F(x) \\sim 3x^2\\)（\\(x \\to 0\\)）。",
+        "因此 \\(\\int_0^{x^3} f(t)\\,\\mathrm{d}t = F(x^3) \\sim 3(x^3)^2 = 3x^6\\)，而 \\([F(x)]^3 \\sim (3x^2)^3 = 27x^6\\)。两者比值极限为 \\(\\dfrac{3}{27} = \\dfrac{1}{9} \\neq 0, 1\\)，故为同阶但不等价无穷小，选 B。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-07.png",
@@ -94,10 +94,10 @@
       "text": "设反常积分 \\(I = \\int_0^{+\\infty} \\frac{x^{1-p}}{|x-1|^{p+q}}\\,\\mathrm{d}x\\) 收敛，则\nA. \\(p < 2\\) 且 \\(2(1-p) < q < 1-p\\)\nB. \\(p < 2\\) 且 \\(1-p < q < 2(1-p)\\)\nC. \\(p+q \\le 1\\) 且 \\(2p+q < 2\\)\nD. \\(p+q \\le 1\\) 且 \\(2p+q \\ge 2\\)",
       "answer": "A",
       "steps": [
-        "将反常积分拆为 \\(I = \\int_0^1 \\frac{\\mathrm{d}x}{x^{p-1}(1-x)^{p+q}} + \\int_1^{+\\infty} \\frac{\\mathrm{d}x}{x^{p-1}(x-1)^{p+q}}\\)。",
-        "考察 \\(x = 0\\) 处：被积函数等价于 \\(\\frac{1}{x^{p-1}}\\)，收敛当且仅当 \\(p - 1 < 1\\)，即 \\(p < 2\\)。",
-        "考察 \\(x = 1\\) 两侧：被积函数等价于 \\(\\frac{1}{|x-1|^{p+q}}\\)，收敛当且仅当 \\(p + q < 1\\)，即 \\(q < 1 - p\\)。",
-        "考察 \\(x \\to +\\infty\\)：被积函数等价于 \\(\\frac{1}{x^{2p+q-1}}\\)，收敛当且仅当 \\(2p + q - 1 > 1\\)，即 \\(q > 2(1-p)\\)。综上得 \\(p < 2\\) 且 \\(2(1-p) < q < 1-p\\)，选 A。"
+        "将反常积分拆为 \\[I = \\int_0^1 \\dfrac{\\mathrm{d}x}{x^{p-1}(1-x)^{p+q}} + \\int_1^{+\\infty} \\dfrac{\\mathrm{d}x}{x^{p-1}(x-1)^{p+q}}\\]。",
+        "考察 \\(x = 0\\) 处：被积函数等价于 \\(\\dfrac{1}{x^{p-1}}\\)，收敛当且仅当 \\(p - 1 < 1\\)，即 \\(p < 2\\)。",
+        "考察 \\(x = 1\\) 两侧：被积函数等价于 \\(\\dfrac{1}{|x-1|^{p+q}}\\)，收敛当且仅当 \\(p + q < 1\\)，即 \\(q < 1 - p\\)。",
+        "考察 \\(x \\to +\\infty\\)：被积函数等价于 \\(\\dfrac{1}{x^{2p+q-1}}\\)，收敛当且仅当 \\(2p + q - 1 > 1\\)，即 \\(q > 2(1-p)\\)。综上得 \\(p < 2\\) 且 \\(2(1-p) < q < 1-p\\)，选 A。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-07.png",
@@ -120,7 +120,7 @@
       "text": "设 \\(f(x)\\) 在 \\(x \\in [0, 1]\\) 上二阶可导，则下列命题中正确的个数是\n① 若 \\(f(x) \\ge 0\\)，且 \\(f(0) = 1,\\ f''(x) < 0\\)，则当 \\(t \\in [0, x]\\) 时，有 \\(f(t) \\ge \\frac{f(x)-1}{x}t + 1\\)．\n② 若 \\(f(x) \\ge 0\\)，且 \\(f(0) = 1,\\ f''(x) > 0\\)，则当 \\(t \\in [0, x]\\) 时，有 \\(f(t) \\le \\frac{f(x)-1}{x}t + 1\\)．\n③ 若 \\(f''(x) - f(x) \\ge 0\\)，且 \\(f(0) = f(1) = 0\\)，则 \\(f(x) \\le 0\\)．\n④ 若 \\(f''(x) - 4f'(x) + 4f(x) \\ge 0\\)，且 \\(f(0) = f(1) = 0\\)，则 \\(f(x) \\le 0\\)．\nA. 1\nB. 2\nC. 3\nD. 4",
       "answer": "D",
       "steps": [
-        "对于 ①：\\(f''(x) < 0\\) 说明曲线严格上凸，故区间 \\([0, x]\\) 上的曲线位于连接 \\((0, 1)\\) 与 \\((x, f(x))\\) 的弦线 \\(y = \\frac{f(x)-1}{x}t + 1\\) 上方，即 ① 正确。",
+        "对于 ①：\\(f''(x) < 0\\) 说明曲线严格上凸，故区间 \\([0, x]\\) 上的曲线位于连接 \\((0, 1)\\) 与 \\((x, f(x))\\) 的弦线 \\(y = \\dfrac{f(x)-1}{x}t + 1\\) 上方，即 ① 正确。",
         "对于 ②：\\(f''(x) > 0\\) 说明曲线严格下凸，故区间 \\([0, x]\\) 上的曲线位于连接 \\((0, 1)\\) 与 \\((x, f(x))\\) 的弦线下方，即 ② 正确。",
         "对于 ③：反证法，若存在 \\(x_0 \\in (0, 1)\\) 使 \\(f(x_0) > 0\\)，由 \\(f(0) = f(1) = 0\\) 知 \\(f(x)\\) 在 \\((0, 1)\\) 内必在某点 \\(\\xi\\) 取得正的极大值，此时 \\(f(\\xi) > 0,\\ f''(\\xi) \\le 0\\)，与 \\(f''(\\xi) - f(\\xi) \\ge 0\\) 矛盾，故 ③ 正确。",
         "对于 ④：构造 \\(F(x) = \\mathrm{e}^{-2x}f(x)\\)，则 \\(F''(x) = \\mathrm{e}^{-2x}[f''(x) - 4f'(x) + 4f(x)] \\ge 0\\)，即 \\(F(x)\\) 下凸且 \\(F(0) = F(1) = 0\\)，故 \\(F(x) \\le 0\\)，从而 \\(f(x) \\le 0\\)，④ 正确。共 4 个正确，选 D。"
@@ -147,9 +147,9 @@
       "answer": "C",
       "steps": [
         "对 \\(\\mathrm{e}^{bx^2} = ax^2\\) 两边取自然对数，令 \\(f(x) = bx^2 - 2\\ln x - \\ln a\\)（\\(x > 0\\)）。",
-        "求导得 \\(f'(x) = 2bx - \\frac{2}{x} = 0\\)，得唯一驻点 \\(x_0 = \\frac{1}{\\sqrt{b}}\\)，且 \\(f''(x_0) = 2b + \\frac{2}{x_0^2} > 0\\)，故 \\(x_0\\) 为唯一极小值点（也是最小值点）。",
+        "求导得 \\[\\begin{aligned}\nf'(x) &= 2bx - \\dfrac{2}{x} \\\\\n&= 0\n\\end{aligned}\\]，得唯一驻点 \\(x_0 = \\dfrac{1}{\\sqrt{b}}\\)，且 \\(f''(x_0) = 2b + \\dfrac{2}{x_0^2} > 0\\)，故 \\(x_0\\) 为唯一极小值点（也是最小值点）。",
         "又 \\(\\lim_{x \\to 0^+} f(x) = +\\infty,\\ \\lim_{x \\to +\\infty} f(x) = +\\infty\\)，故 \\(f(x) = 0\\) 在 \\((0, +\\infty)\\) 内有两个不同实根的充要条件是最小值 \\(f(x_0) < 0\\)。",
-        "计算 \\(f\\left(\\frac{1}{\\sqrt{b}}\\right) = 1 - \\ln\\frac{1}{b} - \\ln a = \\ln\\frac{b\\mathrm{e}}{a} < 0\\)，即 \\(\\frac{b\\mathrm{e}}{a} < 1\\)，等价于 \\(\\frac{a}{b} > \\mathrm{e}\\)，选 C。"
+        "计算 \\[\\begin{aligned}\nf\\left(\\dfrac{1}{\\sqrt{b}}\\right) &= 1 - \\ln\\dfrac{1}{b} - \\ln a \\\\\n&= \\ln\\dfrac{b\\mathrm{e}}{a} < 0\n\\end{aligned}\\]，即 \\(\\dfrac{b\\mathrm{e}}{a} < 1\\)，等价于 \\(\\dfrac{a}{b} > \\mathrm{e}\\)，选 C。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -172,10 +172,10 @@
       "text": "设\n\\[f(x, y) = \\begin{cases} (x+y)^n \\sin\\frac{1}{\\sqrt{x^2+y^2}}, & x^2+y^2 \\neq 0, \\\\ 0, & x^2+y^2 = 0, \\end{cases}\\]\n其中 \\(n\\) 为正整数，则下列命题中错误的是\nA. 当 \\(n \\ge 2\\) 时，\\(f_x'(0, 0)\\) 与 \\(f_y'(0, 0)\\) 均存在．\nB. 若 \\(f(x, y)\\) 在点 \\((0, 0)\\) 处连续，则 \\(n \\ge 2\\)．\nC. 当 \\(n \\ge 3\\) 时，\\(f_x'(x, y)\\) 与 \\(f_y'(x, y)\\) 在点 \\((0, 0)\\) 处连续．\nD. 不论 \\(n\\) 为任何正整数，\\(f(x, y)\\) 在点 \\((0, 0)\\) 处都连续．",
       "answer": "B",
       "steps": [
-        "因为 \\(\\left|\\sin\\frac{1}{\\sqrt{x^2+y^2}}\\right| \\le 1\\)，对任意正整数 \\(n \\ge 1\\)，当 \\((x, y) \\to (0, 0)\\) 时 \\((x+y)^n \\to 0\\)，故 \\(\\lim_{(x,y) \\to (0,0)} f(x, y) = 0 = f(0, 0)\\)，即 \\(f(x, y)\\) 在 \\((0, 0)\\) 处恒连续，D 正确、B 错误。",
-        "验证 A：\\(f_x'(0, 0) = \\lim_{x \\to 0} \\frac{x^n \\sin\\frac{1}{|x|}}{x} = \\lim_{x \\to 0} x^{n-1}\\sin\\frac{1}{|x|}\\)，当 \\(n \\ge 2\\) 时极限为 \\(0\\)，同理 \\(f_y'(0, 0) = 0\\)，A 正确。",
-        "验证 C：当 \\((x, y) \\neq (0, 0)\\) 时，\\(f_x'(x, y) = n(x+y)^{n-1}\\sin\\frac{1}{r} - (x+y)^n\\frac{x}{r^3}\\cos\\frac{1}{r}\\)（\\(r = \\sqrt{x^2+y^2}\\)）。",
-        "当 \\(n \\ge 3\\) 时，\\(\\left|(x+y)^n\\frac{x}{r^3}\\right| \\le \\frac{(2r)^n \\cdot r}{r^3} = 2^n r^{n-2} \\to 0\\)（\\(r \\to 0\\)），故 \\(f_x', f_y'\\) 在 \\((0, 0)\\) 处均连续，C 正确。综上选 B。"
+        "因为 \\(\\left|\\sin\\dfrac{1}{\\sqrt{x^2+y^2}}\\right| \\le 1\\)，对任意正整数 \\(n \\ge 1\\)，当 \\((x, y) \\to (0, 0)\\) 时 \\((x+y)^n \\to 0\\)，故 \\[\\begin{aligned}\n\\lim_{(x,y) \\to (0,0)} f(x, y) &= 0 \\\\\n&= f(0, 0)\n\\end{aligned}\\]，即 \\(f(x, y)\\) 在 \\((0, 0)\\) 处恒连续，D 正确、B 错误。",
+        "验证 A：\\[\\begin{aligned}\nf_x'(0, 0) &= \\lim_{x \\to 0} \\dfrac{x^n \\sin\\dfrac{1}{|x|}}{x} \\\\\n&= \\lim_{x \\to 0} x^{n-1}\\sin\\dfrac{1}{|x|}\n\\end{aligned}\\]，当 \\(n \\ge 2\\) 时极限为 \\(0\\)，同理 \\(f_y'(0, 0) = 0\\)，A 正确。",
+        "验证 C：当 \\((x, y) \\neq (0, 0)\\) 时，\\(f_x'(x, y) = n(x+y)^{n-1}\\sin\\dfrac{1}{r} - (x+y)^n\\dfrac{x}{r^3}\\cos\\dfrac{1}{r}\\)（\\(r = \\sqrt{x^2+y^2}\\)）。",
+        "当 \\(n \\ge 3\\) 时，\\(\\left|(x+y)^n\\dfrac{x}{r^3}\\right| \\le \\dfrac{(2r)^n \\cdot r}{r^3} = 2^n r^{n-2} \\to 0\\)（\\(r \\to 0\\)），故 \\(f_x', f_y'\\) 在 \\((0, 0)\\) 处均连续，C 正确。综上选 B。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -226,7 +226,7 @@
       "steps": [
         "由 \\(r(A) < r(B) = n\\) 知 \\(r(A) < n\\)，故 \\(A\\) 的列向量组 \\(\\alpha_1, \\cdots, \\alpha_n\\) 线性相关。",
         "因为部分组线性相关则整体组必线性相关，所以 \\(\\alpha_1, \\cdots, \\alpha_n, \\beta_1, \\cdots, \\beta_n\\) 必线性相关，即 ② 正确、① 错误。",
-        "记分块矩阵乘法：\\((A+B, A-B) = (A, B)\\begin{pmatrix} E & E \\\\ E & -E \\end{pmatrix}\\)。",
+        "记分块矩阵乘法：\\[(A+B, A-B) = (A, B)\\begin{pmatrix} E & E \\\\ E & -E \\end{pmatrix}\\]。",
         "由于 \\(\\begin{vmatrix} E & E \\\\ E & -E \\end{vmatrix} = (-2)^n \\neq 0\\)，右乘可逆矩阵不改变矩阵的秩，故 \\(r(A+B, A-B) = r(A, B) < 2n\\)，从而 \\((A+B, A-B)\\) 的列向量组也必线性相关，即 ④ 正确、③ 错误。综上选 B。"
       ],
       "figures": [],
@@ -252,8 +252,8 @@
       "steps": [
         "实矩阵一定可正交相似于对角矩阵的充要条件是该矩阵为实对称矩阵。逐一验证转置：",
         "① \\(B + B^{\\mathrm{T}} = O\\)，故 \\(A^{\\mathrm{T}}(B + B^{\\mathrm{T}})A = O\\) 是实对称矩阵，一定可以正交相似于对角矩阵。",
-        "② \\((BAB)^{\\mathrm{T}} = B^{\\mathrm{T}}A^{\\mathrm{T}}B^{\\mathrm{T}} = (-B)A(-B) = BAB\\)，是实对称矩阵；③ \\((AB - BA)^{\\mathrm{T}} = B^{\\mathrm{T}}A^{\\mathrm{T}} - A^{\\mathrm{T}}B^{\\mathrm{T}} = -BA + AB = AB - BA\\)，也是实对称矩阵。",
-        "④ \\((ABA)^{\\mathrm{T}} = A^{\\mathrm{T}}B^{\\mathrm{T}}A^{\\mathrm{T}} = -ABA\\)，是反对称矩阵（例如取 \\(A = E,\\ B \\neq O\\) 时无法对角化为实对角阵）。故共有 3 个，选 C。"
+        "② \\[\\begin{aligned}\n(BAB)^{\\mathrm{T}} &= B^{\\mathrm{T}}A^{\\mathrm{T}}B^{\\mathrm{T}} \\\\\n&= (-B)A(-B) \\\\\n&= BAB\n\\end{aligned}\\]，是实对称矩阵；③ \\[\\begin{aligned}\n(AB - BA)^{\\mathrm{T}} &= B^{\\mathrm{T}}A^{\\mathrm{T}} - A^{\\mathrm{T}}B^{\\mathrm{T}} \\\\\n&= -BA + AB \\\\\n&= AB - BA\n\\end{aligned}\\]，也是实对称矩阵。",
+        "④ \\[\\begin{aligned}\n(ABA)^{\\mathrm{T}} &= A^{\\mathrm{T}}B^{\\mathrm{T}}A^{\\mathrm{T}} \\\\\n&= -ABA\n\\end{aligned}\\]，是反对称矩阵（例如取 \\(A = E,\\ B \\neq O\\) 时无法对角化为实对角阵）。故共有 3 个，选 C。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -274,12 +274,12 @@
       "isReal": false,
       "isMock": true,
       "text": "\\(y = \\sqrt{4x^2 + x}\\ln\\left(\\mathrm{e} + \\frac{1}{x}\\right)\\) 在 \\(x \\in (0, +\\infty)\\) 内的斜渐近线方程为 ________．",
-      "answer": "\\(y = 2x + \\frac{1}{4} + \\frac{2}{\\mathrm{e}}\\)",
+      "answer": "\\(y = 2x + \\dfrac{1}{4} + \\dfrac{2}{\\mathrm{e}}\\)",
       "steps": [
-        "求斜率 \\(k\\)：\\[k = \\lim_{x \\to +\\infty} \\frac{y}{x} = \\lim_{x \\to +\\infty} \\sqrt{4 + \\frac{1}{x}}\\ln\\left(\\mathrm{e} + \\frac{1}{x}\\right) = 2\\ln\\mathrm{e} = 2.\\]",
-        "求截距 \\(b = \\lim_{x \\to +\\infty} (y - 2x)\\)，拆分为两项：\\[\\lim_{x \\to +\\infty} \\left[\\left(\\sqrt{4x^2+x} - 2x\\right)\\ln\\left(\\mathrm{e}+\\frac{1}{x}\\right) + 2x\\left(\\ln\\left(\\mathrm{e}+\\frac{1}{x}\\right) - 1\\right)\\right].\\]",
-        "第一项有理化得 \\(\\lim_{x \\to +\\infty} \\frac{x}{\\sqrt{4x^2+x} + 2x}\\ln\\left(\\mathrm{e}+\\frac{1}{x}\\right) = \\frac{1}{4}\\ln\\mathrm{e} = \\frac{1}{4}\\)。",
-        "第二项化为 \\(\\lim_{x \\to +\\infty} 2x\\ln\\left(1 + \\frac{1}{\\mathrm{e}x}\\right) = \\lim_{x \\to +\\infty} 2x \\cdot \\frac{1}{\\mathrm{e}x} = \\frac{2}{\\mathrm{e}}\\)。故斜渐近线方程为 \\(y = 2x + \\frac{1}{4} + \\frac{2}{\\mathrm{e}}\\)。"
+        "求斜率 \\(k\\)：\\[\\begin{aligned}\nk &= \\lim_{x \\to +\\infty} \\dfrac{y}{x} \\\\\n&= \\lim_{x \\to +\\infty} \\sqrt{4 + \\dfrac{1}{x}}\\ln\\left(\\mathrm{e} + \\dfrac{1}{x}\\right) \\\\\n&= 2\\ln\\mathrm{e} \\\\\n&= 2.\n\\end{aligned}\\]",
+        "求截距 \\(b = \\lim_{x \\to +\\infty} (y - 2x)\\)，拆分为两项：\\[\\lim_{x \\to +\\infty} \\left[\\left(\\sqrt{4x^2+x} - 2x\\right)\\ln\\left(\\mathrm{e}+\\dfrac{1}{x}\\right) + 2x\\left(\\ln\\left(\\mathrm{e}+\\dfrac{1}{x}\\right) - 1\\right)\\right].\\]",
+        "第一项有理化得 \\[\\begin{aligned}\n\\lim_{x \\to +\\infty} \\dfrac{x}{\\sqrt{4x^2+x} + 2x}\\ln\\left(\\mathrm{e}+\\dfrac{1}{x}\\right) &= \\dfrac{1}{4}\\ln\\mathrm{e} \\\\\n&= \\dfrac{1}{4}\n\\end{aligned}\\]。",
+        "第二项化为 \\[\\begin{aligned}\n\\lim_{x \\to +\\infty} 2x\\ln\\left(1 + \\dfrac{1}{\\mathrm{e}x}\\right) &= \\lim_{x \\to +\\infty} 2x \\cdot \\dfrac{1}{\\mathrm{e}x} \\\\\n&= \\dfrac{2}{\\mathrm{e}}\n\\end{aligned}\\]。故斜渐近线方程为 \\(y = 2x + \\dfrac{1}{4} + \\dfrac{2}{\\mathrm{e}}\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -302,10 +302,10 @@
       "text": "设 \\(f(x)\\) 在 \\(x = 1\\) 处可导，且 \\(\\lim_{x \\to 1} \\frac{f(x) + x^x - 1}{\\sqrt{x} - 1} = -2\\)，则 \\(f'(1) =\\) ________．",
       "answer": "-2",
       "steps": [
-        "当 \\(x \\to 1\\) 时，\\(\\sqrt{x} - 1 = \\frac{x - 1}{\\sqrt{x} + 1} \\sim \\frac{1}{2}(x - 1)\\)。",
-        "代入已知极限得 \\(\\lim_{x \\to 1} \\frac{f(x) + x^x - 1}{x - 1} = -1\\)，由此可知 \\(f(1) + 1^1 - 1 = 0\\)，即 \\(f(1) = 0\\)。",
-        "利用导数定义与极限四则运算：\\[\\lim_{x \\to 1} \\frac{f(x) - f(1)}{x - 1} + \\lim_{x \\to 1} \\frac{x^x - 1}{x - 1} = -1.\\]",
-        "因为 \\(\\lim_{x \\to 1} \\frac{x^x - 1}{x - 1} = (x^x)'|_{x=1} = [x^x(\\ln x + 1)]|_{x=1} = 1\\)，所以 \\(f'(1) + 1 = -1\\)，解得 \\(f'(1) = -2\\)。"
+        "当 \\(x \\to 1\\) 时，\\[\\sqrt{x} - 1 = \\dfrac{x - 1}{\\sqrt{x} + 1} \\sim \\dfrac{1}{2}(x - 1)\\]。",
+        "代入已知极限得 \\(\\lim_{x \\to 1} \\dfrac{f(x) + x^x - 1}{x - 1} = -1\\)，由此可知 \\(f(1) + 1^1 - 1 = 0\\)，即 \\(f(1) = 0\\)。",
+        "利用导数定义与极限四则运算：\\[\\lim_{x \\to 1} \\dfrac{f(x) - f(1)}{x - 1} + \\lim_{x \\to 1} \\dfrac{x^x - 1}{x - 1} = -1.\\]",
+        "因为 \\[\\begin{aligned}\n\\lim_{x \\to 1} \\dfrac{x^x - 1}{x - 1} &= (x^x)'|_{x=1} \\\\\n&= [x^x(\\ln x + 1)]|_{x=1} \\\\\n&= 1\n\\end{aligned}\\]，所以 \\(f'(1) + 1 = -1\\)，解得 \\(f'(1) = -2\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -326,12 +326,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设函数 \\(y = y(x)\\) 由方程 \\(\\mathrm{e}^y + xy + x^2 = 1\\) 确定，则曲线 \\(y = y(x)\\) 在点 \\((0, 0)\\) 处的曲率半径 \\(R =\\) ________．",
-      "answer": "\\(\\frac{1}{2}\\)",
+      "answer": "\\(\\dfrac{1}{2}\\)",
       "steps": [
         "方程两边对 \\(x\\) 求导：\\(\\mathrm{e}^y y' + y + xy' + 2x = 0\\)。",
         "代入 \\(x = 0,\\ y = 0\\)，得 \\(y'(0) = 0\\)。",
         "再对 \\(x\\) 求导：\\(\\mathrm{e}^y(y')^2 + \\mathrm{e}^y y'' + 2y' + xy'' + 2 = 0\\)。",
-        "代入 \\(x = 0,\\ y = 0,\\ y'(0) = 0\\)，得 \\(y''(0) = -2\\)。故曲率半径 \\(R = \\frac{(1 + y'(0)^2)^{3/2}}{|y''(0)|} = \\frac{1}{2}\\)。"
+        "代入 \\(x = 0,\\ y = 0,\\ y'(0) = 0\\)，得 \\(y''(0) = -2\\)。故曲率半径 \\[\\begin{aligned}\nR &= \\dfrac{(1 + y'(0)^2)^{3/2}}{|y''(0)|} \\\\\n&= \\dfrac{1}{2}\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -352,12 +352,12 @@
       "isReal": false,
       "isMock": true,
       "text": "微分方程 \\((y^2 - 2x)\\,\\mathrm{d}y - y\\,\\mathrm{d}x = 0\\) 满足 \\(y(1) = 1\\) 的特解为 ________．",
-      "answer": "\\(\\frac{y^2}{4} + \\frac{3}{4y^2} = x\\)",
+      "answer": "\\(\\dfrac{y^2}{4} + \\dfrac{3}{4y^2} = x\\)",
       "steps": [
-        "视 \\(y\\) 为自变量、\\(x\\) 为因变量，将方程改写为标准一阶线性微分方程：\\[\\frac{\\mathrm{d}x}{\\mathrm{d}y} + \\frac{2}{y}x = y.\\]",
+        "视 \\(y\\) 为自变量、\\(x\\) 为因变量，将方程改写为标准一阶线性微分方程：\\[\\dfrac{\\mathrm{d}x}{\\mathrm{d}y} + \\dfrac{2}{y}x = y.\\]",
         "两边同乘积分因子 \\(y^2\\)，得 \\((y^2 x)' = y^3\\)。",
-        "两边对 \\(y\\) 积分，得 \\(y^2 x = \\frac{y^4}{4} + C\\)，即 \\(x = \\frac{y^2}{4} + \\frac{C}{y^2}\\)。",
-        "代入初始条件 \\(y(1) = 1\\)（即 \\(x=1, y=1\\)），得 \\(1 = \\frac{1}{4} + C\\)，解得 \\(C = \\frac{3}{4}\\)，故特解为 \\(\\frac{y^2}{4} + \\frac{3}{4y^2} = x\\)。"
+        "两边对 \\(y\\) 积分，得 \\(y^2 x = \\dfrac{y^4}{4} + C\\)，即 \\(x = \\dfrac{y^2}{4} + \\dfrac{C}{y^2}\\)。",
+        "代入初始条件 \\(y(1) = 1\\)（即 \\(x=1, y=1\\)），得 \\(1 = \\dfrac{1}{4} + C\\)，解得 \\(C = \\dfrac{3}{4}\\)，故特解为 \\(\\dfrac{y^2}{4} + \\dfrac{3}{4y^2} = x\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-08.png",
@@ -378,12 +378,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设曲线 \\(y = \\cos^2 x\\)，\\(x \\in [0, n\\pi]\\)（\\(n = 1, 2, \\cdots\\)），该曲线与 \\(x\\) 轴、\\(y\\) 轴及 \\(x = n\\pi\\) 所围图形绕 \\(y\\) 轴旋转一周所得旋转体的体积为 \\(V_n\\)，则 \\(\\lim_{n \\to \\infty} \\frac{V_n}{(n+1)^2} =\\) ________．",
-      "answer": "\\(\\frac{1}{2}\\pi^3\\)",
+      "answer": "\\(\\dfrac{1}{2}\\pi^3\\)",
       "steps": [
         "使用圆柱壳法计算绕 \\(y\\) 轴旋转的体积：\\[V_n = 2\\pi\\int_0^{n\\pi} x\\cos^2 x\\,\\mathrm{d}x = \\pi\\int_0^{n\\pi} x(1 + \\cos 2x)\\,\\mathrm{d}x.\\]",
-        "拆为两项：\\(V_n = \\pi\\int_0^{n\\pi} x\\,\\mathrm{d}x + \\pi\\int_0^{n\\pi} x\\cos 2x\\,\\mathrm{d}x\\)。",
-        "第一项为 \\(\\frac{1}{2}n^2\\pi^3\\)；第二项分部积分得 \\(\\pi\\left[\\frac{x\\sin 2x}{2}\\right]_0^{n\\pi} - \\frac{\\pi}{2}\\int_0^{n\\pi} \\sin 2x\\,\\mathrm{d}x = 0\\)。",
-        "因此 \\(V_n = \\frac{1}{2}n^2\\pi^3\\)，故 \\(\\lim_{n \\to \\infty} \\frac{V_n}{(n+1)^2} = \\frac{1}{2}\\pi^3\\)。"
+        "拆为两项：\\[V_n = \\pi\\int_0^{n\\pi} x\\,\\mathrm{d}x + \\pi\\int_0^{n\\pi} x\\cos 2x\\,\\mathrm{d}x\\]。",
+        "第一项为 \\(\\dfrac{1}{2}n^2\\pi^3\\)；第二项分部积分得 \\[\\pi\\left[\\dfrac{x\\sin 2x}{2}\\right]_0^{n\\pi} - \\dfrac{\\pi}{2}\\int_0^{n\\pi} \\sin 2x\\,\\mathrm{d}x = 0\\]。",
+        "因此 \\(V_n = \\dfrac{1}{2}n^2\\pi^3\\)，故 \\[\\lim_{n \\to \\infty} \\dfrac{V_n}{(n+1)^2} = \\dfrac{1}{2}\\pi^3\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -407,9 +407,9 @@
       "answer": "-5",
       "steps": [
         "观察右端矩阵，恰为 \\(B\\Lambda\\)，其中 \\(\\Lambda = \\operatorname{diag}(2, 3, -1)\\)，故 \\(AB = B\\Lambda\\)。",
-        "因 \\(B\\) 可逆，有 \\(B^{-1}AB = \\Lambda\\)，即 \\(A\\) 相似于对角阵 \\(\\Lambda\\)，从而 \\(A\\) 的特征值为 \\(2, 3, -1\\)，且 \\(|A| = 2 \\times 3 \\times (-1) = -6\\)。",
-        "由此 \\(A^* = |A|A^{-1}\\) 也与对角阵相似：\\(B^{-1}A^*B = |A|\\Lambda^{-1} = \\operatorname{diag}(-3, -2, 6)\\)。",
-        "两式相加得 \\(B^{-1}(A + A^*)B = \\operatorname{diag}(-1, 1, 5)\\)，故 \\(|A + A^*| = (-1) \\times 1 \\times 5 = -5\\)。"
+        "因 \\(B\\) 可逆，有 \\(B^{-1}AB = \\Lambda\\)，即 \\(A\\) 相似于对角阵 \\(\\Lambda\\)，从而 \\(A\\) 的特征值为 \\(2, 3, -1\\)，且 \\[\\begin{aligned}\n|A| &= 2 \\times 3 \\times (-1) \\\\\n&= -6\n\\end{aligned}\\]。",
+        "由此 \\(A^* = |A|A^{-1}\\) 也与对角阵相似：\\[\\begin{aligned}\nB^{-1}A^*B &= |A|\\Lambda^{-1} \\\\\n&= \\operatorname{diag}(-3, -2, 6)\n\\end{aligned}\\]。",
+        "两式相加得 \\(B^{-1}(A + A^*)B = \\operatorname{diag}(-1, 1, 5)\\)，故 \\[\\begin{aligned}\n|A + A^*| &= (-1) \\times 1 \\times 5 \\\\\n&= -5\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -432,10 +432,10 @@
       "text": "在点 \\(\\left(\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)\\) 处，已知函数 \\(f(x, y) = 3x^2 + 2xy + 3y^2\\) 在条件 \\(\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1\\)（\\(a > 0,\\ b > 0\\)）下取得最小值，求 \\(a, b\\) 的值．",
       "answer": "\\(a = 1,\\ b = 1\\)",
       "steps": [
-        "构造拉格朗日函数 \\(L(x, y, \\lambda) = 3x^2 + 2xy + 3y^2 + \\lambda\\left(1 - \\frac{x^2}{a^2} - \\frac{y^2}{b^2}\\right)\\)。",
-        "求偏导令为零：\\[\\begin{cases} L_x' = 2\\left[\\left(3 - \\frac{\\lambda}{a^2}\\right)x + y\\right] = 0, \\\\ L_y' = 2\\left[x + \\left(3 - \\frac{\\lambda}{b^2}\\right)y\\right] = 0, \\\\ L_\\lambda' = 1 - \\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 0. \\end{cases}\\]",
-        "由前两式分别乘以 \\(\\frac{x}{2}, \\frac{y}{2}\\) 相加并利用约束条件，得 \\(\\lambda = 3x^2 + 2xy + 3y^2\\)。代入已知极值点 \\(\\left(\\frac{\\sqrt{2}}{2}, -\\frac{\\sqrt{2}}{2}\\right)\\)，得 \\(\\lambda = \\frac{3}{2} - 1 + \\frac{3}{2} = 2\\)。",
-        "将 \\(\\lambda = 2\\) 与点坐标代回前两式，得 \\(3 - \\frac{2}{a^2} - 1 = 0\\) 与 \\(1 - \\left(3 - \\frac{2}{b^2}\\right) = 0\\)，解得 \\(a = 1,\\ b = 1\\)（此时 \\(f(x,y) = 2 + (x+y)^2 \\ge 2\\) 在该点确实取最小值）。"
+        "构造拉格朗日函数 \\[L(x, y, \\lambda) = 3x^2 + 2xy + 3y^2 + \\lambda\\left(1 - \\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2}\\right)\\]。",
+        "求偏导令为零：\\[\\begin{cases} L_x' = 2\\left[\\left(3 - \\dfrac{\\lambda}{a^2}\\right)x + y\\right] = 0, \\\\ L_y' = 2\\left[x + \\left(3 - \\dfrac{\\lambda}{b^2}\\right)y\\right] = 0, \\\\ L_\\lambda' = 1 - \\dfrac{x^2}{a^2} - \\dfrac{y^2}{b^2} = 0. \\end{cases}\\]",
+        "由前两式分别乘以 \\(\\dfrac{x}{2}, \\dfrac{y}{2}\\) 相加并利用约束条件，得 \\(\\lambda = 3x^2 + 2xy + 3y^2\\)。代入已知极值点 \\(\\left(\\dfrac{\\sqrt{2}}{2}, -\\dfrac{\\sqrt{2}}{2}\\right)\\)，得 \\[\\begin{aligned}\n\\lambda &= \\dfrac{3}{2} - 1 + \\dfrac{3}{2} \\\\\n&= 2\n\\end{aligned}\\]。",
+        "将 \\(\\lambda = 2\\) 与点坐标代回前两式，得 \\(3 - \\dfrac{2}{a^2} - 1 = 0\\) 与 \\(1 - \\left(3 - \\dfrac{2}{b^2}\\right) = 0\\)，解得 \\(a = 1,\\ b = 1\\)（此时 \\(f(x,y) = 2 + (x+y)^2 \\ge 2\\) 在该点确实取最小值）。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -456,12 +456,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设\n\\[f(t) = \\lim_{x \\to +\\infty} \\left(\\frac{2}{\\pi}\\arctan\\frac{x}{t^2}\\right)^x,\\]\n求\n\\[\\lim_{t \\to 0^+} \\frac{\\int_0^{\\sqrt{t}} \\mathrm{d}s \\int_{s^2}^t \\sin y^2\\,\\mathrm{d}y}{[1 - f(t)]t^{\\frac{3}{2}}}.\\]",
-      "answer": "\\(\\frac{\\pi}{7}\\)",
+      "answer": "\\(\\dfrac{\\pi}{7}\\)",
       "steps": [
-        "先求 \\(f(t)\\)（\\(t \\neq 0\\)）：为 \\(1^\\infty\\) 型极限，利用 \\(\\frac{\\pi}{2} - \\arctan u = \\arctan\\frac{1}{u}\\)（\\(u > 0\\)）得 \\[\\lim_{x \\to +\\infty} x\\ln\\left(\\frac{2}{\\pi}\\arctan\\frac{x}{t^2}\\right) = \\lim_{x \\to +\\infty} x\\left(\\frac{2}{\\pi}\\arctan\\frac{x}{t^2} - 1\\right) = -\\frac{2}{\\pi}\\lim_{x \\to +\\infty} x\\arctan\\frac{t^2}{x} = -\\frac{2}{\\pi}t^2,\\] 故 \\(f(t) = \\mathrm{e}^{-\\frac{2}{\\pi}t^2}\\)。",
-        "当 \\(t \\to 0^+\\) 时，分母等价于 \\(\\left(1 - \\mathrm{e}^{-\\frac{2}{\\pi}t^2}\\right)t^{\\frac{3}{2}} \\sim \\frac{2}{\\pi}t^{\\frac{7}{2}}\\)。",
+        "先求 \\(f(t)\\)（\\(t \\neq 0\\)）：为 \\(1^\\infty\\) 型极限，利用 \\(\\dfrac{\\pi}{2} - \\arctan u = \\arctan\\dfrac{1}{u}\\)（\\(u > 0\\)）得 \\[\\lim_{x \\to +\\infty} x\\ln\\left(\\dfrac{2}{\\pi}\\arctan\\dfrac{x}{t^2}\\right) = \\lim_{x \\to +\\infty} x\\left(\\dfrac{2}{\\pi}\\arctan\\dfrac{x}{t^2} - 1\\right) = -\\dfrac{2}{\\pi}\\lim_{x \\to +\\infty} x\\arctan\\dfrac{t^2}{x} = -\\dfrac{2}{\\pi}t^2,\\] 故 \\(f(t) = \\mathrm{e}^{-\\frac{2}{\\pi}t^2}\\)。",
+        "当 \\(t \\to 0^+\\) 时，分母等价于 \\[\\left(1 - \\mathrm{e}^{-\\frac{2}{\\pi}t^2}\\right)t^{\\frac{3}{2}} \\sim \\dfrac{2}{\\pi}t^{\\frac{7}{2}}\\]。",
         "交换分子累次积分次序：积分区域 \\(0 \\le s \\le \\sqrt{t},\\ s^2 \\le y \\le t\\) 即 \\(0 \\le y \\le t,\\ 0 \\le s \\le \\sqrt{y}\\)，故 \\[\\int_0^{\\sqrt{t}} \\mathrm{d}s \\int_{s^2}^t \\sin y^2\\,\\mathrm{d}y = \\int_0^t \\mathrm{d}y \\int_0^{\\sqrt{y}} \\sin y^2\\,\\mathrm{d}s = \\int_0^t \\sqrt{y}\\sin y^2\\,\\mathrm{d}y.\\]",
-        "应用洛必达法则求极限：\\[\\lim_{t \\to 0^+} \\frac{\\int_0^t \\sqrt{y}\\sin y^2\\,\\mathrm{d}y}{\\frac{2}{\\pi}t^{\\frac{7}{2}}} = \\lim_{t \\to 0^+} \\frac{\\sqrt{t}\\sin t^2}{\\frac{7}{\\pi}t^{\\frac{5}{2}}} = \\lim_{t \\to 0^+} \\frac{\\pi}{7}\\cdot\\frac{\\sin t^2}{t^2} = \\frac{\\pi}{7}.\\]"
+        "应用洛必达法则求极限：\\[\\begin{aligned}\n\\lim_{t \\to 0^+} \\dfrac{\\int_0^t \\sqrt{y}\\sin y^2\\,\\mathrm{d}y}{\\dfrac{2}{\\pi}t^{\\frac{7}{2}}} &= \\lim_{t \\to 0^+} \\dfrac{\\sqrt{t}\\sin t^2}{\\dfrac{7}{\\pi}t^{\\frac{5}{2}}} \\\\\n&= \\lim_{t \\to 0^+} \\dfrac{\\pi}{7}\\cdot\\dfrac{\\sin t^2}{t^2} \\\\\n&= \\dfrac{\\pi}{7}.\n\\end{aligned}\\]"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -508,12 +508,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设 \\(D\\) 是 \\(x^3 + y^3 = 1\\) 在第一象限与 \\(x\\) 轴及 \\(y\\) 轴所围的有限部分，计算\n\\[I = \\iint_D (x+y)\\,\\mathrm{d}x\\mathrm{d}y.\\]",
-      "answer": "\\(\\frac{4\\sqrt{3}\\pi}{27}\\)",
+      "answer": "\\(\\dfrac{4\\sqrt{3}\\pi}{27}\\)",
       "steps": [
-        "区域 \\(D\\) 与被积函数 \\(x + y\\) 均关于直线 \\(y = x\\) 对称，记 \\(D_1\\) 为 \\(D\\) 位于 \\(0 \\le \\theta \\le \\frac{\\pi}{4}\\) 的部分，则 \\(I = 2\\iint_{D_1} (x+y)\\,\\mathrm{d}x\\mathrm{d}y\\)。",
-        "化为极坐标，边界 \\(x^3 + y^3 = 1\\) 即 \\(r = (\\cos^3\\theta + \\sin^3\\theta)^{-1/3}\\)：\\[I = 2\\int_0^{\\frac{\\pi}{4}} \\mathrm{d}\\theta \\int_0^{(\\cos^3\\theta+\\sin^3\\theta)^{-1/3}} r^2(\\cos\\theta + \\sin\\theta)\\,\\mathrm{d}r = \\frac{2}{3}\\int_0^{\\frac{\\pi}{4}} \\frac{\\cos\\theta + \\sin\\theta}{\\cos^3\\theta + \\sin^3\\theta}\\,\\mathrm{d}\\theta.\\]",
-        "约去公因式 \\(\\cos\\theta + \\sin\\theta\\)，分子分母同除以 \\(\\cos^2\\theta\\) 并令 \\(t = \\tan\\theta\\)：\\[I = \\frac{2}{3}\\int_0^{\\frac{\\pi}{4}} \\frac{\\mathrm{d}\\theta}{\\cos^2\\theta - \\cos\\theta\\sin\\theta + \\sin^2\\theta} = \\frac{2}{3}\\int_0^1 \\frac{\\mathrm{d}t}{1 - t + t^2}.\\]",
-        "配方积分：\\[I = \\frac{2}{3}\\int_0^1 \\frac{\\mathrm{d}\\left(t - \\frac{1}{2}\\right)}{\\left(t - \\frac{1}{2}\\right)^2 + \\left(\\frac{\\sqrt{3}}{2}\\right)^2} = \\frac{4}{3\\sqrt{3}}\\left[\\arctan\\frac{2t-1}{\\sqrt{3}}\\right]_0^1 = \\frac{4\\sqrt{3}\\pi}{27}.\\]"
+        "区域 \\(D\\) 与被积函数 \\(x + y\\) 均关于直线 \\(y = x\\) 对称，记 \\(D_1\\) 为 \\(D\\) 位于 \\(0 \\le \\theta \\le \\dfrac{\\pi}{4}\\) 的部分，则 \\(I = 2\\iint_{D_1} (x+y)\\,\\mathrm{d}x\\mathrm{d}y\\)。",
+        "化为极坐标，边界 \\(x^3 + y^3 = 1\\) 即 \\(r = (\\cos^3\\theta + \\sin^3\\theta)^{-1/3}\\)：\\[I = 2\\int_0^{\\frac{\\pi}{4}} \\mathrm{d}\\theta \\int_0^{(\\cos^3\\theta+\\sin^3\\theta)^{-1/3}} r^2(\\cos\\theta + \\sin\\theta)\\,\\mathrm{d}r = \\dfrac{2}{3}\\int_0^{\\frac{\\pi}{4}} \\dfrac{\\cos\\theta + \\sin\\theta}{\\cos^3\\theta + \\sin^3\\theta}\\,\\mathrm{d}\\theta.\\]",
+        "约去公因式 \\(\\cos\\theta + \\sin\\theta\\)，分子分母同除以 \\(\\cos^2\\theta\\) 并令 \\(t = \\tan\\theta\\)：\\[\\begin{aligned}\nI &= \\dfrac{2}{3}\\int_0^{\\frac{\\pi}{4}} \\dfrac{\\mathrm{d}\\theta}{\\cos^2\\theta - \\cos\\theta\\sin\\theta + \\sin^2\\theta} \\\\\n&= \\dfrac{2}{3}\\int_0^1 \\dfrac{\\mathrm{d}t}{1 - t + t^2}.\n\\end{aligned}\\]",
+        "配方积分：\\[\\begin{aligned}\nI &= \\dfrac{2}{3}\\int_0^1 \\dfrac{\\mathrm{d}\\left(t - \\dfrac{1}{2}\\right)}{\\left(t - \\dfrac{1}{2}\\right)^2 + \\left(\\dfrac{\\sqrt{3}}{2}\\right)^2} \\\\\n&= \\dfrac{4}{3\\sqrt{3}}\\left[\\arctan\\dfrac{2t-1}{\\sqrt{3}}\\right]_0^1 \\\\\n&= \\dfrac{4\\sqrt{3}\\pi}{27}.\n\\end{aligned}\\]"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -536,10 +536,10 @@
       "text": "设 \\(f_n(x)\\) 满足 \\(x f_n'(x) - f_n(x) = (n-1)x^n\\)，\\(n\\) 为正整数，\\(x \\in (0, +\\infty)\\)，且 \\(f_n(1) = 1 + n\\)．\n(I) 求 \\(f_n(x)\\) 的表达式；\n(II) 证明：\\(f_n(x) = k\\)（\\(0 < k < 1\\)）在 \\(x \\in \\left(0, \\frac{k}{n}\\right)\\) 内有唯一实根 \\(x_n\\)，并求 \\(\\lim_{n \\to \\infty} (1 + x_n)^n\\)．",
       "answer": "(I) \\(f_n(x) = x^n + nx\\)；(II) \\(\\mathrm{e}^k\\)",
       "steps": [
-        "(I) 方程化为 \\(f_n'(x) - \\frac{1}{x}f_n(x) = (n-1)x^{n-1}\\)，两边同乘 \\(\\frac{1}{x}\\) 得 \\(\\left(\\frac{f_n(x)}{x}\\right)' = (n-1)x^{n-2}\\)（或用通解公式），积分得 \\(f_n(x) = x^n + Cx\\)。代入 \\(f_n(1) = 1 + n\\) 得 \\(C = n\\)，故 \\(f_n(x) = x^n + nx\\)。",
-        "(II) 令 \\(F_n(x) = x^n + nx - k\\)。因 \\(F_n(0) = -k < 0\\) 且 \\(F_n\\left(\\frac{k}{n}\\right) = \\left(\\frac{k}{n}\\right)^n > 0\\)，由零点定理知在 \\(\\left(0, \\frac{k}{n}\\right)\\) 内至少有一根；又 \\(F_n'(x) = nx^{n-1} + n > 0\\)，\\(F_n(x)\\) 在 \\((0, +\\infty)\\) 严格单调递增，故根 \\(x_n\\) 唯一。",
-        "为求极限，考察 \\(x_n^n + nx_n = k\\)。因 \\(0 < x_n < \\frac{k}{n} < 1\\)，当 \\(n \\to \\infty\\) 时 \\(0 < x_n^n < \\left(\\frac{k}{n}\\right)^n \\to 0\\)，故 \\(\\lim_{n \\to \\infty} nx_n = k\\)。",
-        "因此 \\(\\lim_{n \\to \\infty} (1 + x_n)^n = \\exp\\left\\{\\lim_{n \\to \\infty} n\\ln(1 + x_n)\\right\\} = \\exp\\left\\{\\lim_{n \\to \\infty} nx_n\\right\\} = \\mathrm{e}^k\\)。"
+        "(I) 方程化为 \\(f_n'(x) - \\dfrac{1}{x}f_n(x) = (n-1)x^{n-1}\\)，两边同乘 \\(\\dfrac{1}{x}\\) 得 \\(\\left(\\dfrac{f_n(x)}{x}\\right)' = (n-1)x^{n-2}\\)（或用通解公式），积分得 \\(f_n(x) = x^n + Cx\\)。代入 \\(f_n(1) = 1 + n\\) 得 \\(C = n\\)，故 \\(f_n(x) = x^n + nx\\)。",
+        "(II) 令 \\(F_n(x) = x^n + nx - k\\)。因 \\(F_n(0) = -k < 0\\) 且 \\(F_n\\left(\\dfrac{k}{n}\\right) = \\left(\\dfrac{k}{n}\\right)^n > 0\\)，由零点定理知在 \\(\\left(0, \\dfrac{k}{n}\\right)\\) 内至少有一根；又 \\(F_n'(x) = nx^{n-1} + n > 0\\)，\\(F_n(x)\\) 在 \\((0, +\\infty)\\) 严格单调递增，故根 \\(x_n\\) 唯一。",
+        "为求极限，考察 \\(x_n^n + nx_n = k\\)。因 \\(0 < x_n < \\dfrac{k}{n} < 1\\)，当 \\(n \\to \\infty\\) 时 \\(0 < x_n^n < \\left(\\dfrac{k}{n}\\right)^n \\to 0\\)，故 \\(\\lim_{n \\to \\infty} nx_n = k\\)。",
+        "因此 \\[\\begin{aligned}\n\\lim_{n \\to \\infty} (1 + x_n)^n &= \\exp\\left\\{\\lim_{n \\to \\infty} n\\ln(1 + x_n)\\right\\} \\\\\n&= \\exp\\left\\{\\lim_{n \\to \\infty} nx_n\\right\\} \\\\\n&= \\mathrm{e}^k\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",
@@ -560,12 +560,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设 \\(\\alpha\\) 为 3 维非零实列向量，\\(E\\) 为 3 阶单位矩阵，\\(A = E - \\frac{k}{\\alpha^{\\mathrm{T}}\\alpha}\\alpha\\alpha^{\\mathrm{T}}\\)，\\(\\lambda = -2\\) 是 \\(A\\) 的特征值．\n(I) 计算 \\(A^2 + A\\)，并求 \\(k\\) 的值；\n(II) 对于 (I) 中的 \\(k\\)，若 \\(\\alpha = (k, k, k)^{\\mathrm{T}}\\)，求正定矩阵 \\(B\\)，使得 \\(A + kE = B^2\\)．",
-      "answer": "(I) \\(k = 3\\)，\\(A^2 + A = 2E\\)；(II) \\(B = \\begin{pmatrix} \\frac{5}{3} & -\\frac{1}{3} & -\\frac{1}{3} \\\\ -\\frac{1}{3} & \\frac{5}{3} & -\\frac{1}{3} \\\\ -\\frac{1}{3} & -\\frac{1}{3} & \\frac{5}{3} \\end{pmatrix}\\)",
+      "answer": "(I) \\(k = 3\\)，\\(A^2 + A = 2E\\)；(II) \\(B = \\begin{pmatrix} \\dfrac{5}{3} & -\\dfrac{1}{3} & -\\dfrac{1}{3} \\\\ -\\dfrac{1}{3} & \\dfrac{5}{3} & -\\dfrac{1}{3} \\\\ -\\dfrac{1}{3} & -\\dfrac{1}{3} & \\dfrac{5}{3} \\end{pmatrix}\\)",
       "steps": [
-        "(I) 计算 \\(A^2 = E - \\frac{2k}{\\alpha^{\\mathrm{T}}\\alpha}\\alpha\\alpha^{\\mathrm{T}} + \\frac{k^2}{(\\alpha^{\\mathrm{T}}\\alpha)^2}\\alpha(\\alpha^{\\mathrm{T}}\\alpha)\\alpha^{\\mathrm{T}} = E + (k^2 - 2k)\\frac{\\alpha\\alpha^{\\mathrm{T}}}{\\alpha^{\\mathrm{T}}\\alpha}\\)。代入 \\(\\frac{k}{\\alpha^{\\mathrm{T}}\\alpha}\\alpha\\alpha^{\\mathrm{T}} = E - A\\)，得 \\(A^2 = (k-1)E + (2-k)A\\)。",
+        "(I) 计算 \\[\\begin{aligned}\nA^2 &= E - \\dfrac{2k}{\\alpha^{\\mathrm{T}}\\alpha}\\alpha\\alpha^{\\mathrm{T}} + \\dfrac{k^2}{(\\alpha^{\\mathrm{T}}\\alpha)^2}\\alpha(\\alpha^{\\mathrm{T}}\\alpha)\\alpha^{\\mathrm{T}} \\\\\n&= E + (k^2 - 2k)\\dfrac{\\alpha\\alpha^{\\mathrm{T}}}{\\alpha^{\\mathrm{T}}\\alpha}\n\\end{aligned}\\]。代入 \\(\\dfrac{k}{\\alpha^{\\mathrm{T}}\\alpha}\\alpha\\alpha^{\\mathrm{T}} = E - A\\)，得 \\(A^2 = (k-1)E + (2-k)A\\)。",
         "由 \\(\\lambda = -2\\) 是 \\(A\\) 的特征值，满足 \\(\\lambda^2 - (2-k)\\lambda + (1-k) = 0\\)，即 \\(4 + 2(2-k) + 1 - k = 0\\)，解得 \\(k = 3\\)，此时 \\(A^2 + A = 2E\\)。",
-        "(II) 当 \\(\\alpha = (3, 3, 3)^{\\mathrm{T}}\\) 时，\\(\\frac{\\alpha\\alpha^{\\mathrm{T}}}{\\alpha^{\\mathrm{T}}\\alpha} = \\frac{1}{3}\\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 1 & 1 \\\\ 1 & 1 & 1 \\end{pmatrix}\\)，故 \\(A = \\begin{pmatrix} 0 & -1 & -1 \\\\ -1 & 0 & -1 \\\\ -1 & -1 & 0 \\end{pmatrix}\\)，\\(A + 3E = \\begin{pmatrix} 3 & -1 & -1 \\\\ -1 & 3 & -1 \\\\ -1 & -1 & 3 \\end{pmatrix}\\)。",
-        "求得 \\(A\\) 的特征值为 \\(1, 1, -2\\)，故 \\(A + 3E\\) 的特征值为 \\(4, 4, 1\\)，正交对角化后取正平方根特征值 \\(2, 2, 1\\)，得正定矩阵 \\(B = Q\\operatorname{diag}(2, 2, 1)Q^{\\mathrm{T}} = \\frac{1}{3}\\begin{pmatrix} 5 & -1 & -1 \\\\ -1 & 5 & -1 \\\\ -1 & -1 & 5 \\end{pmatrix}\\)。"
+        "(II) 当 \\(\\alpha = (3, 3, 3)^{\\mathrm{T}}\\) 时，\\(\\dfrac{\\alpha\\alpha^{\\mathrm{T}}}{\\alpha^{\\mathrm{T}}\\alpha} = \\dfrac{1}{3}\\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 1 & 1 \\\\ 1 & 1 & 1 \\end{pmatrix}\\)，故 \\(A = \\begin{pmatrix} 0 & -1 & -1 \\\\ -1 & 0 & -1 \\\\ -1 & -1 & 0 \\end{pmatrix}\\)，\\[A + 3E = \\begin{pmatrix} 3 & -1 & -1 \\\\ -1 & 3 & -1 \\\\ -1 & -1 & 3 \\end{pmatrix}\\]。",
+        "求得 \\(A\\) 的特征值为 \\(1, 1, -2\\)，故 \\(A + 3E\\) 的特征值为 \\(4, 4, 1\\)，正交对角化后取正平方根特征值 \\(2, 2, 1\\)，得正定矩阵 \\[B = Q\\operatorname{diag}(2, 2, 1)Q^{\\mathrm{T}} = \\dfrac{1}{3}\\begin{pmatrix} 5 & -1 & -1 \\\\ -1 & 5 & -1 \\\\ -1 & -1 & 5 \\end{pmatrix}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock23/p-09.png",

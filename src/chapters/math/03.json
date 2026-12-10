@@ -54,10 +54,10 @@
           "text": "求 \\(\\int\\left(3x^2+\\dfrac{2}{x}+e^x\\right)dx\\)。",
           "answer": "\\(x^3+2\\ln|x|+e^x+C\\)；注意 \\(1/x\\) 的积分带绝对值，且三项都要并到同一个 \\(C\\)。",
           "steps": [
-            "逐项积分：\\(\\int3x^2dx=x^3\\)，\\(\\int\\frac2x dx=2\\ln|x|\\)，\\(\\int e^x dx=e^x\\)。",
+            "逐项积分：\\(\\int3x^2dx=x^3\\)，\\(\\displaystyle \\int\\dfrac2x dx=2\\ln|x|\\)，\\(\\displaystyle \\int e^x dx=e^x\\)。",
             "三项都是同一变量的不定积分，常数只需写一个 \\(C\\)，不要每项各写一个。",
             "合并得 \\(x^3+2\\ln|x|+e^x+C\\)。",
-            "检查：对结果求导应还原被积函数 \\(3x^2+\\frac2x+e^x\\)；注意 \\(\\ln|x|\\) 的绝对值不能丢。"
+            "检查：对结果求导应还原被积函数 \\(3x^2+\\dfrac2x+e^x\\)；注意 \\(\\ln|x|\\) 的绝对值不能丢。"
           ]
         }
       ],
@@ -104,9 +104,9 @@
           "answer": "令 \\(x=\\tan t\\)，\\(dx=\\sec^2t\\,dt\\)，化为 \\(\\int\\cos t\\,dt=\\sin t+C=\\dfrac{x}{\\sqrt{1+x^2}}+C\\)。",
           "steps": [
             "被积函数含 \\(\\sqrt{1+x^2}\\)，令 \\(x=\\tan t,\\ dx=\\sec^2t\\,dt,\\ \\sqrt{1+x^2}=\\sec t\\)。",
-            "代入：\\(\\int\\frac{\\sec^2t}{\\tan^2t\\cdot\\sec t}dt=\\int\\frac{\\cos t}{\\sin^2t}dt\\)。",
-            "再令 \\(u=\\sin t\\)，得 \\(\\int u^{-2}du=-\\frac1u+C=-\\frac{1}{\\sin t}+C\\)。",
-            "由 \\(x=\\tan t\\) 得 \\(\\sin t=\\frac{x}{\\sqrt{1+x^2}}\\)，故原式 \\(=-\\frac{\\sqrt{1+x^2}}{x}+C\\)。",
+            "代入：\\[\\int\\dfrac{\\sec^2t}{\\tan^2t\\cdot\\sec t}dt=\\int\\dfrac{\\cos t}{\\sin^2t}dt\\]。",
+            "再令 \\(u=\\sin t\\)，得 \\[\\begin{aligned}\n\\int u^{-2}du &= -\\dfrac1u+C \\\\\n&= -\\dfrac{1}{\\sin t}+C\n\\end{aligned}\\]。",
+            "由 \\(x=\\tan t\\) 得 \\(\\sin t=\\dfrac{x}{\\sqrt{1+x^2}}\\)，故原式 \\(=-\\dfrac{\\sqrt{1+x^2}}{x}+C\\)。",
             "检查：对结果求导可还原；也可用 \\(x=1/t\\) 倒代换得到同一结果。"
           ]
         }
@@ -149,11 +149,11 @@
           "text": "求 \\(\\int x\\ln x\\,dx\\)。",
           "answer": "\\(u=\\ln x,\\ dv=x\\,dx\\)，得 \\(\\dfrac{x^2}{2}\\ln x-\\int\\dfrac{x}{2}dx=\\dfrac{x^2}{2}\\ln x-\\dfrac{x^2}{4}+C\\)。",
           "steps": [
-            "分部积分取 \\(u=\\ln x,\\ dv=x\\,dx\\)，则 \\(du=\\frac1x dx,\\ v=\\frac{x^2}{2}\\)。",
-            "代入 \\(\\int u\\,dv=uv-\\int v\\,du\\)：\\(\\frac{x^2}{2}\\ln x-\\int\\frac{x^2}{2}\\cdot\\frac1x dx\\)。",
-            "第二项 \\(\\int\\frac x2 dx=\\frac{x^2}{4}\\)。",
-            "故原式 \\(=\\frac{x^2}{2}\\ln x-\\frac{x^2}{4}+C\\)。",
-            "检查：求导得 \\(x\\ln x+\\frac x2-\\frac x2=x\\ln x\\)，正确；分部积分选 \\(u\\) 的原则是“对数优先”。"
+            "分部积分取 \\(u=\\ln x,\\ dv=x\\,dx\\)，则 \\(du=\\dfrac1x dx,\\ v=\\dfrac{x^2}{2}\\)。",
+            "代入 \\(\\displaystyle \\int u\\,dv=uv-\\int v\\,du\\)：\\[\\dfrac{x^2}{2}\\ln x-\\int\\dfrac{x^2}{2}\\cdot\\dfrac1x dx\\]。",
+            "第二项 \\(\\displaystyle \\int\\dfrac x2 dx=\\dfrac{x^2}{4}\\)。",
+            "故原式 \\(=\\dfrac{x^2}{2}\\ln x-\\dfrac{x^2}{4}+C\\)。",
+            "检查：求导得 \\(x\\ln x+\\dfrac x2-\\dfrac x2=x\\ln x\\)，正确；分部积分选 \\(u\\) 的原则是“对数优先”。"
           ]
         }
       ],
@@ -191,11 +191,11 @@
           "text": "求 \\(\\int\\dfrac{dx}{x^2-a^2}\\ (a>0)\\)。",
           "answer": "分解为 \\(\\dfrac{1}{2a}\\left(\\dfrac{1}{x-a}-\\dfrac{1}{x+a}\\right)\\)，积分得 \\(\\dfrac{1}{2a}\\ln\\left|\\dfrac{x-a}{x+a}\\right|+C\\)。",
           "steps": [
-            "分解分母：\\(x^2-a^2=(x-a)(x+a)\\)，设 \\(\\frac{1}{x^2-a^2}=\\frac{A}{x-a}+\\frac{B}{x+a}\\)。",
-            "通分比较分子：\\(1=A(x+a)+B(x-a)\\)，令 \\(x=a\\) 得 \\(A=\\frac1{2a}\\)，令 \\(x=-a\\) 得 \\(B=-\\frac1{2a}\\)。",
-            "积分：\\(\\frac1{2a}\\int\\frac{dx}{x-a}-\\frac1{2a}\\int\\frac{dx}{x+a}=\\frac1{2a}\\ln|x-a|-\\frac1{2a}\\ln|x+a|+C\\)。",
-            "合并对数：\\(\\frac1{2a}\\ln\\left|\\frac{x-a}{x+a}\\right|+C\\)。",
-            "检查：对结果求导得 \\(\\frac1{2a}\\left(\\frac1{x-a}-\\frac1{x+a}\\right)=\\frac1{x^2-a^2}\\)，正确。"
+            "分解分母：\\(x^2-a^2=(x-a)(x+a)\\)，设 \\[\\dfrac{1}{x^2-a^2}=\\dfrac{A}{x-a}+\\dfrac{B}{x+a}\\]。",
+            "通分比较分子：\\(1=A(x+a)+B(x-a)\\)，令 \\(x=a\\) 得 \\(A=\\dfrac1{2a}\\)，令 \\(x=-a\\) 得 \\(B=-\\dfrac1{2a}\\)。",
+            "积分：\\[\\dfrac1{2a}\\int\\dfrac{dx}{x-a}-\\dfrac1{2a}\\int\\dfrac{dx}{x+a}=\\dfrac1{2a}\\ln|x-a|-\\dfrac1{2a}\\ln|x+a|+C\\]。",
+            "合并对数：\\(\\dfrac1{2a}\\ln\\left|\\dfrac{x-a}{x+a}\\right|+C\\)。",
+            "检查：对结果求导得 \\(\\dfrac1{2a}\\left(\\dfrac1{x-a}-\\dfrac1{x+a}\\right)=\\dfrac1{x^2-a^2}\\)，正确。"
           ]
         }
       ],
@@ -237,11 +237,11 @@
           "text": "求 \\(\\lim_{x\\to0}\\dfrac{\\int_0^x\\sin t^2\\,dt}{x^3}\\)。",
           "answer": "\\(0/0\\) 型，洛必达一次得 \\(\\sin x^2/(3x^2)\\to1/3\\)。",
           "steps": [
-            "当 \\(x\\to0\\) 时，分子 \\(\\int_0^x\\sin t^2dt\\to0\\)，分母 \\(x^3\\to0\\)，属 \\(\\frac00\\) 型。",
-            "用洛必达法则，对分子用变上限积分求导：\\(\\frac{d}{dx}\\int_0^x\\sin t^2dt=\\sin x^2\\)，分母导数 \\(3x^2\\)。",
-            "原极限 \\(=\\lim_{x\\to0}\\frac{\\sin x^2}{3x^2}\\)。",
-            "用 \\(\\sin u\\sim u\\)，得 \\(\\frac{x^2}{3x^2}=\\frac13\\)。",
-            "结论：极限为 \\(\\frac13\\)；变上限积分求导是这类题的固定第一步。"
+            "当 \\(x\\to0\\) 时，分子 \\(\\int_0^x\\sin t^2dt\\to0\\)，分母 \\(x^3\\to0\\)，属 \\(\\dfrac00\\) 型。",
+            "用洛必达法则，对分子用变上限积分求导：\\(\\dfrac{d}{dx}\\int_0^x\\sin t^2dt=\\sin x^2\\)，分母导数 \\(3x^2\\)。",
+            "原极限 \\(=\\lim_{x\\to0}\\dfrac{\\sin x^2}{3x^2}\\)。",
+            "用 \\(\\sin u\\sim u\\)，得 \\(\\dfrac{x^2}{3x^2}=\\dfrac13\\)。",
+            "结论：极限为 \\(\\dfrac13\\)；变上限积分求导是这类题的固定第一步。"
           ]
         }
       ],
@@ -283,10 +283,10 @@
           "text": "求 \\(\\int_0^{\\pi/2}\\sin^5x\\,dx\\)。",
           "answer": "华里士公式：\\(\\dfrac{4}{5}\\cdot\\dfrac{2}{3}\\cdot1=\\dfrac{8}{15}\\)。",
           "steps": [
-            "利用华里士（点火）公式：\\(\\int_0^{\\pi/2}\\sin^n x\\,dx=\\frac{n-1}{n}\\cdot\\frac{n-3}{n-2}\\cdots\\)，奇偶分别收尾。",
-            "本题 \\(n=5\\) 为奇数，依次乘 \\(\\frac45\\cdot\\frac23\\cdot1\\)。",
-            "计算：\\(\\frac45\\cdot\\frac23=\\frac{8}{15}\\)。",
-            "结论：\\(\\int_0^{\\pi/2}\\sin^5x\\,dx=\\frac{8}{15}\\)；偶数次时最后乘 \\(\\frac{\\pi}{2}\\)，不要混。"
+            "利用华里士（点火）公式：\\(\\int_0^{\\pi/2}\\sin^n x\\,dx=\\dfrac{n-1}{n}\\cdot\\dfrac{n-3}{n-2}\\cdots\\)，奇偶分别收尾。",
+            "本题 \\(n=5\\) 为奇数，依次乘 \\(\\dfrac45\\cdot\\dfrac23\\cdot1\\)。",
+            "计算：\\(\\dfrac45\\cdot\\dfrac23=\\dfrac{8}{15}\\)。",
+            "结论：\\(\\int_0^{\\pi/2}\\sin^5x\\,dx=\\dfrac{8}{15}\\)；偶数次时最后乘 \\(\\dfrac{\\pi}{2}\\)，不要混。"
           ]
         }
       ],
@@ -328,9 +328,9 @@
           "text": "判断 \\(\\int_1^{\\infty}\\dfrac{dx}{x\\sqrt{x^2+1}}\\) 的敛散性。",
           "answer": "\\(x\\to\\infty\\) 时被积函数 \\(\\sim1/x^2\\)，而 \\(\\int_1^\\infty x^{-2}dx\\) 收敛，故原积分收敛。",
           "steps": [
-            "先看被积函数在无穷远处的阶：\\(\\frac{1}{x\\sqrt{x^2+1}}\\)，当 \\(x\\to+\\infty\\) 时 \\(\\sqrt{x^2+1}\\sim x\\)，故被积函数 \\(\\sim\\frac1{x^2}\\)。",
-            "取比较函数 \\(g(x)=\\frac1{x^2}\\)，在 \\([1,+\\infty)\\) 上非负连续。",
-            "由极限比较判别法：\\(\\lim_{x\\to\\infty}\\frac{f(x)}{g(x)}=1\\)，且 \\(\\int_1^\\infty\\frac{dx}{x^2}\\) 收敛（\\(p=2>1\\)）。",
+            "先看被积函数在无穷远处的阶：\\(\\dfrac{1}{x\\sqrt{x^2+1}}\\)，当 \\(x\\to+\\infty\\) 时 \\(\\sqrt{x^2+1}\\sim x\\)，故被积函数 \\(\\sim\\dfrac1{x^2}\\)。",
+            "取比较函数 \\(g(x)=\\dfrac1{x^2}\\)，在 \\([1,+\\infty)\\) 上非负连续。",
+            "由极限比较判别法：\\(\\lim_{x\\to\\infty}\\dfrac{f(x)}{g(x)}=1\\)，且 \\(\\int_1^\\infty\\dfrac{dx}{x^2}\\) 收敛（\\(p=2>1\\)）。",
             "故原反常积分收敛。",
             "结论：收敛；判断反常积分先看阶，再与 p 积分比较。"
           ]
@@ -380,7 +380,7 @@
           "steps": [
             "绕 \\(x\\) 轴旋转用圆盘法：\\(V=\\pi\\int_a^b y^2dx\\)。",
             "代入 \\(y=\\sqrt x\\)，得 \\(y^2=x\\)，积分区间 \\([0,1]\\)。",
-            "计算 \\(V=\\pi\\int_0^1x\\,dx=\\pi\\cdot\\frac12=\\frac{\\pi}{2}\\)。",
+            "计算 \\[V=\\pi\\int_0^1x\\,dx=\\pi\\cdot\\dfrac12=\\dfrac{\\pi}{2}\\]。",
             "检查：旋转体是抛物面下的立体，体积应为有限正数，结果合理。"
           ],
           "figures": [
@@ -432,9 +432,9 @@
             "建立坐标：取圆心为原点、\\(y\\) 轴竖直向下，水面在 \\(y=0\\)，圆方程为 \\(x^2+(y-R)^2=R^2\\)。",
             "在深度 \\(y\\) 处取水平微元，宽度 \\(2x=2\\sqrt{R^2-(y-R)^2}\\)，面积 \\(dA=2\\sqrt{R^2-(y-R)^2}\\,dy\\)，积分区间 \\(y\\in[0,2R]\\)。",
             "水压力微元 \\(dP=\\rho gy\\,dA=2\\rho gy\\sqrt{R^2-(y-R)^2}\\,dy\\)。",
-            "令 \\(y-R=R\\sin\\theta\\)，则 \\(dy=R\\cos\\theta\\,d\\theta\\)，根式为 \\(R\\cos\\theta\\)，积分化为 \\(2\\rho gR^3\\int_{-\\pi/2}^{\\pi/2}(\\sin\\theta+1)\\cos^2\\theta\\,d\\theta\\)。",
-            "由 \\(\\int\\cos^2\\theta=\\pi/2\\)、\\(\\int\\sin\\theta\\cos^2\\theta=0\\)，得 \\(P=2\\rho gR^3\\cdot\\frac{\\pi}{2}=\\pi\\rho gR^3\\)。",
-            "复核：用形心法 \\(P=\\rho gA h_c=\\rho g(\\pi R^2)R=\\pi\\rho gR^3\\)，结果一致；若题图是“直径在水面”的半圆，则 \\(A=\\pi R^2/2\\)、\\(h_c=4R/(3\\pi)\\)，得 \\(P=\\frac23\\rho gR^3\\)。"
+            "令 \\(y-R=R\\sin\\theta\\)，则 \\(dy=R\\cos\\theta\\,d\\theta\\)，根式为 \\(R\\cos\\theta\\)，积分化为 \\[2\\rho gR^3\\int_{-\\pi/2}^{\\pi/2}(\\sin\\theta+1)\\cos^2\\theta\\,d\\theta\\]。",
+            "由 \\(\\displaystyle \\int\\cos^2\\theta=\\pi/2\\)、\\(\\displaystyle \\int\\sin\\theta\\cos^2\\theta=0\\)，得 \\[\\begin{aligned}\nP &= 2\\rho gR^3\\cdot\\dfrac{\\pi}{2} \\\\\n&= \\pi\\rho gR^3\n\\end{aligned}\\]。",
+            "复核：用形心法 \\[\\begin{aligned}\nP &= \\rho gA h_c \\\\\n&= \\rho g(\\pi R^2)R \\\\\n&= \\pi\\rho gR^3\n\\end{aligned}\\]，结果一致；若题图是“直径在水面”的半圆，则 \\(A=\\pi R^2/2\\)、\\(h_c=4R/(3\\pi)\\)，得 \\(P=\\dfrac23\\rho gR^3\\)。"
           ]
         }
       ],

@@ -44,8 +44,8 @@
           "text": "阶梯圆杆受三个轴向集中力，要求作轴力图并求各段正应力。评分点集中在：约束反力方向、分段点、危险截面判定。",
           "answer": "先由整体平衡求固定端反力，再逐段截面；每段内力为常数，轴力图为水平线；危险截面取 \\(F_N/A\\) 最大处，而非轴力最大处。",
           "steps": [
-            "取整体为研究对象，设固定端反力为 \\(R\\)（以向右为正），由 \\(\\sum F_x=0\\) 求出 \\(R\\)；若结果为负，说明实际方向与假设相反，后续代入时保留负号。",
-            "在各集中力作用点处分段，逐段用截面法求轴力：取截面任一侧，列 \\(\\sum F_x=0\\)，得该段轴力 \\(F_{Ni}\\)（拉为正、压为负）。",
+            "取整体为研究对象，设固定端反力为 \\(R\\)（以向右为正），由 \\(\\displaystyle \\sum F_x=0\\) 求出 \\(R\\)；若结果为负，说明实际方向与假设相反，后续代入时保留负号。",
+            "在各集中力作用点处分段，逐段用截面法求轴力：取截面任一侧，列 \\(\\displaystyle \\sum F_x=0\\)，得该段轴力 \\(F_{Ni}\\)（拉为正、压为负）。",
             "按轴力图校核：每段轴力为常数，轴力图为水平线；在外力作用点处轴力发生突变，突变值等于该处集中力，据此检查分段与符号。",
             "计算各段正应力 \\(\\sigma_i=F_{Ni}/A_i\\)，比较各段的 \\(F_N/A\\)，取最大者为危险截面；注意危险截面不一定在轴力最大的杆段。",
             "写出结论：最大正应力 \\(\\sigma_{\\max}=\\max_i(F_{Ni}/A_i)\\)，并注明其所在杆段与拉压性质；若需强度校核，再与 \\([\\sigma]\\) 比较。"
@@ -94,11 +94,11 @@
           "year": "",
           "source": "华工 807 同型题",
           "text": "拉杆斜截面倾角 \\(\\alpha=30^\\circ\\)，求该截面上的正应力与切应力，并指出最大切应力所在截面。",
-          "answer": "\\(\\sigma_\\alpha=\\sigma\\cos^2 30^\\circ=0.75\\sigma\\)，\\(\\tau_\\alpha=\\frac{\\sigma}{2}\\sin 60^\\circ\\approx0.433\\sigma\\)；最大切应力在 \\(45^\\circ\\) 斜截面，值 \\(\\sigma/2\\)。",
+          "answer": "\\(\\sigma_\\alpha=\\sigma\\cos^2 30^\\circ=0.75\\sigma\\)，\\(\\tau_\\alpha=\\dfrac{\\sigma}{2}\\sin 60^\\circ\\approx0.433\\sigma\\)；最大切应力在 \\(45^\\circ\\) 斜截面，值 \\(\\sigma/2\\)。",
           "steps": [
             "已知轴向拉力 \\(F\\)、横截面积 \\(A\\)，横截面正应力 \\(\\sigma=F/A\\)。",
-            "斜截面倾角 \\(\\alpha=30^\\circ\\)，\\(\\sigma_\\alpha=\\sigma\\cos^2\\alpha=0.75\\sigma\\)。",
-            "\\(\\tau_\\alpha=\\frac{\\sigma}{2}\\sin2\\alpha=\\frac{\\sigma}{2}\\sin60^\\circ\\approx0.433\\sigma\\)。",
+            "斜截面倾角 \\(\\alpha=30^\\circ\\)，\\[\\begin{aligned}\n\\sigma_\\alpha &= \\sigma\\cos^2\\alpha \\\\\n&= 0.75\\sigma\n\\end{aligned}\\]。",
+            "\\[\\begin{aligned}\n\\tau_\\alpha &= \\dfrac{\\sigma}{2}\\sin2\\alpha \\\\\n&= \\dfrac{\\sigma}{2}\\sin60^\\circ\\approx0.433\\sigma\n\\end{aligned}\\]。",
             "令 \\(\\sin2\\alpha=1\\)，得 \\(\\alpha=45^\\circ\\) 时切应力最大，\\(\\tau_{\\max}=\\sigma/2\\)。",
             "结论：最大正应力在横截面，最大切应力在 45° 斜截面。"
           ]
@@ -145,7 +145,7 @@
             "按截面变化分段，分别求各段轴力 \\(F_{Ni}\\)（拉正压负）。",
             "各段刚度 \\(E_iA_i\\) 不同，变形 \\(\\Delta l_i=F_{Ni}l_i/(E_iA_i)\\)。",
             "压段取负、拉段取正，逐段相加。",
-            "自由端位移 \\(\\Delta=\\sum\\Delta l_i\\)。",
+            "自由端位移 \\(\\displaystyle \\Delta=\\sum\\Delta l_i\\)。",
             "校核：单位统一为 mm，结果方向与正负号一致。"
           ]
         }
@@ -185,7 +185,7 @@
           "answer": "\\(\\Delta d=-\\nu\\varepsilon d\\)；拉杆直径减小、压杆直径增大。",
           "steps": [
             "横向应变 \\(\\varepsilon'=-\\nu\\varepsilon\\)。",
-            "直径改变量 \\(\\Delta d=\\varepsilon'd=-\\nu\\varepsilon d\\)。",
+            "直径改变量 \\[\\begin{aligned}\n\\Delta d &= \\varepsilon'd \\\\\n&= -\\nu\\varepsilon d\n\\end{aligned}\\]。",
             "拉杆 \\(\\varepsilon>0\\)，故 \\(\\Delta d<0\\)，直径减小。",
             "压杆 \\(\\varepsilon<0\\)，直径增大。",
             "结论：拉细压粗，符号由公式统一给出。"
@@ -269,7 +269,7 @@
           "answer": "节点平衡求斜杆轴力（与载荷成比例），令 \\(F_N/A\\le[\\sigma]\\) 解出 \\(F\\)；注意压杆还需另做稳定校核，本章只做强度。",
           "steps": [
             "取节点为隔离体，画斜杆与横杆轴力。",
-            "由 \\(\\sum F_x=0\\)、\\(\\sum F_y=0\\) 得斜杆轴力与载荷的比例关系 \\(F_N=F/\\sin\\theta\\)。",
+            "由 \\(\\displaystyle \\sum F_x=0\\)、\\(\\displaystyle \\sum F_y=0\\) 得斜杆轴力与载荷的比例关系 \\(F_N=F/\\sin\\theta\\)。",
             "强度条件 \\(F_N/A\\le[\\sigma]\\)。",
             "代入得 \\(F\\le[\\sigma]A\\sin\\theta\\)。",
             "若斜杆受压，另按压杆稳定校核，取强度与稳定中的较小值。"
@@ -440,7 +440,7 @@
           "steps": [
             "自由热伸长 \\(\\Delta l_t=\\alpha l\\Delta T\\)。",
             "两端完全固定时，约束变形为 \\(-\\alpha l\\Delta T\\)。",
-            "物理关系 \\(\\sigma=E\\varepsilon=-E\\alpha\\Delta T\\)，升温为压应力。",
+            "物理关系 \\[\\begin{aligned}\n\\sigma &= E\\varepsilon \\\\\n&= -E\\alpha\\Delta T\n\\end{aligned}\\]，升温为压应力。",
             "有间隙 \\(\\delta\\)：先判断 \\(\\alpha l\\Delta T\\le\\delta\\)，成立则杆未顶死，\\(\\sigma=0\\)。",
             "若超过，则按剩余变形 \\(\\alpha l\\Delta T-\\delta\\) 计算，\\(\\sigma=-E(\\alpha\\Delta T-\\delta/l)\\)。"
           ]
