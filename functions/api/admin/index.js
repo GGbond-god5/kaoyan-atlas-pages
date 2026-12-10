@@ -52,9 +52,31 @@ async function stats(env) {
     .bind(dayStart)
     .first()
     .catch(() => ({ n: 0 }));
+  const betaUsers = await db
+    .prepare("SELECT COUNT(*) AS n FROM users WHERE edition = 'beta' OR role = 'admin'")
+    .first()
+    .catch(() => ({ n: 0 }));
+  const activeToday = await db
+    .prepare("SELECT COUNT(*) AS n FROM users WHERE last_active_at >= ?")
+    .bind(`${day}T00:00:00`)
+    .first()
+    .catch(() => ({ n: 0 }));
+  const betaCodesUnused = await db
+    .prepare("SELECT COUNT(*) AS n FROM platform_beta_codes WHERE used_by IS NULL")
+    .first()
+    .catch(() => ({ n: 0 }));
+  const attemptsToday = await db
+    .prepare("SELECT COUNT(*) AS n FROM platform_attempts WHERE json_extract(data, '$.createdAt') >= ?")
+    .bind(`${day}T00:00:00`)
+    .first()
+    .catch(() => ({ n: 0 }));
   return {
     users: total?.n || 0,
     newUsersToday: todayUsers?.n || 0,
+    betaUsers: betaUsers?.n || 0,
+    activeToday: activeToday?.n || 0,
+    betaCodesUnused: betaCodesUnused?.n || 0,
+    attemptsToday: attemptsToday?.n || 0,
     aiToday: Object.fromEntries((usage.results || []).map((r) => [r.kind, { calls: r.calls, tokens: r.tokens }])),
     smsToday: sms?.n || 0,
   };
@@ -358,6 +380,21 @@ export async function onRequestPost({ request, env }) {
       if (row.used_by) return fail(400, action === "invites.delete" ? "已使用的邀请码不能删除" : "已被兑换的内测码不能删除");
       await db.prepare(`DELETE FROM ${table} WHERE code = ?`).bind(code).run();
       return ok({ deleted: code });
+    }
+    if (action === "betaCodes.deleteMany") {
+      const codes = Array.isArray(body.codes)
+        ? body.codes.map((c) => String(c || "").trim()).filter(Boolean).slice(0, 100)
+        : [];
+      if (!codes.length) return fail(400, "缺少要清理的内测码列表");
+      const deleted = [];
+      for (const c of codes) {
+        const res = await db
+          .prepare("DELETE FROM platform_beta_codes WHERE code = ? AND used_by IS NULL")
+          .bind(c)
+          .run();
+        if (res?.meta?.changes > 0) deleted.push(c);
+      }
+      return ok({ deletedCount: deleted.length, deleted });
     }
     if (action === "workerToken.set") {
       const token = String(body.token || "").trim();

@@ -7,23 +7,25 @@
 <meta name="theme-color" content="#17161A">
 <link rel="stylesheet" href="assets/transitions.css?v=2">
 <script>if(/[?&]motion=0/.test(location.search))document.documentElement.classList.add("motion-off");</script>
-<title>管理后台 · 考研科目大观</title>
+<title>运营管理台 · 考研科目大观</title>
 <link rel="stylesheet" href="assets/theme.css?v=1">
 <link rel="stylesheet" href="assets/panel.css?v=1">
-  <link rel="stylesheet" href="assets/account-hub.css?v=4">
+<link rel="stylesheet" href="assets/admin.css?v=1">
+<link rel="stylesheet" href="assets/account-hub.css?v=4">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="index.html" style="text-decoration:none;color:inherit">
     <span class="mark">观</span>
-    <span><b>考研科目大观</b><small>管理后台</small></span>
+    <span><b>考研科目大观</b><small>OPERATIONS CONSOLE</small></span>
   </a>
   <nav>
+    <a class="btn ghost" href="analytics.html">学情分析</a>
     <a class="btn ghost" href="index.html">返回首页</a>
   </nav>
 </header>
 
-<main class="panel">
+<main class="panel admin-panel">
   <div class="alert" id="alert" role="status" aria-live="polite"></div>
   <div class="card" id="denied" hidden>
     <h2>无管理员权限</h2>
@@ -32,91 +34,156 @@
   </div>
 
   <div id="adminBody" hidden>
-    <section class="card">
-      <h2>今日概览</h2>
+    <div class="adm-topbar">
+      <div class="adm-nav" id="admNav" role="tablist" aria-label="控制台分区">
+        <button type="button" data-sec="all" class="on">全部视图</button>
+        <button type="button" data-sec="overview">今日概览</button>
+        <button type="button" data-sec="beta">内测码中心</button>
+        <button type="button" data-sec="users">用户管理</button>
+        <button type="button" data-sec="system">系统配置</button>
+      </div>
+      <div class="adm-health" id="admHealth">
+        <span class="adm-badge"><i></i>健康状态探测中…</span>
+      </div>
+    </div>
+
+    <section class="card" id="secOverview" data-section="overview">
+      <div class="adm-card-head">
+        <h2>今日运营概览</h2>
+        <button type="button" class="btn small ghost" id="refreshAllBtn">刷新数据</button>
+      </div>
       <div class="stats" id="stats"></div>
     </section>
 
-    <section class="card">
-      <h2>用户（最近 200 个）</h2>
+    <section class="card" id="secBeta" data-section="beta">
+      <div class="adm-card-head">
+        <h2>内测码中心</h2>
+        <div class="adm-kpis" id="betaKpis"></div>
+      </div>
+      <p class="note">一码一号，用户在右上角头像菜单「版本」区兑换即可升级内测版（解锁全量题库、模拟卷与肖1000等内部资料）。</p>
+
+      <div class="adm-gen-box">
+        <div class="adm-chips-row">
+          <span>快捷数量</span>
+          <button type="button" class="adm-chip-btn" data-bcount="1">1 个</button>
+          <button type="button" class="adm-chip-btn on" data-bcount="5">5 个</button>
+          <button type="button" class="adm-chip-btn" data-bcount="10">10 个</button>
+          <button type="button" class="adm-chip-btn" data-bcount="20">20 个</button>
+          <button type="button" class="adm-chip-btn" data-bcount="50">50 个</button>
+          <span style="margin-left:10px">常用备注</span>
+          <button type="button" class="adm-chip-btn" data-bnote="内测群发放">内测群发放</button>
+          <button type="button" class="adm-chip-btn" data-bnote="好友体验">好友体验</button>
+          <button type="button" class="adm-chip-btn" data-bnote="小红书/B站粉丝">小红书/B站粉丝</button>
+        </div>
+        <form id="betaForm" class="row" style="margin-bottom:0">
+          <input id="betaCount" type="number" min="1" max="50" value="5" style="width:84px" aria-label="生成数量">
+          <input id="betaNote" type="text" maxlength="40" placeholder="备注（如：第一批内测群）" style="flex:1;min-width:180px" aria-label="内测码备注">
+          <button class="btn" type="submit" id="betaGenBtn">一键生成并复制</button>
+        </form>
+      </div>
+
+      <div id="betaNew" class="adm-new-callout" hidden></div>
+
+      <div class="adm-toolbar">
+        <input id="betaSearch" type="text" placeholder="搜索内测码 / 备注 / 兑换人…" style="min-width:210px;flex:1">
+        <select id="betaStatusFilter" aria-label="内测码状态筛选">
+          <option value="all">全部状态</option>
+          <option value="unused">仅可用未兑</option>
+          <option value="used">仅已兑换</option>
+        </select>
+        <button type="button" class="btn small ghost" id="betaCopyAllUnused">复制全部未用码</button>
+        <button type="button" class="btn small ghost" id="betaExportCsv">导出 CSV</button>
+        <button type="button" class="btn small ghost" id="betaClearFiltered">清理筛选未用码</button>
+      </div>
+
       <div class="table-wrap">
-        <table class="tbl" id="usersTbl">
-          <thead><tr><th>用户</th><th>注册</th><th>最近登录</th><th>活跃状态</th><th>做题</th><th>AI 用量</th><th>状态</th><th>操作</th></tr></thead>
+        <table class="tbl" id="betaTbl">
+          <thead><tr><th>内测码</th><th>备注</th><th>状态</th><th>生成/兑换时间</th><th>操作</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="note">活跃状态按用户最后一次调用接口的时间推算：10 分钟内为「在线」，24 小时内为「今日活跃」。会话是 7 天有效的无状态令牌、服务端没有逐个会话记录，用户登录后不退出不会单独显示，只能以最后活跃时间判断。</p>
+    </section>
+
+    <section class="card" id="secUsers" data-section="users">
+      <div class="adm-card-head">
+        <h2>用户管理（最近 200 位）</h2>
+        <div class="adm-kpis" id="userKpis"></div>
+      </div>
+      <div class="adm-toolbar">
+        <input id="userSearch" type="text" placeholder="搜昵称或手机号…" style="min-width:190px;flex:1">
+        <select id="userFilter" aria-label="用户筛选">
+          <option value="all">全部用户</option>
+          <option value="online">当前在线（10m 内）</option>
+          <option value="active24h">今日活跃（24h 内）</option>
+          <option value="beta">内测版 / 管理员</option>
+          <option value="normal">普通版</option>
+          <option value="banned">已封禁</option>
+        </select>
+        <select id="userSort" aria-label="排序方式">
+          <option value="created">按注册时间</option>
+          <option value="active">按最近活跃</option>
+          <option value="attempts">按套卷数</option>
+          <option value="ai7d">按 7 日 AI 用量</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="tbl" id="usersTbl">
+          <thead><tr><th>用户</th><th>注册</th><th>最近登录</th><th>活跃状态</th><th>做题</th><th>AI 用量</th><th>版本/状态</th><th>操作</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">活跃状态按最后一次接口访问时间推算（10 分钟内为「在线」，24 小时内为「今日活跃」）。</p>
     </section>
 
     <section class="card" id="userDetailCard" hidden>
-      <h2>使用记录 · <span id="udTitle"></span></h2>
+      <div class="adm-card-head">
+        <h2>使用记录 · <span id="udTitle"></span></h2>
+        <button class="btn small ghost" id="udClose" type="button">关闭</button>
+      </div>
       <div id="udBody"><p class="note">加载中…</p></div>
-      <p><button class="btn ghost" id="udClose" type="button">关闭</button></p>
     </section>
 
-    <section class="card">
-      <h2>邀请码</h2>
-      <form id="invForm" class="row">
-        <input id="invCount" type="number" min="1" max="50" value="5" style="width:80px">
-        <input id="invNote" type="text" maxlength="40" placeholder="备注（如：第一批内测）" style="flex:1;min-width:160px">
-        <button class="btn" type="submit">生成邀请码</button>
-      </form>
-      <div id="invNew" class="note"></div>
-      <div class="table-wrap">
-        <table class="tbl" id="invTbl">
-          <thead><tr><th>邀请码</th><th>备注</th><th>状态</th><th>生成时间</th><th>操作</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="note">邀请制开关：Cloudflare 控制台给 Pages 项目设置环境变量 <code>INVITE_REQUIRED=1</code> 后，注册必须持未使用的邀请码。</p>
-    </section>
-
-    <section class="card">
-      <h2>内测码</h2>
-      <p class="note">内测码用于把普通账号升级为内测版（一码一号，账号在头像菜单的「版本」区兑换）。内测版题库为全量包（真题 + 模拟卷、肖1000 等内部资料），普通版只下发真题。</p>
-      <form id="betaForm" class="row">
-        <input id="betaCount" type="number" min="1" max="50" value="5" style="width:80px">
-        <input id="betaNote" type="text" maxlength="40" placeholder="备注（如：第一批内测）" style="flex:1;min-width:160px">
-        <button class="btn" type="submit">生成内测码</button>
-      </form>
-      <div id="betaNew" class="note"></div>
-      <div class="table-wrap">
-        <table class="tbl" id="betaTbl">
-          <thead><tr><th>内测码</th><th>备注</th><th>状态</th><th>生成时间</th><th>操作</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>服务器批改</h2>
-      <p class="note" id="workerTokenState">令牌状态读取中…</p>
-      <form id="workerForm">
-        <div class="field">
-          <label for="workerToken">worker 令牌（ECS 批改服务领卷用，至少 24 个字符；保存后不回显原文）</label>
-          <input id="workerToken" type="password" autocomplete="new-password" placeholder="粘贴令牌">
+    <section class="card" id="secSystem" data-section="system">
+      <h2>系统配置与公告</h2>
+      <div class="adm-grid-2">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px">服务器批改令牌（ECS Worker）</h3>
+          <p class="note" id="workerTokenState">令牌状态读取中…</p>
+          <form id="workerForm">
+            <div class="field">
+              <label for="workerToken">Worker 令牌（至少 24 个字符，保存后不回显原文）</label>
+              <input id="workerToken" type="text" autocomplete="new-password" placeholder="粘贴或点击下方随机生成 32 位令牌">
+            </div>
+            <div class="row">
+              <button class="btn small" type="submit">保存令牌</button>
+              <button class="btn small ghost" type="button" id="genWorkerTokenBtn">随机生成并复制</button>
+            </div>
+          </form>
+          <p class="note" style="margin-bottom:0">更换后需同步更新阿里云 ECS `/opt/atlas-worker/worker.env` 并重启服务。</p>
         </div>
-        <button class="btn" type="submit">保存令牌</button>
-      </form>
-      <p class="note">更换令牌后，要同步更新 ECS 上 /opt/atlas-worker/worker.env 并重启 atlas-worker 服务。</p>
-    </section>
 
-    <section class="card">
-      <h2>站点公告</h2>
-      <form id="annForm">
-        <div class="field">
-          <label for="annText">公告内容（留空保存即撤下公告，最多 200 字）</label>
-          <input id="annText" type="text" maxlength="200" placeholder="如：本周日凌晨维护 30 分钟">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:15px">全站公告栏</h3>
+          <form id="annForm">
+            <div class="field">
+              <label for="annText">公告内容（留空保存即撤下公告，最多 200 字）</label>
+              <input id="annText" type="text" maxlength="200" placeholder="如：本周日凌晨维护 30 分钟">
+            </div>
+            <div class="row">
+              <button class="btn small" type="submit">保存公告</button>
+              <button class="btn small ghost" type="button" id="annClearBtn">一键撤下</button>
+            </div>
+          </form>
+          <div class="adm-ann-preview" id="annPreview" hidden></div>
         </div>
-        <button class="btn" type="submit">保存公告</button>
-      </form>
+      </div>
     </section>
   </div>
 </main>
 
 <script src="assets/config.js?v=2027-11-12"></script>
 <script src="assets/auth.js?v=4"></script>
-<script src="assets/admin.js?v=6"></script>
+<script src="assets/admin.js?v=7"></script>
 <script src="assets/ai-config.js?v=1"></script>
 <script src="assets/account-hub.js?v=9"></script>
 </body>

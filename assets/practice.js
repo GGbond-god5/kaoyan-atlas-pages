@@ -329,7 +329,7 @@
   const AI_ENDPOINT = (window.ATLAS_CONFIG && window.ATLAS_CONFIG.gradeEndpoint) || "";
 
   let IS_GUEST = false; // 游客（未登录）：题库走真题分片，套卷不列模拟卷，个人区选项隐藏
-  const state = { mode: "knowledge", subject: "all", chapter: "all", kp: "", bank: "all", paper: "all", diff: "all", source: "all", count: 10 };
+  const state = { mode: "knowledge", subject: "all", chapter: "all", kp: "", kindFilter: "all", bank: "all", paper: "all", diff: "all", source: "all", count: 10 };
   let session = null;
   const photoCount = {}; // 每题已传照片数（内存镜像，供已答判定同步读取）
   let timerId = null;
@@ -351,15 +351,77 @@
   }
 
   const SUBJECT_NAMES = { math: "数学一", math2: "数学二", math3: "数学三", english: "英语一", english2: "英语二", mechanics: "807 材料力学", politics: "政治" };
+  const SUBJECT_META = {
+    all: { accent: "#4A453D", tag: "跨科综合", desc: "按知识点跨科自由刷题（套卷演练与智能模考请先点选单一科目）", tools: "支持按来源、难度与题量组合" },
+    math: { accent: "#B8860B", tag: "150 分 · 高数/线代/概率", desc: "数一结构：选择 10×5'、填空 6×5'、解答 6 题（70 分），覆盖高数、线代、概率三板块", tools: "三标签公式输入面板 + 竖式叠式解析 + 拍照批改", kinds: [["all", "全部题型"], ["选择题", "选择题"], ["填空题", "填空题"], ["解答题", "解答题"]] },
+    math2: { accent: "#8A6BA8", tag: "150 分 · 高数/线代（无概率）", desc: "数二结构：高数占比约 80%、线代约 20%，无无穷级数与概率统计", tools: "三标签公式输入面板 + 竖式叠式解析 + 拍照批改", kinds: [["all", "全部题型"], ["选择题", "选择题"], ["填空题", "填空题"], ["解答题", "解答题"]] },
+    math3: { accent: "#9C6644", tag: "150 分 · 微积分/线代/概率", desc: "数三结构：选择 10 + 填空 6 + 解答 6，侧重微积分经济应用与数理统计", tools: "三标签公式输入面板 + 竖式叠式解析 + 拍照批改", kinds: [["all", "全部题型"], ["选择题", "选择题"], ["填空题", "填空题"], ["解答题", "解答题"]] },
+    english: { accent: "#3E6598", tag: "100 分 · 读/译/写", desc: "英一结构：完形 20 + 阅读 20 + 新题型 5 + 英译汉 5 + 大小作文 2", tools: "自然段微标原文 + 查词段位（青铜/黄金/王者）+ 作文精批", link: ["vocab.html#test", "英语词汇自测 ↗"], kinds: [["all", "全部题型"], ["完形", "完形"], ["阅读", "阅读"], ["新题型", "新题型"], ["翻译", "翻译"], ["作文", "大小作文"]] },
+    english2: { accent: "#2F827E", tag: "100 分 · 读/译/写", desc: "英二结构：完形 + 阅读 + 新题型 + 整段翻译（15 分）+ 图表大作文", tools: "自然段微标原文 + 查词段位 + 英二写作评分口径", link: ["vocab.html#test", "英语词汇自测 ↗"], kinds: [["all", "全部题型"], ["完形", "完形"], ["阅读", "阅读"], ["新题型", "新题型"], ["翻译", "翻译"], ["作文", "大小作文"]] },
+    mechanics: { accent: "#A8342A", tag: "150 分 · 807 材料力学", desc: "专业课：轴向拉压、扭转、弯曲内力/应力/变形、应力状态与压杆稳定", tools: "希腊·力学专用符号键盘（EI / GI_p / σ / τ / °）+ 力学批改维度", kinds: [["all", "全部题型"], ["选择题", "选择题"], ["填空题", "填空题"], ["计算题", "计算题"], ["简答题", "简答题"]] },
+    politics: { accent: "#3E7A4E", tag: "100 分 · 五板块+背题", desc: "政治：单选 16 + 多选 17 + 材料分析 5（马原/习思想/史纲/思修/时政）", tools: "专项刷题支持一键「背题模式」直看考点解析（不计入统计与回流）", link: ["timeline.html", "政治时间轴 ↗"], kinds: [["all", "全部题型"], ["单选题", "单选题"], ["多选题", "多选题"], ["分析题", "分析题"]] },
+  };
   const SUBJECTS = Object.keys(SUBJECT_NAMES).map(id => ({
     id, name: SUBJECT_NAMES[id], count: ITEMS.filter(i => i.subject === id).length,
   }));
+
+  function renderSubjectCards() {
+    const box = $("#subjectCards"); if (!box) return;
+    const priv = id => ITEMS.filter(i => i._bank === "private" && (!id || i.subject === id)).length;
+    const list = [{ id: "all", name: "全部科目", n: publicCount("") + priv("") }].concat(
+      SUBJECTS.filter(s => !(window.ATLAS_CONTEST && publicCount(s.id) + priv(s.id) === 0))
+        .map(s => ({ id: s.id, name: s.name, n: publicCount(s.id) + priv(s.id) }))
+    );
+    box.innerHTML = list.map(s => {
+      const m = SUBJECT_META[s.id] || SUBJECT_META.all;
+      const dis = s.id === "all" && state.mode !== "knowledge";
+      return `<button type="button" class="scard${state.subject === s.id ? " on" : ""}${dis ? " muted" : ""}" data-sid="${esc(s.id)}" style="--accent:${m.accent}"${dis ? ' title="切回「专项突破」或点选单一科目"' : ""}>` +
+        `<span class="s-top"><span class="sn">${esc(s.name)}</span><span class="sc">${s.n} 题</span></span>` +
+        `<span class="stag">${esc(m.tag)}</span></button>`;
+    }).join("");
+    renderSubjectBanner();
+    renderKindPills();
+  }
+  function renderSubjectBanner() {
+    const el = $("#subjectBanner"); if (!el) return;
+    const m = SUBJECT_META[state.subject] || SUBJECT_META.all;
+    const name = state.subject === "all" ? "全部科目" : (SUBJECT_NAMES[state.subject] || state.subject);
+    el.style.setProperty("--accent", m.accent);
+    el.innerHTML = `<div class="sb-main"><b>${esc(name)} · ${esc(m.tag)}</b><span>${esc(m.desc)}</span><small>${esc(m.tools)}</small></div>` +
+      (m.link ? `<a class="sb-link" href="${esc(m.link[0])}" target="_blank" rel="noopener">${esc(m.link[1])}</a>` : "");
+    el.hidden = false;
+    const peekRow = $("#rowPeekOpt");
+    if (peekRow) peekRow.hidden = !(state.mode === "knowledge" && state.subject === "politics");
+  }
+  function renderKindPills() {
+    const row = $("#rowKind"), box = $("#fKindPills"); if (!row || !box) return;
+    if (state.mode !== "knowledge") { row.hidden = true; return; }
+    const m = SUBJECT_META[state.subject];
+    const kinds = (m && m.kinds) || [["all", "全部题型"], ["选择题", "选择题"], ["填空题", "填空题"], ["解答题", "计算·解答"], ["阅读", "阅读·完形"]];
+    if (!kinds.some(k => k[0] === state.kindFilter)) state.kindFilter = "all";
+    row.hidden = false;
+    box.innerHTML = kinds.map(([k, label]) =>
+      `<button type="button" data-kind="${esc(k)}" class="${state.kindFilter === k ? "on" : ""}">${esc(label)}</button>`
+    ).join("");
+  }
+  function kindMatches(q, flt) {
+    if (!flt || flt === "all") return true;
+    const k = q.kind || "";
+    if (flt === "解答题") return ["计算题", "证明题", "解答题", "综合题"].includes(k);
+    if (flt === "选择题") return ["选择题", "单选题", "单项选择题"].includes(k);
+    if (flt === "单选题") return ["单选题", "单项选择题", "选择题"].includes(k);
+    if (flt === "多选题") return ["多选题", "多项选择题"].includes(k);
+    if (flt === "作文") return k === "小作文" || k === "大作文";
+    if (flt === "阅读") return k === "阅读" || k === "阅读理解" || k === "完形";
+    return k === flt;
+  }
 
   function populateSubjects() {
     const priv = id => ITEMS.filter(i => i._bank === "private" && (!id || i.subject === id)).length;
     $("#fSubject").innerHTML = `<option value="all">全部科目（${publicCount("") + priv("")}）</option>` +
       SUBJECTS.filter(s => !(window.ATLAS_CONTEST && publicCount(s.id) + priv(s.id) === 0)) // 参赛版只放公共课：题量为 0 的科目（如 807）不列
         .map(s => `<option value="${s.id}">${esc(s.name)}（${publicCount(s.id) + priv(s.id)}）</option>`).join("");
+    renderSubjectCards();
   }
 
   function isPaperChapter(id) {
@@ -490,6 +552,7 @@
     return ITEMS.filter(i => {
       if (state.bank !== "all" && i._bank !== state.bank) return false;
       if (state.mode === "knowledge" && !inTopicMode(i)) return false;
+      if (state.mode === "knowledge" && !kindMatches(i, state.kindFilter)) return false;
       if ((state.mode === "ability" || state.mode === "exampaper") && state.subject === "all") return false;
       if (state.mode === "knowledge" && state.kp && i.kp !== state.kp) return false;
       if (state.subject !== "all" && i.subject !== state.subject) return false;
@@ -542,15 +605,26 @@
 
   function setMode(mode) {
     state.mode = mode;
-    $$("#modeTabs button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
-    const paper = mode === "paper" || mode === "exampaper";
-    $("#rowChapter").hidden = paper || mode === "ability";
-    $("#rowPaper").hidden = !paper;
-    $("#rowDiff").hidden = paper;
-    $("#rowSource").hidden = paper;
-    $("#countRow").hidden = paper || (mode === "ability" && state.subject !== "mechanics");
-    $("#paperNote").hidden = mode !== "paper";
-    if (paper) renderPaperOptions();
+    const isPaper = mode === "paper" || mode === "exampaper";
+    $$("#modeTabs button").forEach(b => b.classList.toggle("on", isPaper ? b.dataset.mode === "paper" : b.dataset.mode === mode));
+    $$("#paperExamSwitch button").forEach(b => b.classList.toggle("on", b.dataset.rule === (mode === "exampaper" ? "exampaper" : "paper")));
+    if (isPaper && state.subject === "all") {
+      state.subject = "math";
+      if ($("#fSubject")) $("#fSubject").value = "math";
+    } else if (mode === "ability" && state.subject === "all") {
+      state.subject = "math";
+      if ($("#fSubject")) $("#fSubject").value = "math";
+    }
+    $("#rowChapter").hidden = isPaper || mode === "ability";
+    if ($("#rowExamRule")) $("#rowExamRule").hidden = !isPaper;
+    $("#rowPaper").hidden = !isPaper;
+    $("#rowDiff").hidden = isPaper;
+    $("#rowSource").hidden = isPaper;
+    $("#countRow").hidden = isPaper || (mode === "ability" && state.subject !== "mechanics");
+    $("#paperNote").hidden = !isPaper;
+    renderSubjectCards();
+    if (isPaper) renderPaperOptions();
+    else renderChapterOptions();
     updateCount();
   }
 
@@ -689,7 +763,8 @@
     if (!poolOverride && (state.mode === "paper" || state.mode === "exampaper")) pool = pool.slice().sort((a, b) => paperNo(a) - paperNo(b));
     $("#sideSubmit").hidden = false;
     const isExam = state.mode === "ability" || state.mode === "exampaper";
-    session = { queue: pool, i: 0, status: {}, notes: {}, picks: {}, locked: {}, peekMode: false, peeked: {}, startTime: Date.now(), ended: false, mode: state.mode, exam: isExam, limitSec: isExam ? MOCK_SECONDS : 0, subject: state.subject, structure: $("#structureInfo").hidden ? "" : $("#structureInfo").textContent };
+    const wantDefaultPeek = !isExam && state.mode === "knowledge" && state.subject === "politics" && !!($("#optPeekDefault") && $("#optPeekDefault").checked);
+    session = { queue: pool, i: 0, status: {}, notes: {}, picks: {}, locked: {}, peekMode: wantDefaultPeek, peeked: {}, startTime: Date.now(), ended: false, mode: state.mode, exam: isExam, limitSec: isExam ? MOCK_SECONDS : 0, subject: state.subject, structure: $("#structureInfo").hidden ? "" : $("#structureInfo").textContent };
     Object.keys(photoCount).forEach(k => { delete photoCount[k]; });
     const sub = SUBJECTS.find(s => s.id === state.subject);
     const title = poolTitle || (poolOverride ? "错题重练" : (state.mode === "ability" ? `${sub ? sub.name : state.subject} · 能力测试` : state.mode === "exampaper" ? `${pool[0].chapterTitle} · 真题模拟` : state.mode === "paper" ? pool[0].chapterTitle
@@ -817,6 +892,12 @@
   function renderQuestion() {
     const q = current();
     if (!q) return;
+    const examEl = $("#exam");
+    if (examEl) {
+      const m = SUBJECT_META[q.subject] || SUBJECT_META.all;
+      examEl.dataset.subject = q.subject || "all";
+      examEl.style.setProperty("--subj-accent", m.accent);
+    }
     const st = session.status[q.id];
     $("#qno").textContent = `第 ${session.i + 1} 题 / 共 ${session.queue.length} 题`;
     $("#qtype").textContent = `${q.kind} · ${q.difficulty || "中"}`;
@@ -1419,11 +1500,12 @@
   });
 
   /* ---------- events ---------- */
-  $("#modeTabs").addEventListener("click", e => {
-    const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode);
-  });
-  $("#fSubject").addEventListener("change", async e => {
-    state.subject = e.target.value; state.kp = "";
+  async function selectSubject(sid) {
+    state.subject = sid || "all";
+    state.kp = "";
+    state.kindFilter = "all";
+    if ($("#fSubject")) $("#fSubject").value = state.subject;
+    renderSubjectCards();
     if (window.AtlasQuestions && state.subject !== "all" && !window.AtlasQuestions.isLoaded(state.subject)) {
       $("#pcount").textContent = "正在加载该科目题库…";
       try { await window.AtlasQuestions.load(state.subject); populateSubjects(); $("#fSubject").value = state.subject; }
@@ -1432,7 +1514,31 @@
     if (state.mode === "paper" || state.mode === "exampaper") renderPaperOptions(); else renderChapterOptions();
     $("#countRow").hidden = state.mode === "paper" || state.mode === "exampaper" || (state.mode === "ability" && state.subject !== "mechanics");
     updateCount();
+  }
+  const scBox = $("#subjectCards");
+  if (scBox) scBox.addEventListener("click", e => {
+    const b = e.target.closest("[data-sid]");
+    if (!b) return;
+    const sid = b.dataset.sid;
+    if (sid === "all" && state.mode !== "knowledge") { state.subject = "all"; setMode("knowledge"); return; }
+    selectSubject(sid);
   });
+  const kpBox = $("#fKindPills");
+  if (kpBox) kpBox.addEventListener("click", e => {
+    const b = e.target.closest("[data-kind]"); if (!b) return;
+    state.kindFilter = b.dataset.kind;
+    renderKindPills();
+    updateCount();
+  });
+  const peSw = $("#paperExamSwitch");
+  if (peSw) peSw.addEventListener("click", e => {
+    const b = e.target.closest("[data-rule]"); if (!b) return;
+    setMode(b.dataset.rule === "exampaper" ? "exampaper" : "paper");
+  });
+  $("#modeTabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode);
+  });
+  $("#fSubject").addEventListener("change", e => selectSubject(e.target.value));
   $("#fChapter").addEventListener("change", e => { state.chapter = e.target.value; state.kp = ""; updateCount(); });
   $("#fBank").addEventListener("change", e => { state.bank = e.target.value; renderChapterOptions(); updateCount(); });
   $("#fPaper").addEventListener("change", e => { state.paper = e.target.value; updateCount(); });

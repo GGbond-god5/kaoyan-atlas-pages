@@ -279,6 +279,8 @@
   }
   function focusSubject(sid) {
     const { vh } = viewport();
+    const subj = SUBJECTS.find(s => s.id === sid);
+    if (window.AtlasParticles && subj) window.AtlasParticles.setAccent(subj.accent);
     const needH = layout.total + 70;
     state.scale = fitHeight(needH);
     state.x = 40;
@@ -340,7 +342,8 @@
       state.subject = wasOpen ? null : sid;
       state.chapter = null;
       render();
-      if (state.subject) focusSubject(sid); else fitAll();
+      if (state.subject) focusSubject(sid);
+      else { if (window.AtlasParticles) window.AtlasParticles.setAccent(null); fitAll(); }
       updateCrumb();
     } else if (node.dataset.type === "chapter") {
       const cid = node.dataset.id;
@@ -795,6 +798,7 @@
       const sid = btn.dataset.sid;
       if (state.subject === sid) {
         state.subject = null; state.chapter = null;
+        if (window.AtlasParticles) window.AtlasParticles.setAccent(null);
         render(); fitAll();
       } else {
         state.subject = sid; state.chapter = null;
