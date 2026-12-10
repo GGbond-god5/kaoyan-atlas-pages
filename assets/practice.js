@@ -745,10 +745,8 @@
       showSolution(true);
       const result = session.attempt && session.attempt.results && session.attempt.results[q.id];
       if (result) {
-        const parts = [result.comments, result.missing, result.suggestions, result.revised];
-        if (Array.isArray(result.grammar) && result.grammar.length) parts.push("语法问题：\n" + result.grammar.map(g => `${g.original} → ${g.corrected}${g.reason ? `（${g.reason}）` : ""}`).join("\n"));
-        if (Array.isArray(result.upgrades) && result.upgrades.length) parts.push("句子升级：\n" + result.upgrades.map(u => `${u.original} → ${u.upgraded}${u.note ? `（${u.note}）` : ""}`).join("\n"));
-        $("#aiResult").hidden = false; $("#aiResult").textContent = parts.filter(Boolean).map(function (t) { return window.AtlasPlain ? window.AtlasPlain.clean(t) : t; }).join("\n\n");
+        $("#aiResult").hidden = false;
+        renderGradeResult($("#aiResult"), result, q);
       }
       $("#reveal").textContent = "返回结果";
       if (["english", "english2"].includes(q.subject) && /翻译|作文/.test(q.kind)) { $("#aiAsk").hidden = false; $("#aiAsk").textContent = "AI 多轮指导"; }
@@ -888,11 +886,14 @@
       const data = await window.AtlasUser.json("/api/attempts", "POST", {id, subject:session.queue[0].subject, mode:session.mode, questions:session.queue, answers, serverGrade, aiCfg});
       session.attempt = data.attempt;
       const hasAnswer = q => qAnswered(q) || (answers[q.id] && answers[q.id].image);
-      session.gradeQueue = session.queue.filter(q => hasAnswer(q)).map(q => q.id);
-      session.gradeSkipped = session.queue.length - session.gradeQueue.length;
-      session.gradeTotal = session.gradeQueue.length;
-      session.gradeDone = 0;
-      if (window.AtlasGradeBg && !serverGrade) window.AtlasGradeBg.save({ attemptId: id, title: (SUBJECT_NAMES[session.queue[0].subject] || '套卷') + (session.exam ? (session.mode === "exampaper" ? " · 真题模拟" : " · 能力测试") : " · 套卷"), pending: session.gradeQueue.slice(), total: session.gradeTotal });
+      const answeredIds = session.queue.filter(q => hasAnswer(q)).map(q => q.id);
+      const preGraded = (data.attempt && data.attempt.results) || {};
+      const pendingIds = answeredIds.filter(qid => !(preGraded[qid] && preGraded[qid].status === "graded"));
+      session.gradeQueue = pendingIds;
+      session.gradeSkipped = session.queue.length - answeredIds.length;
+      session.gradeTotal = answeredIds.length;
+      session.gradeDone = answeredIds.length - pendingIds.length;
+      if (window.AtlasGradeBg && !serverGrade && pendingIds.length) window.AtlasGradeBg.save({ attemptId: id, title: (SUBJECT_NAMES[session.queue[0].subject] || '套卷') + (session.exam ? (session.mode === "exampaper" ? " · 真题模拟" : " · 能力测试") : " · 套卷"), pending: pendingIds.slice(), total: session.gradeTotal });
       finishSubmit();
       await runGradeQueue(id);
     } catch (err) { session.submitting = false; askConfirm("保存失败", `交卷未完成：${err.message}。请重试。`, () => {}); }
@@ -1175,12 +1176,59 @@
     ).join("");
     updateAIButton();
   }
+  function renderGradeResult(box, data, q) {
+    if (!box || !data) return;
+    if (data.status === "failed") {
+      box.innerHTML = `<span class="score">批改失败</span><span class="ai-note">${esc(data.error || "请稍后在学情详情重试")}</span>`;
+      return;
+    }
+    const cleanTxt = x => window.AtlasPlain ? window.AtlasPlain.clean(String(x == null ? "" : x)) : String(x == null ? "" : x);
+    const isEnglish = /^english/.test(String((q && q.subject) || ""));
+    const isEssay = isEnglish && /作文/.test((q && q.kind) || "");
+    const score = data.score != null ? `<span class="score">${data.score}${data.maxScore ? " / " + data.maxScore : ""}</span>` : "";
+    const assumed = data.maxScoreAssumed ? ` <span class="ai-note">（按试卷结构估算满分 ${data.maxScore} 分）</span>` : "";
+    const lvl = data.level ? `<b>${esc(data.level)}</b> · ` : "";
+    let meta = "";
+    if (isEssay && data.metrics && data.metrics.wordCount != null) {
+      const m = data.metrics;
+      meta += `<div class="ai-meta-line"><span class="ai-meta-pill">词数 ${m.wordCount}（建议 ${m.targetMin || 90}–${m.targetMax || 200}）</span>`;
+      if (m.paragraphCount) meta += `<span class="ai-meta-pill">${m.paragraphCount} 段</span>`;
+      if (m.band) meta += `<span class="ai-meta-pill">${esc(m.band)}</span>`;
+      meta += `</div>`;
+    }
+    if (data.confidence === "low" && data.confidenceReason) {
+      meta += `<div class="ai-warn">复核提示：${esc(data.confidenceReason)}</div>`;
+    }
+    if (Array.isArray(data.errorTags) && data.errorTags.length) {
+      meta += `<div class="ai-tags">${data.errorTags.map(t => `<span class="ai-tag">${esc(t)}</span>`).join("")}</div>`;
+    }
+    let html = score + assumed + lvl + esc(cleanTxt(data.comments || "评核完成")) + meta;
+    if (Array.isArray(data.breakdown) && data.breakdown.length) {
+      html += `<div class="ai-sec"><b>得分点拆解</b>` + data.breakdown.map(b => {
+        const bpct = (b.max != null && Number(b.max) > 0 && b.score != null) ? Math.max(0, Math.min(100, Math.round(Number(b.score) / Number(b.max) * 100))) : 0;
+        const scTxt = (b.score == null ? "" : Math.round(Number(b.score) * 10) / 10) + (b.max == null ? "" : " / " + Math.round(Number(b.max) * 10) / 10);
+        return `<div class="ai-bd-row"><span>${esc(b.point || "")}</span><span class="ai-bd-bar"><i style="width:${bpct}%"></i></span><b>${esc(scTxt)}</b></div>` +
+          (b.comment ? `<div class="ai-note">${esc(cleanTxt(b.comment))}</div>` : "");
+      }).join("") + `</div>`;
+    }
+    if (data.dimensions && Object.keys(data.dimensions).length) {
+      html += `<div class="ai-sec"><b>能力维度</b><div class="ai-dims">` + Object.keys(data.dimensions).map(k => `<span class="ai-meta-pill">${esc(k)}：${esc(String(data.dimensions[k]))}</span>`).join("") + `</div></div>`;
+    }
+    if (data.missing) html += `<div class="ai-sec"><b>缺失/错误</b><br>${esc(cleanTxt(data.missing)).replace(/\n/g, "<br>")}</div>`;
+    if (data.suggestions) html += `<div class="ai-sec"><b>修改建议</b><br>${esc(cleanTxt(data.suggestions)).replace(/\n/g, "<br>")}</div>`;
+    const revLabel = isEnglish ? (q && q.kind === "翻译" ? "参考译文" : "润色/修改参考") : "订正要点";
+    if (data.revised) html += `<div class="ai-sec"><b>${revLabel}</b><div class="ai-revised">${esc(cleanTxt(data.revised)).replace(/\n/g, "<br>")}</div></div>`;
+    if (isEnglish && Array.isArray(data.grammar) && data.grammar.length) html += `<div class="ai-sec"><b>语法问题</b><br>${data.grammar.map(g => `${esc(g.original)} → ${esc(g.corrected)}${g.reason ? `（${esc(g.reason)}）` : ""}`).join("<br>")}</div>`;
+    if (isEnglish && Array.isArray(data.upgrades) && data.upgrades.length) html += `<div class="ai-sec"><b>句子升级</b><br>${data.upgrades.map(u => `${esc(u.original)} → ${esc(u.upgraded)}${u.note ? `（${esc(u.note)}）` : ""}`).join("<br>")}</div>`;
+    box.innerHTML = html;
+    renderMath(box);
+  }
   async function aiGrade(photoOnly) {
     const q = current(); if (!q || sealed() || !AI_ENDPOINT) return;
     const work = ($("#work").value || "").trim();
-    const picks = (session && session.picks && session.picks[q.id] || []).join("");
+    const picksArr = (session && session.picks && session.picks[q.id]) || [];
     const photos = await photoGet(q.id);
-    if (!photos.length && !work && !picks) {
+    if (!photos.length && !work && !picksArr.length) {
       const box = $("#aiResult"); box.hidden = false;
       box.textContent = "请先在作答区写下答案（作文/翻译直接输入），或上传作答照片，再点 AI 评核。";
       return;
@@ -1190,28 +1238,22 @@
     btn.disabled = true; btn.textContent = "AI 评核中…";
     const box = $("#aiResult"); box.hidden = false; box.innerHTML = '<span class="spinner"></span> AI 正在识别作答并评分…';
     try {
-      const r = await fetch(AI_ENDPOINT, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: q.subject, subjectName: q.subjectName, kp: q.kpName, kind: q.kind,
-          question: (q.passage ? q.passage + "\n\n" : "") + q.text,
-          answer: q.answer, steps: q.steps, maxScore: q.maxScore, difficulty: q.difficulty,
-          selected: picks,
-          work, image: photos[0] || "", images: photos,
-        }),
-      });
-      const data = await r.json();
-      if (!r.ok || data.error) throw new Error(data.error || `HTTP ${r.status}`);
-      const score = data.score != null ? `<span class="score">${data.score}${data.maxScore ? " / " + data.maxScore : ""}</span>` : "";
-      const assumed = data.maxScoreAssumed ? ` <span class="ai-note">（按试卷结构估算满分 ${data.maxScore} 分）</span>` : "";
-      const lvl = data.level ? `<b>${esc(data.level)}</b> · ` : "";
-      let html = score + assumed + lvl + esc(window.AtlasPlain ? window.AtlasPlain.clean(data.comments) : (data.comments || "评核完成"));
-      if (data.missing) html += `<div class="ai-sec"><b>缺失/错误</b><br>${esc(window.AtlasPlain ? window.AtlasPlain.clean(data.missing) : data.missing).replace(/\n/g, "<br>")}</div>`;
-      if (data.suggestions) html += `<div class="ai-sec"><b>修改建议</b><br>${esc(window.AtlasPlain ? window.AtlasPlain.clean(data.suggestions) : data.suggestions).replace(/\n/g, "<br>")}</div>`;
-      if (data.revised) html += `<div class="ai-sec"><b>润色参考</b><div class="ai-revised">${esc(window.AtlasPlain ? window.AtlasPlain.clean(data.revised) : data.revised).replace(/\n/g, "<br>")}</div></div>`;
-      if (Array.isArray(data.grammar) && data.grammar.length) html += `<div class="ai-sec"><b>语法问题</b><br>${data.grammar.map(g => `${esc(g.original)} → ${esc(g.corrected)}${g.reason ? `（${esc(g.reason)}）` : ""}`).join("<br>")}</div>`;
-      if (Array.isArray(data.upgrades) && data.upgrades.length) html += `<div class="ai-sec"><b>句子升级</b><br>${data.upgrades.map(u => `${esc(u.original)} → ${esc(u.upgraded)}${u.note ? `（${esc(u.note)}）` : ""}`).join("<br>")}</div>`;
-      box.innerHTML = html;
+      const payload = {
+        subject: q.subject, subjectName: q.subjectName, kp: q.kpName, kind: q.kind,
+        question: (q.passage ? q.passage + "\n\n" : "") + q.text,
+        answer: q.answer, steps: q.steps, maxScore: q.maxScore, difficulty: q.difficulty,
+        selected: picksArr,
+        work, image: photos[0] || "", images: photos,
+      };
+      const data = window.AtlasUser && !window.ATLAS_CONTEST
+        ? await window.AtlasUser.json(AI_ENDPOINT, "POST", payload)
+        : await (async () => {
+          const r = await fetch(AI_ENDPOINT, { method: "POST", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const j = await r.json();
+          if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+          return j;
+        })();
+      renderGradeResult(box, data, q);
     } catch (e) {
       box.textContent = `AI 评核失败：${e.message}。请确认已登录，且站点已配置 AI Key。`;
     } finally {

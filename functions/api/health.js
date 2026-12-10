@@ -4,6 +4,7 @@ import { smsMode, missingConfig } from "../_lib/sms.js";
 import { modelChain } from "../_lib/platform.js";
 import { getMeta } from "../_lib/layer1.js";
 import { SUBJECT_PROFILES } from "../_lib/subjects.js";
+import { GRADING_VERSION } from "../_lib/grading.js";
 
 export async function onRequestGet({ env }) {
   const mode = smsMode(env);
@@ -41,7 +42,7 @@ export async function onRequestGet({ env }) {
   try { aiHost = new URL(aiBase).host; } catch (e) { aiHost = "invalid"; }
   return ok({
     service: "kaoyan-atlas",
-    gradingVersion: "2.2",
+    gradingVersion: GRADING_VERSION,
     subjects: Object.keys(SUBJECT_PROFILES),
     dbHealth: { ok: d1Ok, latencyMs: d1LatencyMs },
     worker,

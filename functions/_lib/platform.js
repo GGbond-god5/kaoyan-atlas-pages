@@ -1,13 +1,21 @@
 import { resolveActiveSession } from './security.js';
 import { ok, fail, readJson } from './http.js';
 import { IMPORT_PROMPT } from './import-prompt.js';
-import { allocatePaperDetailed, questionScore } from './scoring.js';
-import { gradeSystemFor, TRANSCRIBE_SYSTEM, GUIDE_SYSTEM, ANALYSIS_SYSTEM, ANALYSIS_SUBJECT_GUIDE, PLAIN_STYLE } from './prompts.js';
+import { allocatePaperDetailed } from './scoring.js';
+import { GUIDE_SYSTEM, ANALYSIS_SYSTEM, ANALYSIS_SUBJECT_GUIDE, PLAIN_STYLE } from './prompts.js';
 import { checkQuota, noteUsage, getMeta, setMeta, touchActivity } from './layer1.js';
 import { ownsUserObjectKey } from './object-keys.js';
 import { safeLog } from './errors.js';
-import { isObjectiveKind, selectGradeTier } from './subjects.js';
 import { offloadAttemptImages, hydrateAttemptImages, purgeAttemptImages } from './r2-attempts.js';
+import {
+  answerImages,
+  validImage,
+  validImages,
+  MAX_INLINE_IMAGE_CHARS,
+  isDeterministicObjective,
+  gradeWithAi,
+  GRADING_VERSION,
+} from './grading.js';
 
 const subjects = new Set(['math','math2','math3','english','english2','mechanics','politics']);
 const schema = [
@@ -305,26 +313,8 @@ async function aiAttempt(env, base, key, model, messages, jsonMode, userCfg, opt
   try { return JSON.parse(content.replace(/^\s*```(?:json)?\s*/i,'').replace(/\s*```\s*$/,'')); }
   catch { throw new Error('AI 返回格式无效，请重试'); }
 }
-function validImage(s) { return !s || (typeof s === 'string' && s.length <= 9800000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(s)); }
-
-/* 作答照片多图：一题最多 6 页，数组顺序即页序。图片仍以 data URL 内嵌 attempt JSON 存 D1（不走 R2）。
- * 新数据写 answers[qid].images 数组，并同步 image=第一张，兼容未改到的老读取方；
- * 老数据只有 image 单字符串时，answerImages 按单图读出，双向兼容。 */
-const MAX_ANSWER_IMAGES = 6;
-const MAX_INLINE_IMAGE_CHARS = 19600000; /* 单次请求内 base64 图片合计上限（约 2 张满格单图），作答照片与抽题页图共用，防请求体失控膨胀 */
+export { answerImages, isDeterministicObjective };
 const MAX_PAGES_PER_EXTRACTION = 2; /* 一次 AI 调用最多合并的连续页数（2026-11-22 由 4 改 2：单页图识别约 1 分钟，4 页一组时单请求串行多组调用会超时） */
-export function answerImages(a) {
-  if (!a || typeof a !== 'object') return [];
-  if (Array.isArray(a.images)) { const list = a.images.filter(s => typeof s === 'string' && s); if (list.length) return list.slice(0, MAX_ANSWER_IMAGES); }
-  return typeof a.image === 'string' && a.image ? [a.image] : [];
-}
-function validImages(a) {
-  if (a === undefined || a === null) return true;
-  if (!Array.isArray(a) || a.length > MAX_ANSWER_IMAGES) return false;
-  let total = 0;
-  for (const s of a) { if (!s || !validImage(s)) return false; total += s.length; if (total > MAX_INLINE_IMAGE_CHARS) return false; }
-  return true;
-}
 
 /** 从个人题库里按关键词取最多 3 条作为问答参考 */
 async function retrieveContext(db, uid, query) {
@@ -370,139 +360,8 @@ async function digest(value) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
 }
-function parseOptionLetters(value) {
-  const trimmed = String(value || '').trim();
-  if (!/^[A-H](?:[A-H,，、\s]*[A-H])?$/i.test(trimmed)) return null;
-  return [...new Set(trimmed.toUpperCase().replace(/[^A-H]/g, '').split(''))].sort().join('');
-}
-
-export function isDeterministicObjective(p) {
-  if (!p || typeof p !== 'object') return false;
-  const givenMax = p.maxScore == null || p.maxScore === '' ? null : Number(p.maxScore);
-  if (givenMax !== null && (!Number.isFinite(givenMax) || givenMax <= 0)) return false;
-  const essay = /^english/.test(str(p.subject)) && ['小作文', '大作文'].includes(p.kind);
-  const max = givenMax !== null ? givenMax : (str(p.answer).trim() || essay ? questionScore(p.subject, p.kind, p.difficulty) : null);
-  const unverified = ['pending', 'needs_review'].includes(p.reviewStatus);
-  const canScore = max !== null && !unverified && (essay || !!str(p.answer).trim());
-  if (!canScore || !isObjectiveKind(p.subject, p.kind) || p.kind === '填空题') return false;
-  const selected = Array.isArray(p.selected) && p.selected.every(x => typeof x === 'string') ? p.selected.join('') : '';
-  const imgs = answerImages(p);
-  if (str(p.work).trim() || imgs.length) return false;
-  return Boolean(parseOptionLetters(str(p.answer)) && parseOptionLetters(selected));
-}
-
 export async function grade(env, p, userCfg = null) {
-const givenMax = p.maxScore == null || p.maxScore === ''? null: Number(p.maxScore);
-if (givenMax!== null && (!Number.isFinite(givenMax) || givenMax <= 0)) throw new Error('满分必须是正数');
-const essay = /^english/.test(str(p.subject)) && ['小作文', '大作文'].includes(p.kind);
-let max = givenMax, maxAssumed = p.maxScoreAssumed === true;
-if (max === null && (str(p.answer).trim() || essay)) { max = questionScore(p.subject, p.kind, p.difficulty); maxAssumed = true;}
-const images = answerImages(p);
-if (!validImages(p.images) || images.some(s => !validImage(s))) throw new Error('作答照片格式异常或过大');
-const selected = Array.isArray(p.selected) && p.selected.every(x => typeof x === 'string')? p.selected.join(''): '';
-if (!str(p.work).trim() &&!selected.trim() &&!images.length) throw new Error('请先作答、勾选选项或上传照片');
-if (!str(p.question).trim()) throw new Error('缺少题目');
-const unverified = ['pending', 'needs_review'].includes(p.reviewStatus);
-const canScore = max!== null &&!unverified && (essay ||!!str(p.answer).trim());
-const objective = isObjectiveKind(p.subject, p.kind);
-const gradeTier = selectGradeTier(p.subject, p.kind, max);
-const expected = parseOptionLetters(str(p.answer)), chosen = parseOptionLetters(selected);
-
-if (canScore && objective && p.kind !== '填空题' && expected && chosen && !str(p.work).trim() && !images.length) {
-  const same = expected === chosen;
-  const score = same ? max : 0;
-  const stepPreview = Array.isArray(p.steps) && p.steps.length
-    ? p.steps.map(x => str(x).trim()).filter(Boolean).slice(0, 3).join('；')
-    : '';
-  return {
-    score, maxScore: max, maxScoreAssumed: maxAssumed,
-    level: same ? '满分' : '待巩固',
-    comments: same
-      ? `作答正确（选 ${chosen}）。${stepPreview ? '核心解析：' + stepPreview : ''}`
-      : `作答 ${chosen} 与参考答案 ${expected} 不符。${stepPreview ? '解析要点：' + stepPreview + '。' : ''}需要分步推导可点下方「深度解析」。`,
-    missing: same ? '' : `正确答案应为 ${expected}`,
-    suggestions: same ? '' : '核对错选选项对应的概念或边界条件，间隔 2–3 天重做巩固。',
-    revised: '',
-    transcript: '',
-    breakdown: [{ point: '客观选项判分', max, score, comment: same ? '选项与参考答案完全一致' : `作答 ${chosen}，参考答案 ${expected}` }],
-    dimensions: {},
-    grammar: [],
-    upgrades: [],
-    grader: 'deterministic',
-    promptVersion: '2026-12-09',
-    gradingVersion: '2.2',
-    gradedAt: new Date().toISOString(),
-    status: 'graded',
-  };
-}
-
-// 阶段一：照片先转写（只转写不评分）。客观题跳过，已有参考答案兜底。
-let transcript = '', illegible = [];
-if (images.length &&!objective) {
-try {
-const t = await ai(env, [
-{ role: 'system', content: TRANSCRIBE_SYSTEM},
-{ role: 'user', content: [
-{ type: 'text', text: images.length > 1 ? `请转写这组学生作答照片，共 ${images.length} 页，按排列顺序连续转写全部内容（第 1 页在前，不要漏页）。` : '请转写这张学生作答照片。'},
-...images.map(url => ({ type: 'image_url', image_url: { url }})),
-]},
-], true, userCfg, 'vision');
-if (t && typeof t === 'object' &&!Array.isArray(t)) {
-transcript = str(t.transcript);
-illegible = Array.isArray(t.illegible)? t.illegible.map(str).filter(Boolean).slice(0, 8): [];
-}
-} catch { /* 转写失败不阻断评分，下面仍会带图评分 */}
-}
-const workText = [str(p.work), transcript? '\n' + transcript: ''].filter(Boolean).join('\n');
-
-const content = [{ type: 'text', text: JSON.stringify({ kind: p.kind, subject: p.subject, subjectName: p.subjectName || p.subject, difficulty: p.difficulty, kp: p.kp, question: p.question, referenceAnswer: p.answer, steps: p.steps || [], work: workText, selected, maxScore: max, illegible})}];
-// 没有转写结果（客观题或转写失败）时按原样带图评分；转写有看不清处时也带图复核。多图按页序全部附上。
-if (images.length && (!transcript || illegible.length)) for (const url of images) content.push({ type: 'image_url', image_url: { url }});
-const messages = [{ role: 'system', content: gradeSystemFor(p.subject, p.kind)}, { role: 'user', content}];
-let out = await ai(env, messages, true, userCfg, gradeTier);
-if (canScore && (!out || typeof out!== 'object' || out.score == null || out.score === '')) {
-out = await ai(env, [...messages, { role: 'user', content: '请重新只返回 JSON，并给出 0 到 maxScore 之间的具体数字 score，不要返回 null。'}], true, userCfg, gradeTier);
-}
-if (!out || typeof out!== 'object' || Array.isArray(out)) throw new Error('AI 评分格式无效');
-const numeric = out.score == null || out.score === ''? null: Number(out.score);
-let score = canScore? numeric: null;
-let warning = canScore? '': '参考答案或满分尚待核查。';
-if (score!== null &&!Number.isFinite(score)) score = null;
-if (canScore && score === null) warning = 'AI 未给出具体分数，请重试。';
-if (score!== null && (score < 0 || score > max)) { score = Math.max(0, Math.min(max, score)); warning = 'AI 给分越界，已按满分范围修正。';}
-if (score!== null) score = Math.max(0, Math.min(max, Math.round(score * 2) / 2)); // 给分粒度 0.5 分，对齐阅卷规范
-if (canScore && objective && expected && chosen) {
-// 客观题按考研阅卷口径复核：选择类只认选项字母集合（顺序、空格、大小写不影响），全对满分、错漏 0 分（多选漏选亦 0 分，与政治多选规则一致）；其余按文本相等。
-const lettersOf = (v) => { const m = String(v).toUpperCase().match(/[A-H]/g); return m ? [...new Set(m)].sort().join('') : ''; };
-const le = lettersOf(expected), lc = lettersOf(chosen);
-const same = (le && lc) ? le === lc : String(expected).trim() === String(chosen).trim();
-const expectedScore = same? max: 0;
-if (score!== null && score!== expectedScore) warning = 'AI 评分与参考答案不一致，已按参考答案记分。';
-score = expectedScore;
-}
-const breakdown = Array.isArray(out.breakdown)? out.breakdown.slice(0, 12).map(x => ({
-point: str(x && x.point),
-max: x && Number.isFinite(Number(x.max))? Number(x.max): null,
-score: x && Number.isFinite(Number(x.score))? Number(x.score): null,
-comment: str(x && x.comment),
-})).filter(x => x.point): [];
-return {
-score, maxScore: max, maxScoreAssumed: maxAssumed,
-level: str(out.level), comments: warning + str(out.comments),
-missing: str(out.missing), suggestions: str(out.suggestions), revised: str(out.revised),
-transcript, breakdown,
-dimensions: out.dimensions && typeof out.dimensions === 'object' &&!Array.isArray(out.dimensions)? out.dimensions: {},
-grammar: Array.isArray(out.grammar)? out.grammar.slice(0, 8).map(x => ({
-original: str(x && x.original), corrected: str(x && x.corrected), reason: str(x && x.reason),
-})).filter(x => x.original): [],
-upgrades: Array.isArray(out.upgrades)? out.upgrades.slice(0, 6).map(x => ({
-original: str(x && x.original), upgraded: str(x && x.upgraded), note: str(x && x.note),
-})).filter(x => x.original): [],
-promptVersion: '2026-11-26',
-gradingVersion: '2.2',
-gradedAt: new Date().toISOString(),
-status: score === null? 'pending': 'graded',
-};
+  return gradeWithAi(ai, env, p, userCfg);
 }
 async function attempt(db, uid, aid, { scrub = true, env = null } = {}) {
   const a = await row(db,'SELECT data FROM platform_attempts WHERE uid=? AND id=?',uid,aid);
@@ -525,7 +384,7 @@ async function attempt(db, uid, aid, { scrub = true, env = null } = {}) {
  * 题目只留归组（kp/kind/chapter/topic*）、标题与满分；作答剥离 image/images（照片），保留 work/selected；
  * 批改结果只留 status/score/maxScore/level/dimensions 聚合字段，长文本（comments/breakdown/revised 等）走详情接口。 */
 const SUMMARY_QUESTION_KEYS = ['id', 'subject', 'subjectName', 'kind', 'kp', 'kpName', 'chapter', 'chapterTitle', 'topicChapter', 'topicTitle', 'maxScore'];
-const SUMMARY_RESULT_KEYS = ['status', 'score', 'maxScore', 'level', 'dimensions'];
+const SUMMARY_RESULT_KEYS = ['status', 'score', 'maxScore', 'level', 'dimensions', 'errorTags'];
 function pickKeys(obj, keys) { const out = {}; if (!obj || typeof obj !== 'object') return out; for (const k of keys) if (obj[k] !== undefined) out[k] = obj[k]; return out; }
 function summarizeAttempt(obj) {
   obj.questions = (Array.isArray(obj.questions) ? obj.questions : []).map(q => pickKeys(q, SUMMARY_QUESTION_KEYS));
@@ -951,7 +810,7 @@ async function dispatch(request,env,uid,action,params,userCfg) {
         let result;
         try { result={questionId:latestQ.id,...await grade(env,gradePayload, userCfg)}; }
         catch(e) { safeLog('attemptGrade_error', { uid, attemptId: fid, questionId: latestQ.id, error: e.message }); return fail(e.message === 'AI 服务未配置' ? 503 : 502,e.message); }
-        if (!userCfg && result.grader !== 'deterministic') await noteUsage(env, uid, 'grade');
+        if (!userCfg && !String(result.grader || '').startsWith('deterministic')) await noteUsage(env, uid, 'grade');
         await run(db,"INSERT INTO platform_results VALUES (?,?,?,?) ON CONFLICT(uid,attempt_id,question_id) DO UPDATE SET data=excluded.data WHERE json_extract(platform_results.data, '$.status') != 'graded'",uid,fid,latestQ.id,JSON.stringify(result));
         const finished=await attempt(db,uid,fid,{env});
         if (finished.serverGrade===true && finished.status==='graded') {
@@ -1248,7 +1107,7 @@ export async function handleWorker(request, env) {
           if (raw.workerErrors[qid] >= WORKER_MAX_ERRORS) permFailed = true;
         });
         if (permFailed) {
-          const failedRes = { questionId: qid, status: 'failed', error: String(e.message || '批改失败').slice(0, 200), failedAt: new Date().toISOString(), gradingVersion: '2.2' };
+          const failedRes = { questionId: qid, status: 'failed', error: String(e.message || '批改失败').slice(0, 200), failedAt: new Date().toISOString(), gradingVersion: GRADING_VERSION };
           await run(db, "INSERT INTO platform_results VALUES (?,?,?,?) ON CONFLICT(uid,attempt_id,question_id) DO UPDATE SET data=excluded.data WHERE json_extract(platform_results.data, '$.status') != 'graded'", uid, aid, qid, JSON.stringify(failedRes));
           const afterErr = await attempt(db, uid, aid);
           if (afterErr && !pendingOf(afterErr).length) {
