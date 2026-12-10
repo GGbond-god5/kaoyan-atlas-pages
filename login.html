@@ -12,7 +12,7 @@
 </head>
 <body class="login-page">
 <div class="auth-wrap">
-  <video class="auth-field" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <video class="auth-field" id="authFieldVideo" muted loop playsinline preload="none" aria-hidden="true">
     <source src="assets/remotion/atlas-field.mp4?v=2" type="video/mp4">
   </video>
   <div class="auth-field-veil" aria-hidden="true"></div>
@@ -255,7 +255,7 @@
       A.alertBox(alertEl, '登录成功，正在进入图谱…', 'ok');
       setTimeout(function () {
         location.href = nextTarget();
-      }, 500);
+      }, 120);
       return data;
     } catch (err) {
       A.alertBox(alertEl, err.message);
@@ -276,6 +276,12 @@
   document.getElementById('logoutBtn').addEventListener('click', async function () {
     await A.logout();
     location.reload();
+  });
+
+  window.addEventListener('load', function () {
+    if (document.documentElement.classList.contains('motion-off')) return;
+    var v = document.getElementById('authFieldVideo');
+    if (v) { try { v.load(); v.play().catch(function () {}); } catch (e) {} }
   });
 })();
 </script>

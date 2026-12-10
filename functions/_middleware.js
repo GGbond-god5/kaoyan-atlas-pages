@@ -21,6 +21,7 @@ const PUBLIC = [
   /^\/api\/auth\/(login|register|logout|me|demo)$/,
   /^\/api\/sms\/send$/,
   /^\/api\/health$/,
+  /^\/api\/bootstrap$/,
   /^\/api\/worker$/,
 
   /^\/assets\/(auth\.(js|css)|config\.js|theme\.css|transitions\.css)$/,
@@ -81,8 +82,11 @@ async function sessionUser(request, env) {
   if (!env.DB) return { unavailable: true };
   let user;
   try {
-    await ensureLayer1(env).catch(() => {}); // users.edition 列幂等补齐，失败按 normal 处理
     user = await getUser(env, session.phone);
+    if (user && !Object.hasOwn(user, "edition")) {
+      await ensureLayer1(env).catch(() => {}); // 老库缺少 users.edition 列时按需补齐
+      user = await getUser(env, session.phone);
+    }
   } catch (err) {
     console.error("[middleware] 会话校验失败", err);
     return { unavailable: true };

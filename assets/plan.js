@@ -74,7 +74,9 @@
     var w = {};
     if (window.AtlasUser && window.AtlasUser.guest) return w;
     try {
-      var data = await window.AtlasUser.json('/api/attempts', 'GET');
+      var data = window.AtlasUser.attemptsSummary
+        ? await window.AtlasUser.attemptsSummary()
+        : await window.AtlasUser.json('/api/attempts?summary=1', 'GET');
       var latest = {};
       (data.attempts || []).forEach(function (a) {
         if (!a || !a.subject || !a.createdAt) return;
@@ -83,7 +85,8 @@
       subjects.forEach(function (s) {
         var a = latest[s];
         if (!a) return;
-        var rate = typeof a.rate === 'number' ? a.rate : (a.maxScore ? a.score / a.maxScore : null);
+        var denom = a.knownMaxScore || a.maxScore;
+        var rate = typeof a.rate === 'number' ? a.rate : (denom ? a.score / denom : null);
         if (rate != null && isFinite(rate)) w[s] = Math.min(0.85, Math.max(0.05, 1 - rate));
       });
     } catch (e) { /* 没有套卷记录时用均权 */ }

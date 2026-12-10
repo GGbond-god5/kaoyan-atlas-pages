@@ -65,7 +65,9 @@
       return;
     }
     try {
-      var data = await window.AtlasUser.json('/api/attempts');
+      var data = window.AtlasUser.attemptsSummary
+        ? await window.AtlasUser.attemptsSummary()
+        : await window.AtlasUser.json('/api/attempts?summary=1');
       var list = (data.attempts || []).map(function (a) { return { a: a, st: statsOf(a) }; }).filter(function (x) { return x.st.graded > 0; });
       if (!list.length) { body.innerHTML = '<p class="side-muted">还没有已批改的套卷。做一套卷交卷批改后，这里会显示你的得分率与各科状态。</p>'; return; }
       var ts = 0, tm = 0;

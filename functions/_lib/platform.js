@@ -126,14 +126,23 @@ export async function auth(request, env) {
   const gate = await resolveActiveSession(request, env);
   return gate.uid;
 }
-let platformSchemaReady = false;
+let platformSchemaDb = null;
 async function database(env) {
   if (!env.DB) throw new Error('数据库未配置');
-  if (!platformSchemaReady) {
+  if (platformSchemaDb !== env.DB) {
     await env.DB.batch(schema.map(s => env.DB.prepare(s)));
-    try { await env.DB.prepare('ALTER TABLE platform_files ADD COLUMN category TEXT').run(); } catch (_) { /* 列已存在 */ }
-    try { await env.DB.prepare('ALTER TABLE platform_files ADD COLUMN sha256 TEXT').run(); } catch (_) { /* 列已存在 */ }
-    platformSchemaReady = true;
+    let cols = null;
+    try {
+      const info = await env.DB.prepare('PRAGMA table_info(platform_files)').all();
+      cols = new Set((info.results || []).map(c => c.name));
+    } catch (_) {}
+    if (!cols || !cols.has('category')) {
+      try { await env.DB.prepare('ALTER TABLE platform_files ADD COLUMN category TEXT').run(); } catch (_) {}
+    }
+    if (!cols || !cols.has('sha256')) {
+      try { await env.DB.prepare('ALTER TABLE platform_files ADD COLUMN sha256 TEXT').run(); } catch (_) {}
+    }
+    platformSchemaDb = env.DB;
   }
   return env.DB;
 }
@@ -528,11 +537,13 @@ function summarizeAttempt(obj) {
   obj.results = results;
   return obj;
 }
-export async function handle(request, env, action, params = {}) {
+export async function handle(request, env, action, params = {}, waitUntil = null) {
   const gate = await resolveActiveSession(request, env);
   if (!gate.uid) return fail(gate.status, gate.error);
   const uid = gate.uid;
-  await touchActivity(env, uid);
+  const activeTask = touchActivity(env, uid, gate.user?.last_active_at);
+  if (typeof waitUntil === 'function') waitUntil(activeTask.catch(() => {}));
+  else await activeTask;
   let userCfg = null;
   try { userCfg = userAiConfig(request, env); }
   catch (e) { return fail(400, e.message); }

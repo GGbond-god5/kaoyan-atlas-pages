@@ -240,7 +240,25 @@
   window.AtlasHub = { refresh: function () { location.reload(); } };
 
   function boot() {
-    api("/api/auth/me").then(function (d) {
+    if (window.__atlasBoot) {
+      Promise.resolve(window.__atlasBoot).then(function (b) {
+        if (b && b.ok) {
+          me = b.user || null;
+          profile = b.profile || null;
+          mount();
+          return;
+        }
+        return fallbackBoot();
+      }).catch(fallbackBoot);
+      return;
+    }
+    fallbackBoot();
+  }
+  function fallbackBoot() {
+    var mePromise = (window.AtlasUser && window.AtlasUser.ready)
+      ? window.AtlasUser.ready.then(function (u) { return { user: u }; }).catch(function () { return { user: null }; })
+      : api("/api/auth/me");
+    mePromise.then(function (d) {
       me = d.user || null;
       if (!me) { mount(); return; }
       if (window.__profilePromise) {

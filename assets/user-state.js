@@ -63,10 +63,47 @@
     window.AtlasUser = api;
     return;
   }
-  api.ready = json('/api/auth/me').then(r => { if (!r.user || r.user.id == null) { api.guest = true; throw new Error('请先登录'); } api.user = r.user; return r.user; });
+  const BOOT_NAMESPACES = new Set(['plan', 'inbox', 'onboarding', 'review', 'practice', 'vocab', 'marks']);
+  const bootFresh = {};
+  let attemptsSummaryPromise = null;
+  if (window.__atlasBoot) {
+    api.ready = Promise.resolve(window.__atlasBoot).then(boot => {
+      if (!boot || boot.ok === false) return json('/api/auth/me');
+      if (boot.user && boot.user.id != null && boot.states && typeof boot.states === 'object') {
+        for (const ns of BOOT_NAMESPACES) {
+          const entry = boot.states[ns];
+          const data = entry && entry.data !== undefined ? clone(entry.data) : null;
+          const revision = entry && Number.isInteger(entry.revision) ? entry.revision : 0;
+          snapshots[ns] = { data: clone(data), revision };
+          localBases[ns] = clone(data);
+          bootFresh[ns] = true;
+        }
+      }
+      return boot;
+    }).then(r => { if (!r.user || r.user.id == null) { api.guest = true; throw new Error('请先登录'); } api.user = r.user; return r.user; });
+  } else {
+    api.ready = json('/api/auth/me').then(r => { if (!r.user || r.user.id == null) { api.guest = true; throw new Error('请先登录'); } api.user = r.user; return r.user; });
+  }
+  api.attemptsSummary = function () {
+    if (!attemptsSummaryPromise) {
+      attemptsSummaryPromise = json('/api/attempts?summary=1', 'GET').catch(err => {
+        attemptsSummaryPromise = null;
+        throw err;
+      });
+    }
+    return attemptsSummaryPromise;
+  };
   api.load = async function (namespace, fallback) {
     const user = await api.ready.catch(() => null);
     if (!user) return localLoad(namespace, fallback);
+    if (bootFresh[namespace] && snapshots[namespace]) {
+      delete bootFresh[namespace];
+      const snap = snapshots[namespace];
+      const data = snap.data == null ? clone(fallback) : clone(snap.data);
+      snapshots[namespace] = { data: clone(data), revision: snap.revision };
+      localBases[namespace] = clone(data);
+      return clone(data);
+    }
     const r = await json('/api/state/' + encodeURIComponent(namespace));
     const data = r.data == null ? clone(fallback) : r.data;
     snapshots[namespace] = { data: clone(data), revision: r.revision };
