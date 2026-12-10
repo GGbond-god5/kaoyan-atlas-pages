@@ -6,7 +6,7 @@
 // 绑定名：DB。在 Cloudflare 控制台 Pages 项目 → Settings → Bindings → D1 database
 // 里添加，或者在 wrangler.toml 里配置（见 docs/短信登录接入指南.md）。
 
-let schemaReady = false;
+let schemaDb = null;
 
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -63,10 +63,10 @@ const SCHEMA = [
 export async function getDb(env) {
   const db = env?.DB;
   if (!db) return null;
-  if (!schemaReady) {
+  if (schemaDb !== db) {
     try {
       await db.batch(SCHEMA.map((sql) => db.prepare(sql)));
-      schemaReady = true;
+      schemaDb = db;
     } catch (err) {
       // 建表失败通常是权限或绑定问题，交给上层报告
       console.error("[db] 初始化表结构失败", err);
@@ -76,12 +76,59 @@ export async function getDb(env) {
   return db;
 }
 
+function isMissingTableErr(err) {
+  return /no such table/i.test(String(err && err.message || err));
+}
+
 /* ---------------- 用户 ---------------- */
 
 export async function getUser(env, phone) {
-  const db = await getDb(env);
+  const db = env?.DB;
   if (!db) return null;
-  return db.prepare("SELECT * FROM users WHERE phone = ?").bind(phone).first();
+  try {
+    return await db.prepare("SELECT * FROM users WHERE phone = ?").bind(phone).first();
+  } catch (err) {
+    if (!isMissingTableErr(err)) throw err;
+    const readyDb = await getDb(env);
+    return readyDb ? readyDb.prepare("SELECT * FROM users WHERE phone = ?").bind(phone).first() : null;
+  }
+}
+
+/** 登录热路径专用：单轮并发读取用户行与失败锁定行，消除冷启动建表与串行往返 */
+export async function getLoginContext(env, phone) {
+  const db = env?.DB;
+  if (!db) throw new Error("数据库未配置");
+  const queryBoth = (target) =>
+    Promise.all([
+      target.prepare("SELECT * FROM users WHERE phone = ?").bind(phone).first(),
+      target.prepare("SELECT n, until FROM login_fail WHERE phone = ?").bind(phone).first(),
+    ]);
+  let user, failRow;
+  try {
+    [user, failRow] = await queryBoth(db);
+  } catch (err) {
+    if (!isMissingTableErr(err)) throw err;
+    const readyDb = await getDb(env);
+    [user, failRow] = await queryBoth(readyDb);
+  }
+  const locked =
+    failRow && failRow.until > Date.now()
+      ? Math.ceil((failRow.until - Date.now()) / 60000)
+      : 0;
+  return { user: user || null, hasFailRow: Boolean(failRow), lockedMinutes: locked };
+}
+
+/** 登录收尾批处理：把更新最后登录时间与清理失败计数合并为单次 D1 batch */
+export async function completeLogin(env, phone, hasFailRow) {
+  const db = env?.DB;
+  const nowIso = new Date().toISOString();
+  if (!db) return nowIso;
+  const stmts = [db.prepare("UPDATE users SET last_login_at = ? WHERE phone = ?").bind(nowIso, phone)];
+  if (hasFailRow) {
+    stmts.push(db.prepare("DELETE FROM login_fail WHERE phone = ?").bind(phone));
+  }
+  await db.batch(stmts);
+  return nowIso;
 }
 
 export async function createUser(env, { phone, nickname, salt, hash, iterations }) {

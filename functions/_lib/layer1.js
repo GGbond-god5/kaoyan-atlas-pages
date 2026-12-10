@@ -3,45 +3,63 @@
 // 配额检查失败（表异常）时放行而不是锁死全站，记账失败只记日志。
 import { getDb } from "./db.js";
 
-let ensured = false;
+let ensuredDb = null;
+
+const LAYER1_TABLES = [
+  `CREATE TABLE IF NOT EXISTS platform_usage (
+     uid TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,
+     calls INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0,
+     PRIMARY KEY (uid, day, kind))`,
+  `CREATE TABLE IF NOT EXISTS platform_invites (
+     code TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '',
+     used_by TEXT, used_at TEXT, created_at TEXT NOT NULL)`,
+  // 内测码（2026-11-22 版权分级）：一码一号，兑换后账号 edition 升为 beta，
+  // 题库全量分片与内部资料路径只对 beta / admin 下发，普通版只给真题。
+  `CREATE TABLE IF NOT EXISTS platform_beta_codes (
+     code TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '',
+     used_by TEXT, used_at TEXT, created_at TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS platform_meta (
+     key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS platform_shares (
+     id TEXT PRIMARY KEY, uid TEXT NOT NULL, file_id TEXT NOT NULL,
+     title TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
+     imports INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
+];
+
+const USER_EXTRA_COLUMNS = [
+  ["banned", "ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0"],
+  ["role", "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'"],
+  ["session_version", "ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0"],
+  ["edition", "ALTER TABLE users ADD COLUMN edition TEXT NOT NULL DEFAULT 'normal'"],
+  ["last_active_at", "ALTER TABLE users ADD COLUMN last_active_at TEXT"],
+];
 
 export async function ensureLayer1(env) {
-  if (ensured) return;
-  const db = await getDb(env);
+  const db = env?.DB;
   if (!db) return;
-  const stmts = [
-    `CREATE TABLE IF NOT EXISTS platform_usage (
-       uid TEXT NOT NULL, day TEXT NOT NULL, kind TEXT NOT NULL,
-       calls INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0,
-       PRIMARY KEY (uid, day, kind))`,
-    `CREATE TABLE IF NOT EXISTS platform_invites (
-       code TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '',
-       used_by TEXT, used_at TEXT, created_at TEXT NOT NULL)`,
-    // 内测码（2026-11-22 版权分级）：一码一号，兑换后账号 edition 升为 beta，
-    // 题库全量分片与内部资料路径只对 beta / admin 下发，普通版只给真题。
-    `CREATE TABLE IF NOT EXISTS platform_beta_codes (
-       code TEXT PRIMARY KEY, note TEXT NOT NULL DEFAULT '',
-       used_by TEXT, used_at TEXT, created_at TEXT NOT NULL)`,
-    `CREATE TABLE IF NOT EXISTS platform_meta (
-       key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-    `CREATE TABLE IF NOT EXISTS platform_shares (
-       id TEXT PRIMARY KEY, uid TEXT NOT NULL, file_id TEXT NOT NULL,
-       title TEXT NOT NULL, subject TEXT NOT NULL DEFAULT '', note TEXT NOT NULL DEFAULT '',
-       imports INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
-    `ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0`,
-    `ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'`,
-    `ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0`,
-    `ALTER TABLE users ADD COLUMN edition TEXT NOT NULL DEFAULT 'normal'`,
-    `ALTER TABLE users ADD COLUMN last_active_at TEXT`,
-  ];
-  for (const sql of stmts) {
-    try {
-      await db.prepare(sql).run();
-    } catch {
-      // 列已存在等情况忽略
+  if (ensuredDb === db) return;
+  await getDb(env);
+  try {
+    await db.batch(LAYER1_TABLES.map((sql) => db.prepare(sql)));
+  } catch {
+    for (const sql of LAYER1_TABLES) {
+      try { await db.prepare(sql).run(); } catch {}
     }
   }
-  ensured = true;
+  let existingCols = null;
+  try {
+    const info = await db.prepare("PRAGMA table_info(users)").all();
+    existingCols = new Set((info.results || []).map((c) => c.name));
+  } catch {}
+  const alters = USER_EXTRA_COLUMNS
+    .filter(([col]) => !existingCols || !existingCols.has(col))
+    .map(([, sql]) => sql);
+  if (alters.length) {
+    for (const sql of alters) {
+      try { await db.prepare(sql).run(); } catch {}
+    }
+  }
+  ensuredDb = db;
 }
 
 /** 北京时间 YYYY-MM-DD */
@@ -60,20 +78,33 @@ export function dayCN(now = Date.now()) {
  * 绝不影响主流程。会话是无状态令牌（7 天有效），没有服务端会话表，
  * 因此「在线」只能按最后活跃时间推算，这一点在管理台界面上有注明。
  */
-export async function touchActivity(env, uid) {
+export async function touchActivity(env, uid, currentLastActiveAt = null) {
   if (!uid) return;
+  const now = Date.now();
+  if (currentLastActiveAt) {
+    const lastMs = Date.parse(currentLastActiveAt);
+    if (Number.isFinite(lastMs) && now - lastMs < 5 * 60 * 1000) return;
+  }
+  const db = env?.DB;
+  if (!db) return;
+  const nowIso = new Date(now).toISOString();
+  const staleIso = new Date(now - 5 * 60 * 1000).toISOString();
   try {
-    await ensureLayer1(env);
-    const db = await getDb(env);
-    if (!db) return;
-    const nowIso = new Date().toISOString();
-    const staleIso = new Date(Date.now() - 5 * 60 * 1000).toISOString();
     await db
       .prepare("UPDATE users SET last_active_at = ? WHERE id = ? AND (last_active_at IS NULL OR last_active_at < ?)")
       .bind(nowIso, uid, staleIso)
       .run();
-  } catch {
-    /* 打点失败不影响业务 */
+  } catch (err) {
+    if (!/no such (column|table)/i.test(String(err && err.message || err))) return;
+    try {
+      await ensureLayer1(env);
+      await db
+        .prepare("UPDATE users SET last_active_at = ? WHERE id = ? AND (last_active_at IS NULL OR last_active_at < ?)")
+        .bind(nowIso, uid, staleIso)
+        .run();
+    } catch {
+      /* 打点失败不影响业务 */
+    }
   }
 }
 
@@ -239,14 +270,20 @@ export async function setUserEdition(env, phone, edition) {
 /* ---------------- 站点元数据（公告等） ---------------- */
 
 export async function getMeta(env, key) {
+  const db = env?.DB;
+  if (!db) return "";
   try {
-    await ensureLayer1(env);
-    const db = await getDb(env);
-    if (!db) return "";
     const row = await db.prepare("SELECT value FROM platform_meta WHERE key = ?").bind(key).first();
     return row?.value || "";
-  } catch {
-    return "";
+  } catch (err) {
+    if (!/no such table/i.test(String(err && err.message || err))) return "";
+    try {
+      await ensureLayer1(env);
+      const row = await db.prepare("SELECT value FROM platform_meta WHERE key = ?").bind(key).first();
+      return row?.value || "";
+    } catch {
+      return "";
+    }
   }
 }
 

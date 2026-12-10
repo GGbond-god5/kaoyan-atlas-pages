@@ -34,17 +34,34 @@
     } catch (e) {}
     if (!window.AtlasUser.guest) {
       try {
-        var data = await window.AtlasUser.json('/api/attempts', 'GET');
-        var list = (data.attempts || []).filter(function (a) { return a && a.createdAt; })
-          .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
-        if (!list.length) {
-          rows.push(row('套卷 / 模考', '还没做过整套卷', 'practice.html', '去做一套'));
+        var meta = null;
+        if (window.__atlasBoot) {
+          var boot = await window.__atlasBoot.catch(function () { return null; });
+          if (boot && boot.attemptsMeta) meta = boot.attemptsMeta;
+        }
+        if (meta) {
+          if (!meta.total) {
+            rows.push(row('套卷 / 模考', '还没做过整套卷', 'practice.html', '去做一套'));
+          } else {
+            var d0 = meta.latestAt ? new Date(meta.latestAt) : null;
+            var today0 = d0 && new Date().toDateString() === d0.toDateString();
+            rows.push(row('套卷 / 模考',
+              (today0 ? '今日已完成一套' : d0 ? '上次是 ' + (d0.getMonth() + 1) + '月' + d0.getDate() + '日' : '已完成测试') + '，共 ' + meta.total + ' 套',
+              today0 ? 'analytics.html' : 'practice.html', today0 ? '看分析' : '再做一套'));
+          }
         } else {
-          var last = list[list.length - 1], d = new Date(last.createdAt);
-          var today = new Date().toDateString() === d.toDateString();
-          rows.push(row('套卷 / 模考',
-            (today ? '今日已完成一套' : '上次是 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日') + '，共 ' + list.length + ' 套',
-            today ? 'analytics.html' : 'practice.html', today ? '看分析' : '再做一套'));
+          var data = await window.AtlasUser.attemptsSummary();
+          var list = (data.attempts || []).filter(function (a) { return a && a.createdAt; })
+            .sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); });
+          if (!list.length) {
+            rows.push(row('套卷 / 模考', '还没做过整套卷', 'practice.html', '去做一套'));
+          } else {
+            var last = list[list.length - 1], d = new Date(last.createdAt);
+            var today = new Date().toDateString() === d.toDateString();
+            rows.push(row('套卷 / 模考',
+              (today ? '今日已完成一套' : '上次是 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日') + '，共 ' + list.length + ' 套',
+              today ? 'analytics.html' : 'practice.html', today ? '看分析' : '再做一套'));
+          }
         }
       } catch (e) {}
     } else {

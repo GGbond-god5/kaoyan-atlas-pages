@@ -66,13 +66,18 @@
 
   async function getProfile() {
     try {
+      if (window.__atlasBoot) {
+        var boot = await window.__atlasBoot;
+        if (boot && boot.profile) return boot.profile;
+      }
+    } catch (e) {}
+    if (window.ATLAS_PROFILE) return window.ATLAS_PROFILE;
+    try {
       if (window.__profilePromise) {
         var d = await window.__profilePromise;
         if (d && d.profile) return d.profile;
       }
     } catch (e) {}
-    if (window.ATLAS_PROFILE) return window.ATLAS_PROFILE;
-    try { if (window.AtlasUser) { await window.AtlasUser.ready; return await window.AtlasUser.load('profile', {}); } } catch (e) {}
     return {};
   }
 
@@ -164,6 +169,26 @@
     });
   }
 
+  function isRailCollapsed() {
+    try {
+      var s = localStorage.getItem('atlas.rail.collapsed');
+      if (s != null) return s === '1';
+    } catch (e) {}
+    return window.innerWidth < 1280;
+  }
+
   renderAxis();
-  renderDaily();
+  if (isRailCollapsed()) {
+    var railTab = document.getElementById('railTab');
+    if (railTab) {
+      var started = false;
+      railTab.addEventListener('click', function () {
+        if (started) return;
+        started = true;
+        renderDaily();
+      });
+    }
+  } else {
+    renderDaily();
+  }
 })();

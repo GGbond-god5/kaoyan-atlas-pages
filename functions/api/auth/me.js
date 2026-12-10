@@ -9,12 +9,13 @@ export async function onRequestGet({ request, env }) {
   try { session = await currentSession(request, env); } catch { /* 损坏 Cookie 按未登录处理 */ }
   if (!session) return ok({ user: null });
 
-  // edition 是题库分片选包与内部资料门禁的统一口径，前端从这里读（见 questions-loader）。
-  // users.edition 列由 layer1 幂等补列，必须在读用户前先跑；补列失败按 normal 回退，不锁死 me。
-  await ensureLayer1(env).catch(() => {});
   let user = null;
   try {
     user = await getUser(env, session.phone);
+    if (user && !Object.hasOwn(user, "edition")) {
+      await ensureLayer1(env).catch(() => {});
+      user = await getUser(env, session.phone);
+    }
   } catch {
     return ok({ user: null });
   }

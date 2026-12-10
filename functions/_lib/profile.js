@@ -5,12 +5,12 @@ const TABLE = `CREATE TABLE IF NOT EXISTS user_profiles (
   updated_at TEXT NOT NULL
 )`;
 
-let ready = false;
+let readyDb = null;
 async function db(env) {
   if (!env.DB) throw new Error('数据库未配置');
-  if (!ready) {
+  if (readyDb !== env.DB) {
     await env.DB.prepare(TABLE).run();
-    ready = true;
+    readyDb = env.DB;
   }
   return env.DB;
 }
@@ -33,8 +33,15 @@ export const DEFAULT_PROFILE = {
 const SUBJECT_IDS = new Set(['math', 'english', 'mechanics', 'politics']);
 
 export async function getProfile(env, uid) {
-  const database = await db(env);
-  const row = await database.prepare('SELECT data FROM user_profiles WHERE uid = ?').bind(uid).first();
+  if (!env?.DB) throw new Error('数据库未配置');
+  let row;
+  try {
+    row = await env.DB.prepare('SELECT data FROM user_profiles WHERE uid = ?').bind(uid).first();
+  } catch (err) {
+    if (!/no such table/i.test(String(err && err.message || err))) throw err;
+    const database = await db(env);
+    row = await database.prepare('SELECT data FROM user_profiles WHERE uid = ?').bind(uid).first();
+  }
   if (!row) return { ...DEFAULT_PROFILE, isDefault: true };
   try {
     return { ...DEFAULT_PROFILE, ...JSON.parse(row.data), isDefault: false };
