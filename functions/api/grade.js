@@ -18,8 +18,9 @@ export async function onRequestPost({request,env}) {
   }
   try {
     const result = await grade(env,payload,userCfg);
-    if (!userCfg && result.grader !== 'deterministic') await noteUsage(env, uid, 'grade');
-    return ok({...result,model:result.grader === 'deterministic' ? 'deterministic' : (userCfg ? userCfg.model : (env.AI_MODEL || 'qwen3-vl-plus'))});
+    const isDet = String(result.grader || '').startsWith('deterministic');
+    if (!userCfg && !isDet) await noteUsage(env, uid, 'grade');
+    return ok({...result,model:isDet ? result.grader : (userCfg ? userCfg.model : (env.AI_MODEL || 'qwen3-vl-plus'))});
   } catch (e) {
     const status = e.message === 'AI 服务未配置' ? 503 : /请先作答|照片格式|缺少题目|满分必须/.test(e.message) ? 400 : 502;
     return fail(status,e.message);

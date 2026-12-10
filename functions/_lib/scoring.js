@@ -9,9 +9,9 @@ const STANDARD = {
   math: { 选择题: 5, 单选题: 5, 多选题: 5, 填空题: 5, 计算题: 12, 证明题: 12, 简答题: 10, 概念题: 10 },
   math2: { 选择题: 5, 单选题: 5, 多选题: 5, 填空题: 5, 计算题: 12, 证明题: 12, 简答题: 10, 概念题: 10 },
   math3: { 选择题: 5, 单选题: 5, 多选题: 5, 填空题: 5, 计算题: 12, 证明题: 12, 简答题: 10, 概念题: 10 },
-  mechanics: { 计算题: 20, 证明题: 20, 简答题: 15, 概念题: 15 },
+  mechanics: { 选择题: 5, 单选题: 5, 多选题: 5, 填空题: 5, 计算题: 20, 证明题: 20, 简答题: 15, 概念题: 15 },
   english: { 完形: 0.5, 阅读: 2, 新题型: 2, 翻译: 2, 小作文: 10, 大作文: 20, 词汇: 0.5, 句式: 5 },
-  english2: { 完形: 0.5, 阅读: 2, 新题型: 2, 翻译: 3, 小作文: 10, 大作文: 15, 词汇: 0.5, 句式: 5 },
+  english2: { 完形: 0.5, 阅读: 2, 新题型: 2, 翻译: 15, 小作文: 10, 大作文: 15, 词汇: 0.5, 句式: 5 },
   politics: { 选择题: 1, 单选题: 1, 多选题: 2, 分析题: 10, 简答题: 10, 概念题: 10 },
 };
 
@@ -40,6 +40,7 @@ function difficultyWeight(q) {
 /** 单题默认分：用于按知识点刷题或单独评分 */
 export function questionScore(subject, kind, difficulty) {
   if (subject === "mechanics") {
+    if (OBJECTIVE.has(kind)) return 5;
     if (difficulty === "易") return 15;
     if (difficulty === "难") return 25;
     return 20;
@@ -120,12 +121,19 @@ export function allocatePaperDetailed(subject, questions, mode) {
   if (target <= 0) return finish(scores, subject, list, total, isPaper, missing, issues);
 
   if (subject === "mechanics") {
-    const items = missing.map((i) => ({ index: i, weight: difficultyWeight(list[i]) }));
-    if (target >= 15 * items.length && target <= 25 * items.length) {
-      const values = distribute(target, items, 15, 25, 1);
+    const objective = missing.filter((i) => OBJECTIVE.has(list[i].kind));
+    const subjective = missing.filter((i) => !OBJECTIVE.has(list[i].kind));
+    const objectiveSum = objective.length * 5;
+    const subTarget = roundScore(target - objectiveSum);
+    if (subjective.length && subTarget >= 15 * subjective.length && subTarget <= 25 * subjective.length) {
+      objective.forEach((i) => { scores[i] = 5; });
+      const items = subjective.map((i) => ({ index: i, weight: difficultyWeight(list[i]) }));
+      const values = distribute(subTarget, items, 15, 25, 1);
       items.forEach((x, k) => { scores[x.index] = values[k]; });
+    } else if (!subjective.length && objective.length) {
+      objective.forEach((i) => { scores[i] = 5; });
     } else {
-      issues.push({ code: "mechanics_target_out_of_range", fatal: false, message: "材料力学剩余分值无法按 15–25 分/题配平" });
+      issues.push({ code: "mechanics_target_out_of_range", fatal: false, message: "材料力学剩余分值无法按客观 5 分、主观 15–25 分/题配平" });
     }
     return finish(scores, subject, list, total, isPaper, missing, issues);
   }

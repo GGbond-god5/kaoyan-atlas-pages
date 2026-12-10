@@ -172,7 +172,7 @@ const hb = await worker({ action: 'heartbeat', host: 'ecs-sz-01', version: '2.0'
 assert.equal(hb.status, 200);
 const healthRes = await healthGet({ env });
 const health = await healthRes.json();
-assert.equal(health.gradingVersion, '2.2');
+assert.equal(health.gradingVersion, '3.0');
 assert.equal(health.worker.online, true);
 assert.equal(health.worker.host, 'ecs-sz-01');
 assert.equal(health.worker.version, '2.0');

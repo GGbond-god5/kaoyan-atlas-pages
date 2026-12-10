@@ -417,11 +417,11 @@ async function clearPaperRecords(qids) {
       var sumGraded = 0, sumScore = 0, sumMax = 0;
       (a.questions || []).forEach(function (q) { var rr = (a.results || {})[q.id] || {}; if (rr.status === 'graded' && Number(rr.maxScore) > 0) { sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore); } });
       var sumRate = sumMax > 0 ? sumScore / sumMax : null;
-      var strip = (a.questions || []).map(function (q, idx) {
-        var rr = (a.results || {})[q.id] || {};
-        var rt = rate(rr);
-        return '<button type="button" class="ad-cell ' + rateCls(rt) + '" data-goto="' + idx + '" title="第 ' + (idx + 1) + ' 题' + (q.kpName ? ' · ' + esc(q.kpName) : '') + (rt === null ? ' · 待批改' : ' · ' + Math.round(Number(rr.score) * 10) / 10 + '/' + Math.round(Number(rr.maxScore) * 10) / 10) + '">' + (idx + 1) + '</button>';
-      }).join('');
+        var strip = (a.questions || []).map(function (q, idx) {
+          var rr = (a.results || {})[q.id] || {};
+          var rt = rate(rr);
+          return '<button type="button" class="ad-cell ' + rateCls(rt) + '" data-goto="' + idx + '" title="第 ' + (idx + 1) + ' 题' + (q.kpName ? ' · ' + esc(q.kpName) : '') + (rr.status === 'failed' ? ' · 批改失败' : rt === null ? ' · 待批改' : ' · ' + Math.round(Number(rr.score) * 10) / 10 + '/' + Math.round(Number(rr.maxScore) * 10) / 10) + '">' + (idx + 1) + '</button>';
+        }).join('');
       var isEnglish = ['english', 'english2'].indexOf(a.subject || '') >= 0;
       /* 专属栏目白名单（学科定制双保险）：作文提升指导、参考译文等专属栏目只有本科目配置允许时才渲染，
        * 即使批改结果里混入了其他科目的栏目数据也不会显示；配置模块缺失时回退原 isEnglish 判定。 */
@@ -450,8 +450,22 @@ async function clearPaperRecords(qids) {
         }
         var ansImgs = Array.isArray(ans.images) && ans.images.length ? ans.images : (ans.image ? [ans.image] : []);
         if (ansImgs.length) myAnswer += '<div class="ad-sec"><span>作答照片' + (ansImgs.length > 1 ? '（共 ' + ansImgs.length + ' 页）' : '') + '</span>' + ansImgs.map(function (u, i) { return (ansImgs.length > 1 ? '<p class="ad-pagelabel">第 ' + (i + 1) + ' 页</p>' : '') + '<img class="ad-photo" loading="lazy" decoding="async" src="' + u + '" alt="作答照片第 ' + (i + 1) + ' 页">'; }).join('') + '</div>';
+        var failed = r.status === 'failed';
         var html = '<div class="ad-card" id="adCard' + idx + '"><div class="ad-head" data-toggle="' + idx + '"><b>第 ' + (idx + 1) + ' 题</b><span>' + esc(q.kind || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + '</span>' +
-          '<b class="ad-score ' + rateCls(rt) + '">' + (graded ? (Math.round(Number(r.score) * 10) / 10) + ' / ' + (Math.round(Number(r.maxScore) * 10) / 10) : '待批改') + '</b><span class="ad-caret">' + (open ? '▾' : '▸') + '</span></div><div class="ad-body"' + (open ? '' : ' hidden') + '>';
+          '<b class="ad-score ' + (failed ? 'sc-fail' : rateCls(rt)) + '">' + (graded ? (Math.round(Number(r.score) * 10) / 10) + ' / ' + (Math.round(Number(r.maxScore) * 10) / 10) : failed ? '批改失败' : '待批改') + '</b><span class="ad-caret">' + (open ? '▾' : '▸') + '</span></div><div class="ad-body"' + (open ? '' : ' hidden') + '>';
+        if (failed) {
+          html += '<div class="ad-warn"><span>本次批改未成功</span>' + esc(r.error || '服务波动导致批改中断') + ' <button type="button" class="mark-btn" data-regrade="' + esc(q.id) + '">重新批改</button></div>';
+        }
+        if (r.confidence === 'low' && r.confidenceReason) {
+          html += '<div class="ad-warn">复核提示：' + esc(r.confidenceReason) + '</div>';
+        }
+        if (isEssay && r.metrics && r.metrics.wordCount != null) {
+          var m = r.metrics;
+          html += '<div class="ad-metrics"><span class="ad-pill">词数 ' + m.wordCount + '（建议 ' + (m.targetMin || 90) + '–' + (m.targetMax || 200) + '）</span>' + (m.paragraphCount ? '<span class="ad-pill">' + m.paragraphCount + ' 段</span>' : '') + (m.band ? '<span class="ad-pill">' + esc(m.band) + '</span>' : '') + '</div>';
+        }
+        if (Array.isArray(r.errorTags) && r.errorTags.length) {
+          html += '<div class="ad-tags">' + r.errorTags.map(function (t) { return '<span class="ad-tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+        }
         var stemText = it.text || q.text || '';
         if (stemText) html += '<div class="ad-sec"><span>题干</span><p>' + esc(clean(stemText)) + '</p></div>';
         html += myAnswer;
@@ -560,7 +574,7 @@ async function clearPaperRecords(qids) {
         (a.questions || []).forEach(function (q, i) {
           var r = (a.results || {})[q.id] || {};
           var grp = anaCfg ? SA.groupOf(a.subject, q) : null;
-          lines.push('第' + (i + 1) + '题 ' + (grp ? '归组：' + grp.label + '，' : '') + '考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
+          lines.push('第' + (i + 1) + '题 ' + (grp ? '归组：' + grp.label + '，' : '') + '考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (Array.isArray(r.errorTags) && r.errorTags.length ? '，错因标签：' + r.errorTags.join('、') : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
         });
         window.AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
           box.innerHTML = '<div class="ad-sec"><span>AI 教学分析</span><p>' + esc(clean(r.reply || '')) + '</p></div>';
@@ -582,6 +596,20 @@ async function clearPaperRecords(qids) {
             b.textContent = '重新生成深度解析';
           } catch (e) { box.innerHTML = '<p class="sub">生成失败：' + esc(e.message) + '</p>'; }
           b.disabled = false;
+        });
+      });
+      sec.querySelectorAll('[data-regrade]').forEach(function (b) {
+        b.addEventListener('click', async function () {
+          var qid = b.dataset.regrade;
+          b.disabled = true; b.textContent = '重批中…';
+          try {
+            await window.AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/grade', 'POST', { questionId: qid });
+            var idxNum = (a.questions || []).findIndex(function (qq) { return qq.id === qid; });
+            openPaperDetail(a.id, idxNum >= 0 ? idxNum : null);
+          } catch (e) {
+            b.disabled = false; b.textContent = '重新批改';
+            alert('重新批改失败：' + e.message);
+          }
         });
       });
       if (window.AtlasMarks) window.AtlasMarks.wire(sec);
