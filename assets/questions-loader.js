@@ -40,7 +40,7 @@
     loading[subject] = shardDir().then(function (dir) {
       return new Promise(function (resolve, reject) {
         var sc = document.createElement('script');
-        sc.src = dir + encodeURIComponent(subject) + '.js?v=2';
+        sc.src = dir + encodeURIComponent(subject) + '.js?v=3';
         sc.onload = function () { loaded[subject] = true; resolve(); };
         sc.onerror = function () { delete loading[subject]; reject(new Error('题库分片加载失败：' + subject)); };
         document.head.appendChild(sc);

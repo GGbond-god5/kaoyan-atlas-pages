@@ -61,6 +61,9 @@ for (const { file, q } of allItems) {
     const stripped = val.replace(/\\\([\s\S]*?\\\)/g, '').replace(/\\\[[\s\S]*?\\\]/g, '');
     assert.ok(!BARE_TEX.test(stripped), `${file} ${q.id} ${fld} 含裸露 LaTeX: ${stripped.slice(0, 60)}`);
     assert.ok(!/\\\(|\\\)|\\\[|\\\]/.test(stripped), `${file} ${q.id} ${fld} 含多余定界符: ${stripped.slice(0, 60)}`);
+    if (fld.startsWith('step')) {
+      assert.ok(!/^\*\*\s+/.test(val), `${file} ${q.id} ${fld} 含多余前导 ** 标记: ${val.slice(0, 40)}`);
+    }
   }
 
   // 2) 选择题与新题型选项完整（含 A. 与 （A） 格式）
@@ -115,5 +118,22 @@ assert.ok(katexFormulas > 80000, `Expected >80000 KaTeX formulas, got ${katexFor
 assert.ok(alignedCount > 3000, `Expected >3000 aligned stacked blocks, got ${alignedCount}`);
 assert.ok(dfracCount > 5000, `Expected >5000 dfrac steps, got ${dfracCount}`);
 assert.ok(engReadingArticles >= 130, `Expected >=130 English reading articles, got ${engReadingArticles}`);
+
+// 5) 前端多行公式保护、左对齐样式与错题本括号选项检查
+const practiceSrc = fs.readFileSync(path.join(ROOT, 'assets/practice.js'), 'utf8');
+const fmtMatch = practiceSrc.match(/const esc = [\s\S]*?const inline = s => fmtText\(s, false\);/);
+assert.ok(fmtMatch, 'assets/practice.js missing fmtText/fmt helpers');
+const fmtSandbox = {};
+vm.runInNewContext(`${fmtMatch[0]}; this.__fmt = fmt; this.__inline = inline;`, fmtSandbox);
+const multiSample = '**解** 由题意：\n\\[\\begin{aligned}\na &= 1 \\\\\n&= 2\n\\end{aligned}\\]\n见（**）及 \\(r_3^{**}\\)。';
+const renderedSample = fmtSandbox.__fmt(multiSample);
+assert.ok(renderedSample.includes('<strong>解</strong> 由题意：<br>\\[\\begin{aligned}\na &amp;= 1 \\\\\n&amp;= 2\n\\end{aligned}\\]<br>见（**）及 \\(r_3^{**}\\)。'),
+  `Unexpected fmt output: ${renderedSample}`);
+
+for (const cssRel of ['assets/practice.css', 'assets/analytics.css', 'assets/wrongbook.css']) {
+  const css = fs.readFileSync(path.join(ROOT, cssRel), 'utf8');
+  assert.ok(/\.katex-display\s*>\s*\.katex[\s\S]*?text-align\s*:\s*left/.test(css),
+    `${cssRel} missing .katex-display > .katex left alignment rule`);
+}
 
 console.log(`bank integrity passed (formulas=${katexFormulas}, aligned=${alignedCount}, dfrac=${dfracCount}, readings=${engReadingArticles})`);

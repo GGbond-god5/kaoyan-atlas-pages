@@ -20,8 +20,8 @@
   function questionHTML(q) {
     var stem = [], opts = [];
     String(q.text || '').split('\n').forEach(function (ln) {
-      var m = /^([A-H])[.．、]\s*(.*)$/.exec(ln.trim());
-      if (m) opts.push({ l: m[1], t: m[2] });
+      var m = /^(?:([A-H])[.．、]|[（(]\s*([A-H])\s*[）)])\s*(.*)$/.exec(ln.trim());
+      if (m) opts.push({ l: m[1] || m[2], t: m[3] });
       else if (ln.trim()) stem.push(ln);
     });
     var html = stem.map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
@@ -178,6 +178,7 @@
     '.wb-wrong{margin-left:auto;color:#a33b2e;font-weight:600}',
     '.wb-body p{margin:4px 0}.wb-opts{margin:6px 0 2px}.wb-opt{line-height:1.6}',
     '.wb-answer{margin-top:10px;padding-top:10px;border-top:1px dashed #c9b995}.wb-steps p{margin:3px 0;color:#3d382e}',
+    '.wb-steps .katex-display,.wb-answer .katex-display{margin:.45em 0;text-align:left;overflow-x:auto}.wb-steps .katex-display>.katex,.wb-answer .katex-display>.katex{text-align:left}',
     '.katex{font-family:KaTeX_Main,"Times New Roman",serif}',
     '.katex-mathml{position:absolute;clip:rect(1px,1px,1px,1px);padding:0;border:0;height:1px;width:1px;overflow:hidden}',
     '#wbPrintBtn{padding:8px 18px;font-size:14px;margin-bottom:8px}@media print{#wbPrintBtn{display:none}}',
