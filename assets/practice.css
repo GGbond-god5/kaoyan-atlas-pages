@@ -291,6 +291,8 @@ body.paper-run .etitle { text-align: left; }
 #paperCard.has-passage #qpassage{display:block;position:sticky;top:58px;max-height:calc(100vh - 112px);overflow:auto;margin:0;padding:16px 18px;border:1px solid var(--rule2);border-radius:8px;background:#fffdf7;box-shadow:0 1px 0 rgba(0,0,0,.02)}
 #paperCard.has-passage #qpassage summary{display:none}
 #qpassagebody p{margin:0 0 1.05em;line-height:2;text-indent:2em}
+#qpassagebody p.eng-para{position:relative;padding-left:2.1em;margin:0 0 1.25em;line-height:1.92;text-indent:0}
+#qpassagebody p.eng-para .p-idx{position:absolute;left:0;top:.18em;min-width:1.45em;font-family:var(--sans);font-size:11px;font-weight:700;color:#9b8e78;user-select:none}
 #qpassagebody p.passage-title{text-indent:0;font-weight:700;font-size:1.06em;letter-spacing:.05em;margin-bottom:.8em}
 #qfigs img{max-width:100%;height:auto}
 #paperCard.has-passage .q-main{max-height:calc(100vh - 112px);overflow:auto;padding:0 6px 40px 2px;scrollbar-gutter:stable}
@@ -415,6 +417,11 @@ html.atlas-app #gradePill { bottom: 84px; }
 .blank-in:focus{outline:none;background:#F7EACB;border-bottom-color:#8A6508}
 .blank-in:disabled{opacity:.75}
 .blank-tools{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.blank-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.blank-tab{border:1px solid #D9CFB4;background:#FAF6EB;border-radius:999px;padding:3px 11px;font-size:12px;color:#6B6152;cursor:pointer}
+.blank-tab.on{background:#B8860B;border-color:#B8860B;color:#fff;font-weight:700}
+.blank-tip{font-size:11.5px;color:#8A8172;margin:-4px 0 8px;line-height:1.5}
+.ssteps .katex-display,.sans .katex-display,.ai-result .katex-display{margin:.45em 0;text-align:left;overflow-x:auto;overflow-y:hidden;padding:2px 0}
 .blank-tool{border:1px solid #D9CFB4;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer;min-height:34px;color:#17161A}
 .blank-tool:active{background:#FBF3E2}
 .blank-preview{font-size:14px;line-height:1.8;color:#4A4232;background:#FFFDF6;border:1px dashed #D9CFB4;border-radius:8px;padding:8px 10px;margin-bottom:10px}

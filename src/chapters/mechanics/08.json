@@ -228,7 +228,7 @@
           "steps": [
             "由测点应变用广义胡克定律求 \\(\\sigma,\\tau\\)，或直接由 \\(M,T\\) 计算。",
             "圆轴 \\(\\sigma=M/W\\)，\\(\\tau=T/W_p=T/(2W)\\)。",
-            "主应力 \\(\\sigma_{1,2}=\\frac{\\sigma}{2}\\pm\\sqrt{(\\frac{\\sigma}{2})^2+\\tau^2}\\)。",
+            "主应力 \\[\\sigma_{1,2}=\\dfrac{\\sigma}{2}\\pm\\sqrt{(\\dfrac{\\sigma}{2})^2+\\tau^2}\\]。",
             "第三强度理论 \\(\\sigma_{r3}=\\sqrt{\\sigma^2+4\\tau^2}\\)。",
             "与许用应力比较并给出结论。"
           ],

@@ -47,7 +47,7 @@
           "text": "已知一点的应力分量，求主应力并排序，指出最大切应力所在平面。",
           "answer": "先由解析法或应力圆求两个面内主应力，再补上 \\(\\sigma_z=0\\)（平面应力）参与排序；最大切应力在 \\(\\sigma_1\\) 与 \\(\\sigma_3\\) 之间，值为 \\((\\sigma_1-\\sigma_3)/2\\)。",
           "steps": [
-            "由应力分量求面内主应力：\\(\\sigma_{1,2}=\\frac{\\sigma_x+\\sigma_y}{2}\\pm\\sqrt{(\\frac{\\sigma_x-\\sigma_y}{2})^2+\\tau_{xy}^2}\\)。",
+            "由应力分量求面内主应力：\\[\\sigma_{1,2}=\\dfrac{\\sigma_x+\\sigma_y}{2}\\pm\\sqrt{(\\dfrac{\\sigma_x-\\sigma_y}{2})^2+\\tau_{xy}^2}\\]。",
             "平面应力状态补 \\(\\sigma_z=0\\)，把三个主应力按代数值排序。",
             "最大切应力 \\(\\tau_{\\max}=(\\sigma_1-\\sigma_3)/2\\)。",
             "最大切应力作用面与 \\(\\sigma_1\\)、\\(\\sigma_3\\) 主平面各成 45°。",
@@ -103,11 +103,11 @@
           "text": "已知 \\(\\sigma_x=80\\) MPa、\\(\\sigma_y=-40\\) MPa、\\(\\tau_{xy}=30\\) MPa，求主应力与主方向。",
           "answer": "圆心 20 MPa，半径 \\(\\sqrt{60^2+30^2}=67.1\\) MPa，主应力 87.1 MPa 与 −47.1 MPa；\\(\\tan2\\alpha_0=-60/120=-0.5\\)，得主方向。",
           "steps": [
-            "圆心 \\(\\sigma_c=(\\sigma_x+\\sigma_y)/2=(80-40)/2=20\\) MPa。",
-            "半径 \\(R=\\sqrt{((80+40)/2)^2+30^2}=\\sqrt{60^2+30^2}=67.1\\) MPa。",
+            "圆心 \\[\\begin{aligned}\n\\sigma_c &= (\\sigma_x+\\sigma_y)/2 \\\\\n&= (80-40)/2 \\\\\n&= 20\n\\end{aligned}\\] MPa。",
+            "半径 \\[\\begin{aligned}\nR &= \\sqrt{((80+40)/2)^2+30^2} \\\\\n&= \\sqrt{60^2+30^2} \\\\\n&= 67.1\n\\end{aligned}\\] MPa。",
             "主应力 \\(\\sigma_1=20+67.1=87.1\\) MPa，\\(\\sigma_2=20-67.1=-47.1\\) MPa。",
-            "\\(\\tan2\\alpha=2\\tau_{xy}/(\\sigma_x-\\sigma_y)=60/120=0.5\\)，得 \\(2\\alpha=26.6^\\circ,\\ \\alpha=13.3^\\circ\\)。",
-            "最大切应力 \\(\\tau_{\\max}=(\\sigma_1-\\sigma_2)/2=67.1\\) MPa。"
+            "\\[\\begin{aligned}\n\\tan2\\alpha &= 2\\tau_{xy}/(\\sigma_x-\\sigma_y) \\\\\n&= 60/120 \\\\\n&= 0.5\n\\end{aligned}\\]，得 \\(2\\alpha=26.6^\\circ,\\ \\alpha=13.3^\\circ\\)。",
+            "最大切应力 \\[\\begin{aligned}\n\\tau_{\\max} &= (\\sigma_1-\\sigma_2)/2 \\\\\n&= 67.1\n\\end{aligned}\\] MPa。"
           ]
         }
       ],
@@ -246,7 +246,7 @@
           "answer": "由 \\(\\varepsilon\\) 与广义胡克定律（平面应力）求 \\(\\sigma_x,\\sigma_y,\\tau_{xy}\\)；再求主应力并代入第三强度理论；若测点方向已知，可直接用 \\(\\sigma_1-\\sigma_3\\)。",
           "steps": [
             "由应变花或测点应变得到 \\(\\varepsilon_x,\\varepsilon_y,\\gamma_{xy}\\)。",
-            "平面应力广义胡克定律：\\(\\sigma_x=\\frac{E}{1-\\nu^2}(\\varepsilon_x+\\nu\\varepsilon_y)\\)，\\(\\sigma_y=\\frac{E}{1-\\nu^2}(\\varepsilon_y+\\nu\\varepsilon_x)\\)，\\(\\tau_{xy}=G\\gamma_{xy}\\)。",
+            "平面应力广义胡克定律：\\(\\sigma_x=\\dfrac{E}{1-\\nu^2}(\\varepsilon_x+\\nu\\varepsilon_y)\\)，\\(\\sigma_y=\\dfrac{E}{1-\\nu^2}(\\varepsilon_y+\\nu\\varepsilon_x)\\)，\\(\\tau_{xy}=G\\gamma_{xy}\\)。",
             "求主应力 \\(\\sigma_1,\\sigma_2\\)，补 \\(\\sigma_3=0\\) 并排序。",
             "第三强度理论 \\(\\sigma_{r3}=\\sigma_1-\\sigma_3\\)。",
             "与许用应力比较，给出安全结论。"
@@ -360,8 +360,8 @@
           "steps": [
             "分别计算危险截面的 \\(M\\) 与 \\(T\\)。",
             "\\(\\sigma=M/W\\)，\\(\\tau=T/W_p=T/(2W)\\)。",
-            "第三强度理论 \\(\\sigma_{r3}=\\sqrt{\\sigma^2+4\\tau^2}=\\sqrt{M^2+T^2}/W\\)。",
-            "第四强度理论 \\(\\sigma_{r4}=\\sqrt{\\sigma^2+3\\tau^2}=\\sqrt{M^2+0.75T^2}/W\\)。",
+            "第三强度理论 \\[\\begin{aligned}\n\\sigma_{r3} &= \\sqrt{\\sigma^2+4\\tau^2} \\\\\n&= \\sqrt{M^2+T^2}/W\n\\end{aligned}\\]。",
+            "第四强度理论 \\[\\begin{aligned}\n\\sigma_{r4} &= \\sqrt{\\sigma^2+3\\tau^2} \\\\\n&= \\sqrt{M^2+0.75T^2}/W\n\\end{aligned}\\]。",
             "取相应许用应力校核，注意弯扭同相位与截面选择。"
           ]
         }

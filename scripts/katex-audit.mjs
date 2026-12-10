@@ -2,11 +2,13 @@
 // 找出会显示成乱码的公式（定界符不配对、非法命令、本版 KaTeX 不支持的行距写法 \\[2pt] 等）。
 // 用法：node scripts/katex-audit.mjs（或 npm run check:katex）。发现问题以非零码退出。
 import { readdirSync, readFileSync, statSync } from "node:fs";
-import { createRequire } from "node:module";
 import { join } from "node:path";
+import vm from "node:vm";
 
-const require = createRequire(import.meta.url);
-const katex = require("../assets/katex/katex.min.js");
+const katexSandbox = { module: { exports: {} }, exports: {}, self: {} };
+vm.runInNewContext(readFileSync("assets/katex/katex.min.js", "utf8"), katexSandbox);
+const katex = katexSandbox.module.exports;
+const BARE_TEX = /\\(?:frac|dfrac|tfrac|sqrt|int|sum|lim|infty|pi|alpha|beta|gamma|sigma|tau|theta|lambda|mu|partial|cdot|times|le|ge|ne|approx|to|rightarrow|mathrm|mathbf|left|right)\b/;
 
 const walk = (dir, out = []) => {
   for (const name of readdirSync(dir)) {
@@ -43,7 +45,7 @@ for (const f of [...walk("src/bank"), ...walk("src/chapters")]) {
   let d;
   try { d = JSON.parse(readFileSync(f, "utf8")); } catch { continue; }
   for (const q of itemsOf(d)) {
-    const fields = [["text", q.text], ["answer", q.answer], ...(q.steps || []).map((s, i) => ["steps" + i, s])];
+    const fields = [["text", q.text], ["passage", q.passage], ["answer", q.answer], ...(q.steps || []).map((s, i) => ["steps" + i, s])];
     for (const [field, s] of fields) {
       if (typeof s !== "string") continue;
       for (const fo of formulas(s)) {
@@ -51,6 +53,15 @@ for (const f of [...walk("src/bank"), ...walk("src/chapters")]) {
         total++;
         try { katex.renderToString(fo.tex, { throwOnError: true, displayMode: !!fo.disp }); }
         catch (e) { bad++; report.push(`${q.id} ${field}: ${e.message.slice(0, 60)}「${fo.tex.slice(0, 60)}」`); }
+      }
+      const stripped = s.replace(/\\\([\s\S]*?\\\)/g, "").replace(/\\\[[\s\S]*?\\\]/g, "");
+      if (BARE_TEX.test(stripped)) {
+        bad++;
+        report.push(`${q.id} ${field}: 裸露 LaTeX 未包裹「${stripped.slice(0, 60)}」`);
+      }
+      if (/\\\(|\\\)|\\\[|\\\]/.test(stripped)) {
+        bad++;
+        report.push(`${q.id} ${field}: 多余/未配对定界符「${stripped.slice(0, 60)}」`);
       }
     }
   }

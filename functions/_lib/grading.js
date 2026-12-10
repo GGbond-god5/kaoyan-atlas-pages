@@ -131,19 +131,60 @@ function replaceLatexFracAndSqrt(expr) {
   for (let guard = 0; guard < 16; guard++) {
     const idx = s.indexOf('\\sqrt');
     if (idx < 0) break;
-    const a = readBraced(s, idx + 5);
+    let cursor = idx + 5;
+    while (cursor < s.length && /\s/.test(s[cursor])) cursor++;
+    let nth = null;
+    if (s[cursor] === '[') {
+      const closeBracket = s.indexOf(']', cursor + 1);
+      if (closeBracket > cursor + 1) {
+        nth = s.slice(cursor + 1, closeBracket).trim();
+        cursor = closeBracket + 1;
+      }
+    }
+    const a = readBraced(s, cursor);
     if (!a) break;
-    s = s.slice(0, idx) + `sqrt(${a.content})` + s.slice(a.end);
+    const rep = nth && nth !== '2' ? `((${a.content})^(1/(${nth})))` : `sqrt(${a.content})`;
+    s = s.slice(0, idx) + rep + s.slice(a.end);
   }
   return s;
 }
 
+const UNICODE_MATH_MAP = [
+  [/∞/g, '\\infty'],
+  [/±/g, '\\pm'],
+  [/≤/g, '\\le'],
+  [/≥/g, '\\ge'],
+  [/≠/g, '\\ne'],
+  [/≈/g, '\\approx'],
+  [/→/g, '\\to'],
+  [/√\s*\(([^)]+)\)/g, '\\sqrt{$1}'],
+  [/√\s*([0-9a-zA-Z]+)/g, '\\sqrt{$1}'],
+  [/°/g, '^{\\circ}'],
+  [/α/g, '\\alpha'],
+  [/β/g, '\\beta'],
+  [/γ/g, '\\gamma'],
+  [/δ/g, '\\delta'],
+  [/ε/g, '\\varepsilon'],
+  [/θ/g, '\\theta'],
+  [/λ/g, '\\lambda'],
+  [/μ/g, '\\mu'],
+  [/ρ/g, '\\rho'],
+  [/σ/g, '\\sigma'],
+  [/τ/g, '\\tau'],
+  [/φ/g, '\\varphi'],
+  [/ω/g, '\\omega'],
+  [/Δ/g, '\\Delta'],
+  [/Ω/g, '\\Omega'],
+];
+
 export function canonicalizeMathExpr(raw) {
   let s = stripOuterMath(raw);
   if (!s) return '';
+  for (const [re, rep] of UNICODE_MATH_MAP) s = s.replace(re, rep);
   s = s
     .replace(/\\dfrac/g, '\\frac')
     .replace(/\\tfrac/g, '\\frac')
+    .replace(/\\operatorname\{([^}]*)\}/g, '$1')
     .replace(/\\mathrm\{([^}]*)\}/g, '$1')
     .replace(/\\text\{([^}]*)\}/g, '$1')
     .replace(/\\left\s*/g, '')

@@ -47,7 +47,7 @@
           "answer": "\\(E(X)=1/\\lambda=\\bar X\\)，故 \\(\\hat\\lambda=1/\\bar X\\)。",
           "steps": [
             "一阶总体矩 \\(E(X)=1/\\lambda\\)（指数分布）。",
-            "令总体矩等于样本矩：\\(\\frac1\\lambda=\\bar X\\)。",
+            "令总体矩等于样本矩：\\(\\dfrac1\\lambda=\\bar X\\)。",
             "解出 \\(\\hat\\lambda=1/\\bar X\\)（\\(\\bar X>0\\)）。",
             "检验：\\(\\hat\\lambda>0\\)；当 \\(\\bar X\\to1/\\lambda\\) 时，\\(\\hat\\lambda\\to\\lambda\\)。"
           ]
@@ -91,10 +91,10 @@
           "text": "总体 \\(X\\sim E(\\lambda)\\)，样本 \\(x_1,\\dots,x_n\\)，求 \\(\\lambda\\) 的最大似然估计。",
           "answer": "\\(L=\\lambda^n e^{-\\lambda\\sum x_i}\\)，\\(\\ln L=n\\ln\\lambda-\\lambda\\sum x_i\\)，求导得 \\(\\hat\\lambda=n/\\sum x_i=1/\\bar x\\)。",
           "steps": [
-            "似然函数 \\(L(\\lambda)=\\prod_{i=1}^n\\lambda e^{-\\lambda x_i}=\\lambda^n e^{-\\lambda\\sum x_i}\\)。",
-            "取对数 \\(\\ln L=n\\ln\\lambda-\\lambda\\sum x_i\\)。",
-            "求导并令零：\\(\\frac{d\\ln L}{d\\lambda}=\\frac n\\lambda-\\sum x_i=0\\)，得 \\(\\hat\\lambda=\\frac{n}{\\sum x_i}=\\frac1{\\bar x}\\)。",
-            "二阶导 \\(-\\frac{n}{\\lambda^2}<0\\)，故为极大值；与矩估计一致。"
+            "似然函数 \\[\\begin{aligned}\nL(\\lambda) &= \\prod_{i=1}^n\\lambda e^{-\\lambda x_i} \\\\\n&= \\lambda^n e^{-\\lambda\\sum x_i}\n\\end{aligned}\\]。",
+            "取对数 \\(\\displaystyle \\ln L=n\\ln\\lambda-\\lambda\\sum x_i\\)。",
+            "求导并令零：\\[\\begin{aligned}\n\\dfrac{d\\ln L}{d\\lambda} &= \\dfrac n\\lambda-\\sum x_i \\\\\n&= 0\n\\end{aligned}\\]，得 \\[\\begin{aligned}\n\\hat\\lambda &= \\dfrac{n}{\\sum x_i} \\\\\n&= \\dfrac1{\\bar x}\n\\end{aligned}\\]。",
+            "二阶导 \\(-\\dfrac{n}{\\lambda^2}<0\\)，故为极大值；与矩估计一致。"
           ]
         }
       ],
@@ -135,12 +135,12 @@
           "year": "",
           "source": "数一真题同型",
           "text": "判断 \\(\\frac1n\\sum(X_i-\\bar X)^2\\) 是否为 \\(\\sigma^2\\) 的无偏估计。",
-          "answer": "不是。其期望为 \\(\\frac{n-1}{n}\\sigma^2\\)，修正为 \\(S^2\\)（分母 n-1）后才无偏。",
+          "answer": "不是。其期望为 \\(\\dfrac{n-1}{n}\\sigma^2\\)，修正为 \\(S^2\\)（分母 n-1）后才无偏。",
           "steps": [
-            "记 \\(T=\\frac1n\\sum_{i=1}^n(X_i-\\bar X)^2\\)。",
-            "利用 \\(\\sum(X_i-\\bar X)^2=(n-1)S^2\\)，且 \\(E(S^2)=\\sigma^2\\)。",
-            "\\(E(T)=\\frac{n-1}{n}\\sigma^2\\ne\\sigma^2\\)，故有偏，偏差为 \\(-\\sigma^2/n\\)。",
-            "修正：\\(S^2=\\frac1{n-1}\\sum(X_i-\\bar X)^2\\) 才无偏。"
+            "记 \\(T=\\dfrac1n\\sum_{i=1}^n(X_i-\\bar X)^2\\)。",
+            "利用 \\(\\displaystyle \\sum(X_i-\\bar X)^2=(n-1)S^2\\)，且 \\(E(S^2)=\\sigma^2\\)。",
+            "\\(E(T)=\\dfrac{n-1}{n}\\sigma^2\\ne\\sigma^2\\)，故有偏，偏差为 \\(-\\sigma^2/n\\)。",
+            "修正：\\(\\displaystyle S^2=\\dfrac1{n-1}\\sum(X_i-\\bar X)^2\\) 才无偏。"
           ]
         }
       ],
@@ -181,11 +181,11 @@
           "year": "",
           "source": "数一真题同型",
           "text": "总体正态，方差未知，n=16，\\(\\bar X=10,S=2\\)，求 \\(\\mu\\) 的 95% 置信区间（\\(t_{0.025}(15)=2.131\\)）。",
-          "answer": "\\(10\\pm2.131\\times\\frac{2}{4}=10\\pm1.0655\\)，即 \\((8.93,11.07)\\)。",
+          "answer": "\\(10\\pm2.131\\times\\dfrac{2}{4}=10\\pm1.0655\\)，即 \\((8.93,11.07)\\)。",
           "steps": [
-            "方差未知，用 \\(t\\) 枢轴量 \\(t=\\frac{\\bar X-\\mu}{S/\\sqrt n}\\sim t(n-1)\\)。",
+            "方差未知，用 \\(t\\) 枢轴量 \\(t=\\dfrac{\\bar X-\\mu}{S/\\sqrt n}\\sim t(n-1)\\)。",
             "置信水平 0.95，\\(\\alpha/2=0.025\\)，临界值 \\(t_{0.025}(15)=2.131\\)。",
-            "误差限 \\(=2.131\\times\\frac{S}{\\sqrt n}=2.131\\times\\frac24=1.0655\\)。",
+            "误差限 \\[\\begin{aligned}\n&= 2.131\\times\\dfrac{S}{\\sqrt n} \\\\\n&= 2.131\\times\\dfrac24 \\\\\n&= 1.0655\n\\end{aligned}\\]。",
             "区间 \\(\\bar X\\pm\\) 误差限 \\(=10\\pm1.0655\\)，即 \\((8.93,11.07)\\)。"
           ]
         }
@@ -280,7 +280,7 @@
           "answer": "\\(|t|>t_{\\alpha/2}(n-1)\\)，其中 \\(t=(\\bar X-\\mu_0)/(S/\\sqrt n)\\)。双侧检验取两端，每端面积 \\(\\alpha/2\\)。",
           "steps": [
             "建立假设：\\(H_0:\\mu=\\mu_0\\)，\\(H_1:\\mu\\ne\\mu_0\\)，方差未知。",
-            "检验统计量 \\(t=\\frac{\\bar X-\\mu_0}{S/\\sqrt n}\\)，在 \\(H_0\\) 下服从 \\(t(n-1)\\)。",
+            "检验统计量 \\(t=\\dfrac{\\bar X-\\mu_0}{S/\\sqrt n}\\)，在 \\(H_0\\) 下服从 \\(t(n-1)\\)。",
             "双侧检验显著性 \\(\\alpha\\)，拒绝域为 \\(|t|>t_{\\alpha/2}(n-1)\\)。",
             "等价地计算 \\(p=P(|T|>|t|)\\)，若 \\(p<\\alpha\\) 则拒绝 \\(H_0\\)。"
           ]

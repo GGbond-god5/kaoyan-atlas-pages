@@ -16,8 +16,8 @@
       "text": "设函数 \\(f(x) = x - \\ln x - a x^2\\ (a \\ne 0)\\) 有唯一零点，则 \\(a\\) 的取值范围为（  ）。\nA. \\((0, 2)\\)\nB. \\((0, +\\infty)\\)\nC. \\((2, +\\infty)\\)\nD. \\((2, e)\\)",
       "answer": "B",
       "steps": [
-        "函数定义域为 \\((0, +\\infty)\\)，方程 \\(x - \\ln x - ax^2 = 0\\) 等价于 \\(\\frac{x - \\ln x}{x^2} = a\\)。",
-        "令 \\(g(x) = \\frac{x - \\ln x}{x^2}\\ (x > 0)\\)，求导得 \\(g'(x) = \\frac{x(1 - 1/x) - 2(x - \\ln x)}{x^3} = \\frac{2\\ln x - x - 1}{x^3}\\)。",
+        "函数定义域为 \\((0, +\\infty)\\)，方程 \\(x - \\ln x - ax^2 = 0\\) 等价于 \\(\\dfrac{x - \\ln x}{x^2} = a\\)。",
+        "令 \\(g(x) = \\dfrac{x - \\ln x}{x^2}\\ (x > 0)\\)，求导得 \\[\\begin{aligned}\ng'(x) &= \\dfrac{x(1 - 1/x) - 2(x - \\ln x)}{x^3} \\\\\n&= \\dfrac{2\\ln x - x - 1}{x^3}\n\\end{aligned}\\]。",
         "由基本不等式 \\(\\ln x \\le x - 1\\)，有 \\(2\\ln x - x - 1 \\le 2x - 2 - x - 1 = x - 3\\)，且 \\(2\\ln x - x - 1\\) 在 \\(x = 2\\) 处取得最大值 \\(2\\ln 2 - 3 < 0\\)，故 \\(g'(x) < 0\\) 恒成立，\\(g(x)\\) 在 \\((0, +\\infty)\\) 上严格单调递减。",
         "又 \\(\\lim_{x\\to 0^+} g(x) = +\\infty\\)，\\(\\lim_{x\\to +\\infty} g(x) = 0\\)，故 \\(g(x)\\) 的值域为 \\((0, +\\infty)\\) 且每个值仅取一次，因此 \\(a \\in (0, +\\infty)\\)。故选 B。"
       ],
@@ -42,10 +42,10 @@
       "text": "设 \\(z = z(x,y)\\) 由方程 \\(\\frac{x}{z} = f\\left(\\frac{y}{z}\\right)\\) 确定，其中 \\(f\\) 为可微函数，则 \\(x\\frac{\\partial z}{\\partial x} + y\\frac{\\partial z}{\\partial y} = \\)（  ）。\nA. \\(0\\)\nB. \\(x\\)\nC. \\(y\\)\nD. \\(z\\)",
       "answer": "D",
       "steps": [
-        "对方程 \\(\\frac{x}{z} = f\\left(\\frac{y}{z}\\right)\\) 两边分别关于 \\(x, y\\) 求偏导。",
-        "对 \\(x\\) 求偏导：\\(\\frac{z - x z_x}{z^2} = f'\\left(\\frac{y}{z}\\right) \\cdot \\left(-\\frac{y z_x}{z^2}\\right)\\)，整理得 \\(z = \\left[x - y f'\\left(\\frac{y}{z}\\right)\\right] z_x\\)。",
-        "对 \\(y\\) 求偏导：\\(-\\frac{x z_y}{z^2} = f'\\left(\\frac{y}{z}\\right) \\cdot \\frac{z - y z_y}{z^2}\\)，整理得 \\(z f'\\left(\\frac{y}{z}\\right) = \\left[y f'\\left(\\frac{y}{z}\\right) - x\\right] z_y\\)。",
-        "将 \\(z_x = \\frac{z}{x - y f'}\\) 与 \\(z_y = \\frac{-z f'}{x - y f'}\\) 代入得 \\(x z_x + y z_y = \\frac{z(x - y f')}{x - y f'} = z\\)（亦可直接由 \\(z(x,y)\\) 为一次齐次函数及欧拉定理得出）。故选 D。"
+        "对方程 \\(\\dfrac{x}{z} = f\\left(\\dfrac{y}{z}\\right)\\) 两边分别关于 \\(x, y\\) 求偏导。",
+        "对 \\(x\\) 求偏导：\\(\\dfrac{z - x z_x}{z^2} = f'\\left(\\dfrac{y}{z}\\right) \\cdot \\left(-\\dfrac{y z_x}{z^2}\\right)\\)，整理得 \\[z = \\left[x - y f'\\left(\\dfrac{y}{z}\\right)\\right] z_x\\]。",
+        "对 \\(y\\) 求偏导：\\(-\\dfrac{x z_y}{z^2} = f'\\left(\\dfrac{y}{z}\\right) \\cdot \\dfrac{z - y z_y}{z^2}\\)，整理得 \\[z f'\\left(\\dfrac{y}{z}\\right) = \\left[y f'\\left(\\dfrac{y}{z}\\right) - x\\right] z_y\\]。",
+        "将 \\(z_x = \\dfrac{z}{x - y f'}\\) 与 \\(z_y = \\dfrac{-z f'}{x - y f'}\\) 代入得 \\[\\begin{aligned}\nx z_x + y z_y &= \\dfrac{z(x - y f')}{x - y f'} \\\\\n&= z\n\\end{aligned}\\]（亦可直接由 \\(z(x,y)\\) 为一次齐次函数及欧拉定理得出）。故选 D。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-14.png",
@@ -68,10 +68,10 @@
       "text": "设反常积分 \\(I = \\int_0^{+\\infty} \\left(\\frac{ax}{1+x^2} - \\frac{1}{1+2x}\\right)\\mathrm{d}x\\) 收敛，则（  ）。\nA. \\(I = \\ln\\frac{1}{2}\\)\nB. \\(I = \\frac{1}{2}\\ln 2\\)\nC. \\(I = -\\ln\\frac{1}{2}\\)\nD. \\(I = -\\frac{1}{2}\\ln 2\\)",
       "answer": "D",
       "steps": [
-        "将原函数求出：\\(\\int \\left(\\frac{ax}{1+x^2} - \\frac{1}{1+2x}\\right)\\mathrm{d}x = \\frac{a}{2}\\ln(1+x^2) - \\frac{1}{2}\\ln(1+2x) = \\frac{1}{2}\\ln\\frac{(1+x^2)^a}{1+2x}\\)。",
-        "当 \\(x \\to +\\infty\\) 时，\\(\\frac{(1+x^2)^a}{1+2x} \\sim \\frac{1}{2}x^{2a-1}\\)。要使极限存在有限，必须有 \\(2a - 1 = 0\\)，即 \\(a = \\frac{1}{2}\\)。",
-        "当 \\(a = \\frac{1}{2}\\) 时，\\(\\lim_{x\\to +\\infty} \\frac{1}{2}\\ln\\frac{\\sqrt{1+x^2}}{1+2x} = \\frac{1}{2}\\ln\\frac{1}{2} = -\\frac{1}{2}\\ln 2\\)。",
-        "下限 \\(x = 0\\) 处原函数值为 \\(\\frac{1}{2}\\ln 1 = 0\\)，故 \\(I = -\\frac{1}{2}\\ln 2\\)。故选 D。"
+        "将原函数求出：\\[\\begin{aligned}\n\\int \\left(\\dfrac{ax}{1+x^2} - \\dfrac{1}{1+2x}\\right)\\mathrm{d}x &= \\dfrac{a}{2}\\ln(1+x^2) - \\dfrac{1}{2}\\ln(1+2x) \\\\\n&= \\dfrac{1}{2}\\ln\\dfrac{(1+x^2)^a}{1+2x}\n\\end{aligned}\\]。",
+        "当 \\(x \\to +\\infty\\) 时，\\[\\dfrac{(1+x^2)^a}{1+2x} \\sim \\dfrac{1}{2}x^{2a-1}\\]。要使极限存在有限，必须有 \\(2a - 1 = 0\\)，即 \\(a = \\dfrac{1}{2}\\)。",
+        "当 \\(a = \\dfrac{1}{2}\\) 时，\\[\\begin{aligned}\n\\lim_{x\\to +\\infty} \\dfrac{1}{2}\\ln\\dfrac{\\sqrt{1+x^2}}{1+2x} &= \\dfrac{1}{2}\\ln\\dfrac{1}{2} \\\\\n&= -\\dfrac{1}{2}\\ln 2\n\\end{aligned}\\]。",
+        "下限 \\(x = 0\\) 处原函数值为 \\(\\dfrac{1}{2}\\ln 1 = 0\\)，故 \\(I = -\\dfrac{1}{2}\\ln 2\\)。故选 D。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-14.png",
@@ -94,9 +94,9 @@
       "text": "级数 \\(\\sum_{n=0}^{\\infty} \\frac{e^{-n}}{n+1}\\) 的和为（  ）。\nA. \\(e - \\ln(e-1)\\)\nB. \\(e\\)\nC. \\(e^{-1}\\)\nD. \\(e - e\\ln(e-1)\\)",
       "answer": "D",
       "steps": [
-        "将通项改写为 \\(\\frac{e^{-n}}{n+1} = e \\cdot \\frac{(e^{-1})^{n+1}}{n+1}\\)。",
-        "利用幂级数展开式 \\(\\sum_{k=1}^{\\infty} \\frac{x^k}{k} = -\\ln(1-x)\\ (|x| < 1)\\)。",
-        "取 \\(x = e^{-1} \\in (0, 1)\\)，得 \\(\\sum_{n=0}^{\\infty} \\frac{(e^{-1})^{n+1}}{n+1} = -\\ln\\left(1 - \\frac{1}{e}\\right) = -\\ln\\frac{e-1}{e} = 1 - \\ln(e-1)\\)。",
+        "将通项改写为 \\[\\dfrac{e^{-n}}{n+1} = e \\cdot \\dfrac{(e^{-1})^{n+1}}{n+1}\\]。",
+        "利用幂级数展开式 \\[\\sum_{k=1}^{\\infty} \\dfrac{x^k}{k} = -\\ln(1-x)\\ (|x| < 1)\\]。",
+        "取 \\(x = e^{-1} \\in (0, 1)\\)，得 \\[\\begin{aligned}\n\\sum_{n=0}^{\\infty} \\dfrac{(e^{-1})^{n+1}}{n+1} &= -\\ln\\left(1 - \\dfrac{1}{e}\\right) \\\\\n&= -\\ln\\dfrac{e-1}{e} \\\\\n&= 1 - \\ln(e-1)\n\\end{aligned}\\]。",
         "两边乘以 \\(e\\) 得原级数和为 \\(e[1 - \\ln(e-1)] = e - e\\ln(e-1)\\)。故选 D。"
       ],
       "figures": [],
@@ -147,7 +147,7 @@
       "answer": "C",
       "steps": [
         "由 \\(A \\sim B\\)，存在可逆矩阵 \\(P\\) 使得 \\(P^{-1} A P = B\\)。",
-        "对任意 \\(\\lambda \\in \\mathbb{R}\\)，有 \\(P^{-1}(\\lambda E - A)P = \\lambda P^{-1}EP - P^{-1}AP = \\lambda E - B\\)，故 \\(\\lambda E - A \\sim \\lambda E - B\\)，C 正确。",
+        "对任意 \\(\\lambda \\in \\mathbb{R}\\)，有 \\[\\begin{aligned}\nP^{-1}(\\lambda E - A)P &= \\lambda P^{-1}EP - P^{-1}AP \\\\\n&= \\lambda E - B\n\\end{aligned}\\]，故 \\(\\lambda E - A \\sim \\lambda E - B\\)，C 正确。",
         "A 显然错误（相似矩阵一般不相等）；B 错误（只有可对角化矩阵才与对角矩阵相似）。",
         "D 错误（若 \\(A\\boldsymbol{\\xi}=\\lambda\\boldsymbol{\\xi}\\)，则 \\(B(P^{-1}\\boldsymbol{\\xi})=\\lambda(P^{-1}\\boldsymbol{\\xi})\\)，特征向量一般不同）。故选 C。"
       ],
@@ -199,9 +199,9 @@
       "answer": "B",
       "steps": [
         "由独立泊松分布的可加性，\\(X + Y \\sim P(\\lambda_1 + \\lambda_2)\\)。",
-        "对任意 \\(k \\in \\{0, 1, \\dots, n\\}\\)，计算条件概率：\\(P\\{X = k \\mid X + Y = n\\} = \\frac{P\\{X = k, Y = n - k\\}}{P\\{X + Y = n\\}}\\)。",
-        "代入泊松分布律得 \\(\\frac{\\frac{\\lambda_1^k e^{-\\lambda_1}}{k!} \\cdot \\frac{\\lambda_2^{n-k} e^{-\\lambda_2}}{(n-k)!}}{\\frac{(\\lambda_1+\\lambda_2)^n e^{-(\\lambda_1+\\lambda_2)}}{n!}} = C_n^k \\frac{\\lambda_1^k \\lambda_2^{n-k}}{(\\lambda_1+\\lambda_2)^n}\\)。",
-        "整理得 \\(C_n^k \\left(\\frac{\\lambda_1}{\\lambda_1+\\lambda_2}\\right)^k \\left(\\frac{\\lambda_2}{\\lambda_1+\\lambda_2}\\right)^{n-k}\\)，即条件分布为 \\(B\\left(n, \\frac{\\lambda_1}{\\lambda_1+\\lambda_2}\\right)\\)。故选 B。"
+        "对任意 \\(k \\in \\{0, 1, \\dots, n\\}\\)，计算条件概率：\\[\\begin{aligned}\nP\\{X &= k \\mid X + Y \\\\\n&= n\\} \\\\\n&= \\dfrac{P\\{X = k, Y = n - k\\}}{P\\{X + Y = n\\}}\n\\end{aligned}\\]。",
+        "代入泊松分布律得 \\[\\dfrac{\\dfrac{\\lambda_1^k e^{-\\lambda_1}}{k!} \\cdot \\dfrac{\\lambda_2^{n-k} e^{-\\lambda_2}}{(n-k)!}}{\\dfrac{(\\lambda_1+\\lambda_2)^n e^{-(\\lambda_1+\\lambda_2)}}{n!}} = C_n^k \\dfrac{\\lambda_1^k \\lambda_2^{n-k}}{(\\lambda_1+\\lambda_2)^n}\\]。",
+        "整理得 \\(C_n^k \\left(\\dfrac{\\lambda_1}{\\lambda_1+\\lambda_2}\\right)^k \\left(\\dfrac{\\lambda_2}{\\lambda_1+\\lambda_2}\\right)^{n-k}\\)，即条件分布为 \\[B\\left(n, \\dfrac{\\lambda_1}{\\lambda_1+\\lambda_2}\\right)\\]。故选 B。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-15.png",
@@ -224,10 +224,10 @@
       "text": "设 \\(X_1, X_2, \\dots, X_n\\ (n > 1)\\) 相互独立，且均服从正态分布 \\(N(\\mu, \\sigma^2)(\\sigma > 0)\\)，记 \\(Y = \\frac{1}{n}\\sum_{i=1}^n |X_i - \\mu|\\)，则 \\(D(Y) = \\)（  ）。\nA. \\(\\sqrt{\\frac{2}{\\pi}}\\sigma\\)\nB. \\(\\left(1 - \\frac{2}{\\pi}\\right)\\sigma^2\\)\nC. \\(\\left(1 - \\frac{2}{\\pi}\\right)\\frac{\\sigma^2}{n}\\)\nD. \\(\\left(1 - \\frac{2}{\\pi}\\right)\\frac{\\sigma^2}{n^2}\\)",
       "answer": "C",
       "steps": [
-        "对每个 \\(i\\)，令 \\(Z_i = \\frac{X_i - \\mu}{\\sigma} \\sim N(0,1)\\)，则 \\(|X_i - \\mu| = \\sigma |Z_i|\\)。",
-        "计算 \\(E(|Z_i|) = \\sqrt{\\frac{2}{\\pi}}\\)，且 \\(E(|Z_i|^2) = E(Z_i^2) = 1\\)，故 \\(D(|Z_i|) = 1 - \\frac{2}{\\pi}\\)。",
-        "于是 \\(D(|X_i - \\mu|) = \\sigma^2 D(|Z_i|) = \\left(1 - \\frac{2}{\\pi}\\right)\\sigma^2\\)。",
-        "由独立性得 \\(D(Y) = \\frac{1}{n^2} \\sum_{i=1}^n D(|X_i - \\mu|) = \\left(1 - \\frac{2}{\\pi}\\right)\\frac{\\sigma^2}{n}\\)。故选 C。"
+        "对每个 \\(i\\)，令 \\(Z_i = \\dfrac{X_i - \\mu}{\\sigma} \\sim N(0,1)\\)，则 \\(|X_i - \\mu| = \\sigma |Z_i|\\)。",
+        "计算 \\(E(|Z_i|) = \\sqrt{\\dfrac{2}{\\pi}}\\)，且 \\(E(|Z_i|^2) = E(Z_i^2) = 1\\)，故 \\(D(|Z_i|) = 1 - \\dfrac{2}{\\pi}\\)。",
+        "于是 \\[\\begin{aligned}\nD(|X_i - \\mu|) &= \\sigma^2 D(|Z_i|) \\\\\n&= \\left(1 - \\dfrac{2}{\\pi}\\right)\\sigma^2\n\\end{aligned}\\]。",
+        "由独立性得 \\[\\begin{aligned}\nD(Y) &= \\dfrac{1}{n^2} \\sum_{i=1}^n D(|X_i - \\mu|) \\\\\n&= \\left(1 - \\dfrac{2}{\\pi}\\right)\\dfrac{\\sigma^2}{n}\n\\end{aligned}\\]。故选 C。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-15.png",
@@ -251,8 +251,8 @@
       "answer": "C",
       "steps": [
         "设单次试验成功概率为 \\(p\\)，则 \\(X \\sim B(100, p)\\)，\\(Y = 100 - X \\sim B(100, 1-p)\\)。",
-        "方差 \\(D(X) = D(Y) = 100p(1-p)\\)，当 \\(p = \\frac{1}{2}\\) 时取得最大值 \\(100 \\times \\frac{1}{4} = 25\\)。",
-        "由于 \\(Y = 100 - X\\)，协方差 \\(\\mathrm{Cov}(X, Y) = \\mathrm{Cov}(X, 100 - X) = -D(X)\\)。",
+        "方差 \\(D(X) = D(Y) = 100p(1-p)\\)，当 \\(p = \\dfrac{1}{2}\\) 时取得最大值 \\(100 \\times \\dfrac{1}{4} = 25\\)。",
+        "由于 \\(Y = 100 - X\\)，协方差 \\[\\begin{aligned}\n\\mathrm{Cov}(X, Y) &= \\mathrm{Cov}(X, 100 - X) \\\\\n&= -D(X)\n\\end{aligned}\\]。",
         "代入最大值 \\(D(X) = 25\\)，得 \\(\\mathrm{Cov}(X, Y) = -25\\)。故选 C。"
       ],
       "figures": [],
@@ -274,12 +274,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设常数 \\(a, b\\) 使得 \\(\\lim_{x\\to +\\infty} \\left(\\sqrt{4x^2 + \\frac{a}{2}x + 1} - ax - b\\right) = 0\\)，则在 \\((0, +\\infty)\\) 内 \\(y = \\sqrt{4x^2 + \\frac{a}{2}x + 1}\\) 的斜渐近线为____。",
-      "answer": "\\(y = 2x + \\frac{1}{4}\\)",
+      "answer": "\\(y = 2x + \\dfrac{1}{4}\\)",
       "steps": [
         "由极限为 \\(0\\) 知 \\(y = ax + b\\) 即为所求斜渐近线。",
-        "先求 \\(a = \\lim_{x\\to +\\infty} \\frac{\\sqrt{4x^2 + \\frac{a}{2}x + 1}}{x} = 2\\)。",
-        "将 \\(a = 2\\) 代入求 \\(b\\)：\\(b = \\lim_{x\\to +\\infty}\\left(\\sqrt{4x^2 + x + 1} - 2x\\right) = \\lim_{x\\to +\\infty}\\frac{x + 1}{\\sqrt{4x^2 + x + 1} + 2x} = \\frac{1}{4}\\)。",
-        "故斜渐近线方程为 \\(y = 2x + \\frac{1}{4}\\)。"
+        "先求 \\[\\begin{aligned}\na &= \\lim_{x\\to +\\infty} \\dfrac{\\sqrt{4x^2 + \\dfrac{a}{2}x + 1}}{x} \\\\\n&= 2\n\\end{aligned}\\]。",
+        "将 \\(a = 2\\) 代入求 \\(b\\)：\\[\\begin{aligned}\nb &= \\lim_{x\\to +\\infty}\\left(\\sqrt{4x^2 + x + 1} - 2x\\right) \\\\\n&= \\lim_{x\\to +\\infty}\\dfrac{x + 1}{\\sqrt{4x^2 + x + 1} + 2x} \\\\\n&= \\dfrac{1}{4}\n\\end{aligned}\\]。",
+        "故斜渐近线方程为 \\(y = 2x + \\dfrac{1}{4}\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-15.png",
@@ -300,12 +300,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设某商品从时刻 \\(0\\) 到时刻 \\(t\\) 的销售量为 \\(f(t) = kt, t \\in [0, T]\\)，\\(k\\) 为正常数。若在 \\(T\\) 时刻将数量为 \\(Q\\) 的该商品销售完，则在时间段 \\([0, T]\\) 上，该商品的平均剩余量为____。",
-      "answer": "\\(\\frac{Q}{2}\\)",
+      "answer": "\\(\\dfrac{Q}{2}\\)",
       "steps": [
-        "由在 \\(T\\) 时刻销售完数量为 \\(Q\\) 的商品，得 \\(f(T) = kT = Q\\)，即 \\(k = \\frac{Q}{T}\\)。",
-        "在任意时刻 \\(t \\in [0, T]\\)，商品的剩余量为 \\(R(t) = Q - kt = Q\\left(1 - \\frac{t}{T}\\right)\\)。",
-        "利用函数在区间上的平均值公式，平均剩余量为 \\(\\overline{R} = \\frac{1}{T}\\int_0^T Q\\left(1 - \\frac{t}{T}\\right)\\mathrm{d}t\\)。",
-        "计算积分得 \\(\\overline{R} = \\frac{Q}{T}\\left[t - \\frac{t^2}{2T}\\right]_0^T = \\frac{Q}{2}\\)。"
+        "由在 \\(T\\) 时刻销售完数量为 \\(Q\\) 的商品，得 \\(f(T) = kT = Q\\)，即 \\(k = \\dfrac{Q}{T}\\)。",
+        "在任意时刻 \\(t \\in [0, T]\\)，商品的剩余量为 \\[\\begin{aligned}\nR(t) &= Q - kt \\\\\n&= Q\\left(1 - \\dfrac{t}{T}\\right)\n\\end{aligned}\\]。",
+        "利用函数在区间上的平均值公式，平均剩余量为 \\[\\overline{R} = \\dfrac{1}{T}\\int_0^T Q\\left(1 - \\dfrac{t}{T}\\right)\\mathrm{d}t\\]。",
+        "计算积分得 \\[\\begin{aligned}\n\\overline{R} &= \\dfrac{Q}{T}\\left[t - \\dfrac{t^2}{2T}\\right]_0^T \\\\\n&= \\dfrac{Q}{2}\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-15.png",
@@ -326,12 +326,12 @@
       "isReal": false,
       "isMock": true,
       "text": "设函数 \\(f(x,y) = \\begin{cases} (x^2+y^2)^{\\alpha}\\sin\\frac{1}{x^2+y^2}, & (x,y) \\ne (0,0), \\\\ 0, & (x,y) = (0,0), \\end{cases}\\) 在点 \\((0,0)\\) 处可微，则 \\(\\alpha\\) 的取值范围为____。",
-      "answer": "\\(\\left(\\frac{1}{2}, +\\infty\\right)\\)",
+      "answer": "\\(\\left(\\dfrac{1}{2}, +\\infty\\right)\\)",
       "steps": [
-        "先求在 \\((0,0)\\) 处的偏导数：\\(f'_x(0,0) = \\lim_{x\\to 0} \\frac{x^{2\\alpha}\\sin(1/x^2)}{x} = \\lim_{x\\to 0} \\frac{|x|^{2\\alpha}}{x}\\sin\\frac{1}{x^2}\\)，该极限存在（且为 \\(0\\)）当且仅当 \\(2\\alpha - 1 > 0\\)，即 \\(\\alpha > \\frac{1}{2}\\)；同理 \\(f'_y(0,0) = 0\\) 也需 \\(\\alpha > \\frac{1}{2}\\)。",
-        "再检验全微分定义：\\(\\lim_{(x,y)\\to(0,0)} \\frac{f(x,y) - f(0,0) - 0\\cdot x - 0\\cdot y}{\\sqrt{x^2+y^2}} = \\lim_{(x,y)\\to(0,0)} (x^2+y^2)^{\\alpha - \\frac{1}{2}} \\sin\\frac{1}{x^2+y^2}\\)。",
-        "由于 \\(\\left|\\sin\\frac{1}{x^2+y^2}\\right| \\le 1\\) 且在 \\((0,0)\\) 附近振荡，上式极限为 \\(0\\) 的充要条件是 \\(\\alpha - \\frac{1}{2} > 0\\)，即 \\(\\alpha > \\frac{1}{2}\\)。",
-        "综上，\\(\\alpha\\) 的取值范围为 \\(\\left(\\frac{1}{2}, +\\infty\\right)\\)。"
+        "先求在 \\((0,0)\\) 处的偏导数：\\[\\begin{aligned}\nf'_x(0,0) &= \\lim_{x\\to 0} \\dfrac{x^{2\\alpha}\\sin(1/x^2)}{x} \\\\\n&= \\lim_{x\\to 0} \\dfrac{|x|^{2\\alpha}}{x}\\sin\\dfrac{1}{x^2}\n\\end{aligned}\\]，该极限存在（且为 \\(0\\)）当且仅当 \\(2\\alpha - 1 > 0\\)，即 \\(\\alpha > \\dfrac{1}{2}\\)；同理 \\(f'_y(0,0) = 0\\) 也需 \\(\\alpha > \\dfrac{1}{2}\\)。",
+        "再检验全微分定义：\\[\\lim_{(x,y)\\to(0,0)} \\dfrac{f(x,y) - f(0,0) - 0\\cdot x - 0\\cdot y}{\\sqrt{x^2+y^2}} = \\lim_{(x,y)\\to(0,0)} (x^2+y^2)^{\\alpha - \\frac{1}{2}} \\sin\\dfrac{1}{x^2+y^2}\\]。",
+        "由于 \\(\\left|\\sin\\dfrac{1}{x^2+y^2}\\right| \\le 1\\) 且在 \\((0,0)\\) 附近振荡，上式极限为 \\(0\\) 的充要条件是 \\(\\alpha - \\dfrac{1}{2} > 0\\)，即 \\(\\alpha > \\dfrac{1}{2}\\)。",
+        "综上，\\(\\alpha\\) 的取值范围为 \\(\\left(\\dfrac{1}{2}, +\\infty\\right)\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-15.png",
@@ -354,9 +354,9 @@
       "text": "\\(\\lim_{n\\to\\infty} \\frac{1}{n^2} \\sum_{j=1}^{2n} \\sum_{i=1}^n \\left[\\frac{2i + j}{n}\\right]\\)（这里 \\([x]\\) 表示不超过 \\(x\\) 的最大整数）\\(= \\)____。",
       "answer": "\\(3\\)",
       "steps": [
-        "利用二重定积分的定义（黎曼和），将极限化为矩形区域上的二重积分：\\(\\lim_{n\\to\\infty} \\frac{1}{n^2} \\sum_{j=1}^{2n} \\sum_{i=1}^n \\left[2\\cdot\\frac{i}{n} + \\frac{j}{n}\\right] = \\int_0^1 \\mathrm{d}x \\int_0^2 [2x + y]\\,\\mathrm{d}y\\)。",
+        "利用二重定积分的定义（黎曼和），将极限化为矩形区域上的二重积分：\\[\\lim_{n\\to\\infty} \\dfrac{1}{n^2} \\sum_{j=1}^{2n} \\sum_{i=1}^n \\left[2\\cdot\\dfrac{i}{n} + \\dfrac{j}{n}\\right] = \\int_0^1 \\mathrm{d}x \\int_0^2 [2x + y]\\,\\mathrm{d}y\\]。",
         "固定 \\(x \\in [0, 1]\\)，令 \\(u = 2x \\in [0, 2]\\) 并作换元 \\(w = u + y\\)，则内层积分为 \\(\\int_u^{u+2} [w]\\,\\mathrm{d}w\\)。",
-        "分段计算：当 \\(u \\in [0, 1]\\) 时，\\(\\int_u^1 0\\,\\mathrm{d}w + \\int_1^2 1\\,\\mathrm{d}w + \\int_2^{u+2} 2\\,\\mathrm{d}w = 1 + 2u\\)；当 \\(u \\in [1, 2]\\) 时，\\(\\int_u^2 1\\,\\mathrm{d}w + \\int_2^3 2\\,\\mathrm{d}w + \\int_3^{u+2} 3\\,\\mathrm{d}w = (2-u) + 2 + 3(u-1) = 1 + 2u\\)。",
+        "分段计算：当 \\(u \\in [0, 1]\\) 时，\\[\\int_u^1 0\\,\\mathrm{d}w + \\int_1^2 1\\,\\mathrm{d}w + \\int_2^{u+2} 2\\,\\mathrm{d}w = 1 + 2u\\]；当 \\(u \\in [1, 2]\\) 时，\\[\\int_u^2 1\\,\\mathrm{d}w + \\int_2^3 2\\,\\mathrm{d}w + \\int_3^{u+2} 3\\,\\mathrm{d}w = (2-u) + 2 + 3(u-1) = 1 + 2u\\]。",
         "因此对所有 \\(x \\in [0, 1]\\)，内层积分恒等于 \\(1 + 4x\\)，故原极限 \\(= \\int_0^1 (1 + 4x)\\,\\mathrm{d}x = 1 + 2 = 3\\)。"
       ],
       "figures": [],
@@ -382,8 +382,8 @@
       "steps": [
         "由正交变换下的标准形知，实对称矩阵 \\(A\\) 的特征值为 \\(-2, 8, 0\\)。",
         "由 \\(E + B = AB\\) 移项得 \\((A - E)B = E\\)，故 \\(B\\) 可逆且 \\(B^{-1} = A - E\\)。",
-        "于是 \\(B^{-1} + 2E = (A - E) + 2E = A + E\\)。",
-        "\\(A + E\\) 的特征值为 \\(-2+1 = -1\\), \\(8+1 = 9\\), \\(0+1 = 1\\)，故 \\(|B^{-1} + 2E| = |A + E| = (-1) \\times 9 \\times 1 = -9\\)。"
+        "于是 \\[\\begin{aligned}\nB^{-1} + 2E &= (A - E) + 2E \\\\\n&= A + E\n\\end{aligned}\\]。",
+        "\\(A + E\\) 的特征值为 \\(-2+1 = -1\\), \\(8+1 = 9\\), \\(0+1 = 1\\)，故 \\[\\begin{aligned}\n|B^{-1} + 2E| &= |A + E| \\\\\n&= (-1) \\times 9 \\times 1 \\\\\n&= -9\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
@@ -407,8 +407,8 @@
       "answer": "\\(108\\)",
       "steps": [
         "由二维正态分布参数知 \\(E(X) = E(Y) = 0\\)，\\(D(X) = 4\\)，\\(D(Y) = 16\\)，\\(\\rho_{XY} = -0.5\\)。",
-        "于是 \\(\\mathrm{Cov}(X, Y) = \\rho_{XY}\\sqrt{D(X)D(Y)} = -0.5 \\times 2 \\times 4 = -4\\)。",
-        "因 \\(E(aX + 3Y) = 0\\)，故 \\(E(Z) = D(aX + 3Y) = a^2 D(X) + 9 D(Y) + 6a\\mathrm{Cov}(X, Y) = 4a^2 - 24a + 144\\)。",
+        "于是 \\[\\begin{aligned}\n\\mathrm{Cov}(X, Y) &= \\rho_{XY}\\sqrt{D(X)D(Y)} \\\\\n&= -0.5 \\times 2 \\times 4 \\\\\n&= -4\n\\end{aligned}\\]。",
+        "因 \\(E(aX + 3Y) = 0\\)，故 \\[\\begin{aligned}\nE(Z) &= D(aX + 3Y) \\\\\n&= a^2 D(X) + 9 D(Y) + 6a\\mathrm{Cov}(X, Y) \\\\\n&= 4a^2 - 24a + 144\n\\end{aligned}\\]。",
         "配方得 \\(E(Z) = 4(a - 3)^2 + 108\\)，当 \\(a = 3\\) 时取得最小值 \\(108\\)。"
       ],
       "figures": [],
@@ -432,11 +432,11 @@
       "text": "设 \\(f(x)\\) 连续，且 \\(\\lim_{x\\to 1} \\frac{f(x)}{x-1} = 2\\)，求 \\(\\lim_{x\\to 0} \\frac{\\int_0^{x^2} e^t f(e^t - e^{x^2} + 1)\\mathrm{d}t}{x^2 \\ln(\\cos x)}\\)。",
       "answer": "\\(2\\)",
       "steps": [
-        "由 \\(f(x)\\) 连续及 \\(\\lim_{x\\to 1} \\frac{f(x)}{x-1} = 2\\)，得 \\(f(1) = 0\\) 且 \\(f'(1) = 2\\)。",
-        "分母等价无穷小替换：当 \\(x \\to 0\\) 时，\\(\\ln(\\cos x) = \\ln[1 + (\\cos x - 1)] \\sim \\cos x - 1 \\sim -\\frac{1}{2}x^2\\)，故分母 \\(\\sim -\\frac{1}{2}x^4\\)。",
+        "由 \\(f(x)\\) 连续及 \\(\\lim_{x\\to 1} \\dfrac{f(x)}{x-1} = 2\\)，得 \\(f(1) = 0\\) 且 \\(f'(1) = 2\\)。",
+        "分母等价无穷小替换：当 \\(x \\to 0\\) 时，\\(\\ln(\\cos x) = \\ln[1 + (\\cos x - 1)] \\sim \\cos x - 1 \\sim -\\dfrac{1}{2}x^2\\)，故分母 \\(\\sim -\\dfrac{1}{2}x^4\\)。",
         "对分子作换元（或积分中值定理）：记 \\(u = x^2 \\to 0^+\\)，由积分中值定理，存在 \\(\\xi \\in (0, u)\\) 使得 \\(\\int_0^u e^t f(e^t - e^u + 1)\\mathrm{d}t\\) 可用洛必达法则；先化简变上限积分 \\(g(u) = \\int_0^u e^t f(e^t - e^u + 1)\\mathrm{d}t\\)，令 \\(s = e^t - e^u + 1\\) 得 \\(g(u) = \\int_{2-e^u}^1 f(s)\\mathrm{d}s\\)！",
-        "对 \\(g(u)\\) 求导得 \\(g'(u) = -f(2 - e^u) \\cdot (-e^u) = e^u f(2 - e^u)\\)。",
-        "由洛必达法则：原式 \\(= \\lim_{u\\to 0^+} \\frac{g(u)}{-\\frac{1}{2}u^2} = \\lim_{u\\to 0^+} \\frac{e^u f(2 - e^u)}{-u} = \\lim_{u\\to 0^+} \\frac{f(1 - (e^u - 1))}{-(e^u - 1)} \\cdot \\frac{e^u - 1}{u} = f'(1) \\cdot 1 = 2\\)。"
+        "对 \\(g(u)\\) 求导得 \\[\\begin{aligned}\ng'(u) &= -f(2 - e^u) \\cdot (-e^u) \\\\\n&= e^u f(2 - e^u)\n\\end{aligned}\\]。",
+        "由洛必达法则：原式 \\[\\begin{aligned}\n&= \\lim_{u\\to 0^+} \\dfrac{g(u)}{-\\dfrac{1}{2}u^2} \\\\\n&= \\lim_{u\\to 0^+} \\dfrac{e^u f(2 - e^u)}{-u} \\\\\n&= \\lim_{u\\to 0^+} \\dfrac{f(1 - (e^u - 1))}{-(e^u - 1)} \\cdot \\dfrac{e^u - 1}{u} \\\\\n&= f'(1) \\cdot 1 \\\\\n&= 2\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
@@ -457,13 +457,13 @@
       "isReal": false,
       "isMock": true,
       "text": "求函数 \\(f(x,y) = (x - y)e^{-x^2 - y^2}\\) 的极值。",
-      "answer": "极大值为 \\(e^{-1/2}\\)（在点 \\(\\left(\\frac{1}{2}, -\\frac{1}{2}\\right)\\) 处取得），极小值为 \\(-e^{-1/2}\\)（在点 \\(\\left(-\\frac{1}{2}, \\frac{1}{2}\\right)\\) 处取得）",
+      "answer": "极大值为 \\(e^{-1/2}\\)（在点 \\(\\left(\\dfrac{1}{2}, -\\dfrac{1}{2}\\right)\\) 处取得），极小值为 \\(-e^{-1/2}\\)（在点 \\(\\left(-\\dfrac{1}{2}, \\dfrac{1}{2}\\right)\\) 处取得）",
       "steps": [
-        "求一阶偏导并令其为零：\\(f_x = [1 - 2x(x-y)]e^{-x^2-y^2} = 0\\)，\\(f_y = [-1 - 2y(x-y)]e^{-x^2-y^2} = 0\\)。",
+        "求一阶偏导并令其为零：\\[\\begin{aligned}\nf_x &= [1 - 2x(x-y)]e^{-x^2-y^2} \\\\\n&= 0\n\\end{aligned}\\]，\\[\\begin{aligned}\nf_y &= [-1 - 2y(x-y)]e^{-x^2-y^2} \\\\\n&= 0\n\\end{aligned}\\]。",
         "两式相加得 \\(-2(x+y)(x-y) = 0\\)。若 \\(x = y\\)，代入得 \\(1 = 0\\) 矛盾；故 \\(y = -x\\)。",
-        "将 \\(y = -x\\) 代入 \\(1 - 4x^2 = 0\\)，解得驻点 \\(P_1\\left(\\frac{1}{2}, -\\frac{1}{2}\\right)\\) 与 \\(P_2\\left(-\\frac{1}{2}, \\frac{1}{2}\\right)\\)。",
+        "将 \\(y = -x\\) 代入 \\(1 - 4x^2 = 0\\)，解得驻点 \\(P_1\\left(\\dfrac{1}{2}, -\\dfrac{1}{2}\\right)\\) 与 \\(P_2\\left(-\\dfrac{1}{2}, \\dfrac{1}{2}\\right)\\)。",
         "求二阶偏导：\\(f_{xx} = [-4x + 2y + 4x^2(x-y)]e^{-x^2-y^2}\\)，\\(f_{xy} = [2x - 2y + 4xy(x-y)]e^{-x^2-y^2}\\)，\\(f_{yy} = [-4y + 2x + 4y^2(x-y)]e^{-x^2-y^2}\\)。",
-        "在 \\(P_1\\left(\\frac{1}{2}, -\\frac{1}{2}\\right)\\) 处，\\(A = -2e^{-1/2}, B = 0, C = -2e^{-1/2}\\)，\\(AC - B^2 = 4e^{-1} > 0\\) 且 \\(A < 0\\)，为极大值点，极大值 \\(e^{-1/2}\\)；在 \\(P_2\\left(-\\frac{1}{2}, \\frac{1}{2}\\right)\\) 处，\\(A = 2e^{-1/2}, B = 0, C = 2e^{-1/2}\\)，\\(AC - B^2 > 0\\) 且 \\(A > 0\\)，为极小值点，极小值 \\(-e^{-1/2}\\)。"
+        "在 \\(P_1\\left(\\dfrac{1}{2}, -\\dfrac{1}{2}\\right)\\) 处，\\(A = -2e^{-1/2}, B = 0, C = -2e^{-1/2}\\)，\\(AC - B^2 = 4e^{-1} > 0\\) 且 \\(A < 0\\)，为极大值点，极大值 \\(e^{-1/2}\\)；在 \\(P_2\\left(-\\dfrac{1}{2}, \\dfrac{1}{2}\\right)\\) 处，\\(A = 2e^{-1/2}, B = 0, C = 2e^{-1/2}\\)，\\(AC - B^2 > 0\\) 且 \\(A > 0\\)，为极小值点，极小值 \\(-e^{-1/2}\\)。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
@@ -484,13 +484,13 @@
       "isReal": false,
       "isMock": true,
       "text": "设函数 \\(z = f(x,y)\\) 由方程 \\(F(x+z, y+z) = 0\\) 确定，其中 \\(F\\) 为可微函数，计算 \\(I = \\iint_D \\frac{xy}{y^2 - x^2 - 1}\\left(\\frac{\\partial z}{\\partial x} + \\frac{\\partial z}{\\partial y}\\right)\\mathrm{d}x\\mathrm{d}y\\)，其中 \\(D = \\{(x,y) \\mid x^2 + y^2 \\le 1,\\ 0 \\le y \\le x\\}\\)。",
-      "answer": "\\(\\frac{2\\ln 2 - 1}{8}\\)",
+      "answer": "\\(\\dfrac{2\\ln 2 - 1}{8}\\)",
       "steps": [
-        "对方程 \\(F(x+z, y+z) = 0\\) 两边分别关于 \\(x, y\\) 求偏导（设 \\(F'_1 + F'_2 \\ne 0\\)）：\\(F'_1(1 + z_x) + F'_2 z_x = 0 \\Rightarrow z_x = -\\frac{F'_1}{F'_1+F'_2}\\)；\\(F'_1 z_y + F'_2(1 + z_y) = 0 \\Rightarrow z_y = -\\frac{F'_2}{F'_1+F'_2}\\)。",
-        "相加得 \\(\\frac{\\partial z}{\\partial x} + \\frac{\\partial z}{\\partial y} = -1\\)，于是 \\(I = \\iint_D \\frac{xy}{1 + x^2 - y^2}\\mathrm{d}x\\mathrm{d}y\\)。",
-        "利用极坐标 \\(x = r\\cos\\theta, y = r\\sin\\theta\\)，区域 \\(D\\) 为 \\(0 \\le \\theta \\le \\frac{\\pi}{4}, 0 \\le r \\le 1\\)，\\(I = \\int_0^1 r^3\\,\\mathrm{d}r \\int_0^{\\pi/4} \\frac{\\frac{1}{2}\\sin 2\\theta}{1 + r^2\\cos 2\\theta}\\mathrm{d}\\theta\\)。",
-        "计算内层关于 \\(\\theta\\) 的积分：令 \\(w = \\cos 2\\theta\\)，得 \\(\\frac{1}{4}\\int_0^1 \\frac{\\mathrm{d}w}{1 + r^2 w} = \\frac{\\ln(1+r^2)}{4r^2}\\)。",
-        "代入外层积分：\\(I = \\int_0^1 \\frac{r}{4}\\ln(1+r^2)\\mathrm{d}r = \\frac{1}{8}\\int_0^1 \\ln(1+u)\\,\\mathrm{d}u = \\frac{1}{8}[(1+u)\\ln(1+u) - u]_0^1 = \\frac{2\\ln 2 - 1}{8}\\)。"
+        "对方程 \\(F(x+z, y+z) = 0\\) 两边分别关于 \\(x, y\\) 求偏导（设 \\(F'_1 + F'_2 \\ne 0\\)）：\\[F'_1(1 + z_x) + F'_2 z_x = 0 \\Rightarrow z_x = -\\dfrac{F'_1}{F'_1+F'_2}\\]；\\[F'_1 z_y + F'_2(1 + z_y) = 0 \\Rightarrow z_y = -\\dfrac{F'_2}{F'_1+F'_2}\\]。",
+        "相加得 \\(\\dfrac{\\partial z}{\\partial x} + \\dfrac{\\partial z}{\\partial y} = -1\\)，于是 \\[I = \\iint_D \\dfrac{xy}{1 + x^2 - y^2}\\mathrm{d}x\\mathrm{d}y\\]。",
+        "利用极坐标 \\(x = r\\cos\\theta, y = r\\sin\\theta\\)，区域 \\(D\\) 为 \\(0 \\le \\theta \\le \\dfrac{\\pi}{4}, 0 \\le r \\le 1\\)，\\[I = \\int_0^1 r^3\\,\\mathrm{d}r \\int_0^{\\pi/4} \\dfrac{\\dfrac{1}{2}\\sin 2\\theta}{1 + r^2\\cos 2\\theta}\\mathrm{d}\\theta\\]。",
+        "计算内层关于 \\(\\theta\\) 的积分：令 \\(w = \\cos 2\\theta\\)，得 \\[\\dfrac{1}{4}\\int_0^1 \\dfrac{\\mathrm{d}w}{1 + r^2 w} = \\dfrac{\\ln(1+r^2)}{4r^2}\\]。",
+        "代入外层积分：\\[I = \\int_0^1 \\dfrac{r}{4}\\ln(1+r^2)\\mathrm{d}r = \\dfrac{1}{8}\\int_0^1 \\ln(1+u)\\,\\mathrm{d}u = \\dfrac{1}{8}[(1+u)\\ln(1+u) - u]_0^1 = \\dfrac{2\\ln 2 - 1}{8}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
@@ -511,11 +511,11 @@
       "isReal": false,
       "isMock": true,
       "text": "设二阶线性微分方程 \\((1-x^2)\\frac{\\mathrm{d}^2 y}{\\mathrm{d}x^2} + (2\\sqrt{1-x^2} - x)\\frac{\\mathrm{d}y}{\\mathrm{d}x} + y = 2x\\)。\n(1) 作变换 \\(x = \\sin t\\ \\left(-\\frac{\\pi}{2} \\le t \\le \\frac{\\pi}{2}\\right)\\) 把原方程变换为 \\(y\\) 关于 \\(t\\) 的微分方程；\n(2) 求原方程的通解。",
-      "answer": "(1) \\(\\frac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + 2\\frac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\)；(2) \\(y = (C_1 + C_2 \\arcsin x)e^{-\\arcsin x} - \\sqrt{1-x^2}\\)",
+      "answer": "(1) \\(\\dfrac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + 2\\dfrac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\)；(2) \\(y = (C_1 + C_2 \\arcsin x)e^{-\\arcsin x} - \\sqrt{1-x^2}\\)",
       "steps": [
-        "第 (1) 问：由 \\(x = \\sin t\\ \\left(-\\frac{\\pi}{2} < t < \\frac{\\pi}{2}\\right)\\)，有 \\(\\frac{\\mathrm{d}x}{\\mathrm{d}t} = \\cos t = \\sqrt{1-x^2} > 0\\)。",
-        "利用链式法则：\\(\\frac{\\mathrm{d}y}{\\mathrm{d}x} = \\frac{1}{\\cos t}\\frac{\\mathrm{d}y}{\\mathrm{d}t}\\)，\\(\\frac{\\mathrm{d}^2 y}{\\mathrm{d}x^2} = \\frac{1}{\\cos^2 t}\\frac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + \\frac{\\sin t}{\\cos^3 t}\\frac{\\mathrm{d}y}{\\mathrm{d}t}\\)。",
-        "代入原方程并化简：\\(\\cos^2 t\\left(\\frac{1}{\\cos^2 t}\\frac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + \\frac{\\sin t}{\\cos^3 t}\\frac{\\mathrm{d}y}{\\mathrm{d}t}\\right) + \\frac{2\\cos t - \\sin t}{\\cos t}\\frac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\)，得 \\(\\frac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + 2\\frac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\)。",
+        "第 (1) 问：由 \\(x = \\sin t\\ \\left(-\\dfrac{\\pi}{2} < t < \\dfrac{\\pi}{2}\\right)\\)，有 \\[\\begin{aligned}\n\\dfrac{\\mathrm{d}x}{\\mathrm{d}t} &= \\cos t \\\\\n&= \\sqrt{1-x^2} > 0\n\\end{aligned}\\]。",
+        "利用链式法则：\\(\\dfrac{\\mathrm{d}y}{\\mathrm{d}x} = \\dfrac{1}{\\cos t}\\dfrac{\\mathrm{d}y}{\\mathrm{d}t}\\)，\\[\\dfrac{\\mathrm{d}^2 y}{\\mathrm{d}x^2} = \\dfrac{1}{\\cos^2 t}\\dfrac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + \\dfrac{\\sin t}{\\cos^3 t}\\dfrac{\\mathrm{d}y}{\\mathrm{d}t}\\]。",
+        "代入原方程并化简：\\(\\cos^2 t\\left(\\dfrac{1}{\\cos^2 t}\\dfrac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + \\dfrac{\\sin t}{\\cos^3 t}\\dfrac{\\mathrm{d}y}{\\mathrm{d}t}\\right) + \\dfrac{2\\cos t - \\sin t}{\\cos t}\\dfrac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\)，得 \\[\\dfrac{\\mathrm{d}^2 y}{\\mathrm{d}t^2} + 2\\dfrac{\\mathrm{d}y}{\\mathrm{d}t} + y = 2\\sin t\\]。",
         "第 (2) 问：特征方程 \\((r+1)^2 = 0\\) 有二重根 \\(r = -1\\)，齐次通解为 \\((C_1 + C_2 t)e^{-t}\\)。设特解 \\(y^* = A\\cos t + B\\sin t\\)，代入得 \\(2B\\cos t - 2A\\sin t = 2\\sin t\\)，解得 \\(A = -1, B = 0\\)，即 \\(y^* = -\\cos t\\)。",
         "回代 \\(t = \\arcsin x, \\cos t = \\sqrt{1-x^2}\\)，得原方程通解为 \\(y = (C_1 + C_2 \\arcsin x)e^{-\\arcsin x} - \\sqrt{1-x^2}\\)。"
       ],
@@ -538,13 +538,13 @@
       "isReal": false,
       "isMock": true,
       "text": "设正定二次型 \\(f(x_1, x_2, x_3) = 2x_1^2 + ax_2^2 + ax_3^2 - 4x_2 x_3\\) 在正交变换 \\(X = QY\\) 下的标准形为 \\(\\lambda(y_1^2 + y_2^2) + \\mu y_3^2\\)。\n(1) 求正交矩阵 \\(Q\\)；\n(2) 若存在可逆矩阵 \\(P\\)，对任意 \\(X = (x_1, x_2, x_3)^{\\mathrm{T}}\\)，有 \\(f(x_1, x_2, x_3) = \\|PX\\|^2\\)，求 \\(P\\)。",
-      "answer": "(1) \\(Q = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & \\frac{1}{\\sqrt{2}} & -\\frac{1}{\\sqrt{2}} \\\\ 0 & \\frac{1}{\\sqrt{2}} & \\frac{1}{\\sqrt{2}} \\end{pmatrix}\\)（正交矩阵不唯一）；(2) \\(P = \\mathrm{diag}(\\sqrt{2}, \\sqrt{2}, \\sqrt{6}) Q^{\\mathrm{T}} = \\begin{pmatrix} \\sqrt{2} & 0 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & -\\sqrt{3} & \\sqrt{3} \\end{pmatrix}\\)（不唯一）",
+      "answer": "(1) \\(Q = \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & \\dfrac{1}{\\sqrt{2}} & -\\dfrac{1}{\\sqrt{2}} \\\\ 0 & \\dfrac{1}{\\sqrt{2}} & \\dfrac{1}{\\sqrt{2}} \\end{pmatrix}\\)（正交矩阵不唯一）；(2) \\(P = \\mathrm{diag}(\\sqrt{2}, \\sqrt{2}, \\sqrt{6}) Q^{\\mathrm{T}} = \\begin{pmatrix} \\sqrt{2} & 0 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & -\\sqrt{3} & \\sqrt{3} \\end{pmatrix}\\)（不唯一）",
       "steps": [
         "第 (1) 问：二次型矩阵 \\(A = \\begin{pmatrix} 2 & 0 & 0 \\\\ 0 & a & -2 \\\\ 0 & -2 & a \\end{pmatrix}\\)，特征值为 \\(2, a+2, a-2\\)。",
         "由正定性知 \\(a - 2 > 0 \\Rightarrow a > 2\\)；又标准形中 \\(\\lambda\\) 为二重特征值，故必有 \\(a - 2 = 2 \\Rightarrow a = 4\\)，此时特征值为 \\(\\lambda = 2\\)（二重）与 \\(\\mu = 6\\)（单重）。",
-        "求单位正交特征向量：对 \\(\\lambda = 2\\)，解 \\((2E - A)X = 0\\) 得 \\(\\boldsymbol{\\xi}_1 = (1, 0, 0)^{\\mathrm{T}}, \\boldsymbol{\\xi}_2 = \\frac{1}{\\sqrt{2}}(0, 1, 1)^{\\mathrm{T}}\\)；对 \\(\\mu = 6\\)，得 \\(\\boldsymbol{\\xi}_3 = \\frac{1}{\\sqrt{2}}(0, -1, 1)^{\\mathrm{T}}\\)。拼成正交矩阵 \\(Q = (\\boldsymbol{\\xi}_1, \\boldsymbol{\\xi}_2, \\boldsymbol{\\xi}_3)\\)。",
-        "第 (2) 问：由 \\(Q^{\\mathrm{T}} A Q = \\Lambda = \\mathrm{diag}(2, 2, 6)\\)，记 \\(\\Lambda^{1/2} = \\mathrm{diag}(\\sqrt{2}, \\sqrt{2}, \\sqrt{6})\\)，则 \\(A = Q \\Lambda Q^{\\mathrm{T}} = (\\Lambda^{1/2} Q^{\\mathrm{T}})^{\\mathrm{T}}(\\Lambda^{1/2} Q^{\\mathrm{T}})\\)。",
-        "取 \\(P = \\Lambda^{1/2} Q^{\\mathrm{T}} = \\begin{pmatrix} \\sqrt{2} & 0 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & -\\sqrt{3} & \\sqrt{3} \\end{pmatrix}\\)（显然 \\(|P| \\ne 0\\)），即满足 \\(\\|PX\\|^2 = X^{\\mathrm{T}} P^{\\mathrm{T}} P X = X^{\\mathrm{T}} A X = f(x_1, x_2, x_3)\\)。"
+        "求单位正交特征向量：对 \\(\\lambda = 2\\)，解 \\((2E - A)X = 0\\) 得 \\[\\boldsymbol{\\xi}_1 = (1, 0, 0)^{\\mathrm{T}}, \\boldsymbol{\\xi}_2 = \\dfrac{1}{\\sqrt{2}}(0, 1, 1)^{\\mathrm{T}}\\]；对 \\(\\mu = 6\\)，得 \\[\\boldsymbol{\\xi}_3 = \\dfrac{1}{\\sqrt{2}}(0, -1, 1)^{\\mathrm{T}}\\]。拼成正交矩阵 \\(Q = (\\boldsymbol{\\xi}_1, \\boldsymbol{\\xi}_2, \\boldsymbol{\\xi}_3)\\)。",
+        "第 (2) 问：由 \\[\\begin{aligned}\nQ^{\\mathrm{T}} A Q &= \\Lambda \\\\\n&= \\mathrm{diag}(2, 2, 6)\n\\end{aligned}\\]，记 \\(\\Lambda^{1/2} = \\mathrm{diag}(\\sqrt{2}, \\sqrt{2}, \\sqrt{6})\\)，则 \\[\\begin{aligned}\nA &= Q \\Lambda Q^{\\mathrm{T}} \\\\\n&= (\\Lambda^{1/2} Q^{\\mathrm{T}})^{\\mathrm{T}}(\\Lambda^{1/2} Q^{\\mathrm{T}})\n\\end{aligned}\\]。",
+        "取 \\(P = \\Lambda^{1/2} Q^{\\mathrm{T}} = \\begin{pmatrix} \\sqrt{2} & 0 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & -\\sqrt{3} & \\sqrt{3} \\end{pmatrix}\\)（显然 \\(|P| \\ne 0\\)），即满足 \\[\\begin{aligned}\n\\|PX\\|^2 &= X^{\\mathrm{T}} P^{\\mathrm{T}} P X \\\\\n&= X^{\\mathrm{T}} A X \\\\\n&= f(x_1, x_2, x_3)\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
@@ -565,13 +565,13 @@
       "isReal": false,
       "isMock": true,
       "text": "设随机变量 \\(X_1\\) 与 \\(X_2\\) 相互独立，且均服从 \\(N(0, 1)\\)。记 \\(X = \\max(X_1, X_2), Y = \\min(X_1, X_2), Z = X - Y\\)。求：\n(1) \\(Z\\) 的概率密度 \\(f_Z(z)\\) 和 \\(E(Z)\\)；\n(2) 二维随机变量 \\((X, Y)\\) 的分布函数。",
-      "answer": "(1) \\(f_Z(z) = \\begin{cases} \\frac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}, & z \\ge 0, \\\\ 0, & z < 0; \\end{cases}\\) \\(E(Z) = \\frac{2}{\\sqrt{\\pi}}\\)；(2) \\(F(x, y) = \\begin{cases} 2\\Phi(x)\\Phi(y) - [\\Phi(y)]^2, & x > y, \\\\ [\\Phi(x)]^2, & x \\le y \\end{cases}\\)",
+      "answer": "(1) \\(f_Z(z) = \\begin{cases} \\dfrac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}, & z \\ge 0, \\\\ 0, & z < 0; \\end{cases}\\) \\(E(Z) = \\dfrac{2}{\\sqrt{\\pi}}\\)；(2) \\(F(x, y) = \\begin{cases} 2\\Phi(x)\\Phi(y) - [\\Phi(y)]^2, & x > y, \\\\ [\\Phi(x)]^2, & x \\le y \\end{cases}\\)",
       "steps": [
-        "第 (1) 问：注意到 \\(Z = \\max(X_1, X_2) - \\min(X_1, X_2) = |X_1 - X_2|\\)。",
-        "因 \\(X_1, X_2\\) 独立同服从 \\(N(0,1)\\)，故 \\(W = X_1 - X_2 \\sim N(0, 2)\\)，其概率密度为 \\(f_W(w) = \\frac{1}{2\\sqrt{\\pi}} e^{-\\frac{w^2}{4}}\\)。",
-        "由偶对称性，对 \\(z \\ge 0\\)，\\(F_Z(z) = P(|W| \\le z) = 2P(0 \\le W \\le z)\\)，求导得 \\(f_Z(z) = 2f_W(z) = \\frac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}\\ (z \\ge 0)\\)，\\(z < 0\\) 时为 \\(0\\)。",
-        "计算期望：\\(E(Z) = \\int_0^{+\\infty} z \\frac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}\\mathrm{d}z = \\frac{2}{\\sqrt{\\pi}}\\left[-e^{-\\frac{z^2}{4}}\\right]_0^{+\\infty} = \\frac{2}{\\sqrt{\\pi}}\\)。",
-        "第 (2) 问：因 \\(Y \\le X\\) 恒成立，当 \\(x \\le y\\) 时，\\(F(x,y) = P(X \\le x, Y \\le y) = P(X \\le x) = P(X_1 \\le x, X_2 \\le x) = [\\Phi(x)]^2\\)；当 \\(x > y\\) 时，\\(P(X \\le x, Y \\le y) = P(X \\le x) - P(y < Y \\le X \\le x) = [\\Phi(x)]^2 - [\\Phi(x) - \\Phi(y)]^2 = 2\\Phi(x)\\Phi(y) - [\\Phi(y)]^2\\)。"
+        "第 (1) 问：注意到 \\[\\begin{aligned}\nZ &= \\max(X_1, X_2) - \\min(X_1, X_2) \\\\\n&= |X_1 - X_2|\n\\end{aligned}\\]。",
+        "因 \\(X_1, X_2\\) 独立同服从 \\(N(0,1)\\)，故 \\(W = X_1 - X_2 \\sim N(0, 2)\\)，其概率密度为 \\[f_W(w) = \\dfrac{1}{2\\sqrt{\\pi}} e^{-\\frac{w^2}{4}}\\]。",
+        "由偶对称性，对 \\(z \\ge 0\\)，\\[\\begin{aligned}\nF_Z(z) &= P(|W| \\le z) \\\\\n&= 2P(0 \\le W \\le z)\n\\end{aligned}\\]，求导得 \\[\\begin{aligned}\nf_Z(z) &= 2f_W(z) \\\\\n&= \\dfrac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}\\ (z \\ge 0)\n\\end{aligned}\\]，\\(z < 0\\) 时为 \\(0\\)。",
+        "计算期望：\\[\\begin{aligned}\nE(Z) &= \\int_0^{+\\infty} z \\dfrac{1}{\\sqrt{\\pi}} e^{-\\frac{z^2}{4}}\\mathrm{d}z \\\\\n&= \\dfrac{2}{\\sqrt{\\pi}}\\left[-e^{-\\frac{z^2}{4}}\\right]_0^{+\\infty} \\\\\n&= \\dfrac{2}{\\sqrt{\\pi}}\n\\end{aligned}\\]。",
+        "第 (2) 问：因 \\(Y \\le X\\) 恒成立，当 \\(x \\le y\\) 时，\\[\\begin{aligned}\nF(x,y) &= P(X \\le x, Y \\le y) \\\\\n&= P(X \\le x) \\\\\n&= P(X_1 \\le x, X_2 \\le x) \\\\\n&= [\\Phi(x)]^2\n\\end{aligned}\\]；当 \\(x > y\\) 时，\\[\\begin{aligned}\nP(X \\le x, Y \\le y) &= P(X \\le x) - P(y < Y \\le X \\le x) \\\\\n&= [\\Phi(x)]^2 - [\\Phi(x) - \\Phi(y)]^2 \\\\\n&= 2\\Phi(x)\\Phi(y) - [\\Phi(y)]^2\n\\end{aligned}\\]。"
       ],
       "figures": [],
       "pageImage": "content/math-pages/mock27/p-16.png",
