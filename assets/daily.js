@@ -81,15 +81,11 @@
     return {};
   }
 
-  function setCollapsed(card, tab, on) {
-    try { localStorage.setItem('atlas.daily.collapsed', on ? '1' : '0'); } catch (e) {}
-    card.hidden = on;
-    tab.hidden = !on;
-  }
-
   async function renderDaily() {
     var card = document.getElementById('dailyCard');
     if (!card) return;
+    if (card.dataset.loaded === '1') return;
+    card.dataset.loaded = '1';
     var pool = await loadPool();
     var avail = ROTATION.filter(function (s) { return pool[s] && pool[s].length; });
     if (!avail.length) return;
@@ -113,32 +109,15 @@
     try { done = JSON.parse(localStorage.getItem(storeKey) || 'null'); } catch (e) {}
     if (done && done.id !== q.id) done = null;
 
-    var tab = document.getElementById('dailyTab');
-    if (!tab) {
-      tab = document.createElement('button');
-      tab.id = 'dailyTab';
-      tab.type = 'button';
-      tab.textContent = '每日一题';
-      var rail = document.getElementById('atlasRail');
-      if (rail && card.parentElement === rail) rail.insertBefore(tab, card.nextSibling);
-      else document.body.appendChild(tab);
-    }
-    var collapsed = false;
-    try { collapsed = localStorage.getItem('atlas.daily.collapsed') === '1'; } catch (e) {}
-    tab.addEventListener('click', function () { setCollapsed(card, tab, false); });
-
     card.innerHTML =
       '<div class="d-head"><span class="d-title">每日一题</span>' +
       '<span class="d-sub">' + esc(SUBJECT_NAMES[subject] || subject) + (q.year ? ' · ' + esc(q.year) + ' 真题' : '') +
-      (q.kp ? ' · ' + esc(clean(q.kp)) : '') + '</span>' +
-      '<button type="button" class="d-collapse" id="dailyCollapse">收起 ›</button></div>' +
+      (q.kp ? ' · ' + esc(clean(q.kp)) : '') + '</span></div>' +
       '<div class="d-stem">' + esc(clean(q.stem)) + '</div>' +
       '<div class="d-opts">' + q.options.map(function (op, i) {
         var L = 'ABCD'[i];
         return '<button type="button" class="d-opt" data-l="' + L + '">' + L + '. ' + esc(clean(op)) + '</button>';
       }).join('') + '</div><div class="d-exp" hidden></div>';
-    card.querySelector('#dailyCollapse').addEventListener('click', function () { setCollapsed(card, tab, true); });
-    setCollapsed(card, tab, collapsed);
     renderMath(card);
 
     var exp = card.querySelector('.d-exp');
@@ -169,26 +148,6 @@
     });
   }
 
-  function isRailCollapsed() {
-    try {
-      var s = localStorage.getItem('atlas.rail.collapsed');
-      if (s != null) return s === '1';
-    } catch (e) {}
-    return window.innerWidth < 1280;
-  }
-
+  window.AtlasDaily = { ensure: renderDaily };
   renderAxis();
-  if (isRailCollapsed()) {
-    var railTab = document.getElementById('railTab');
-    if (railTab) {
-      var started = false;
-      railTab.addEventListener('click', function () {
-        if (started) return;
-        started = true;
-        renderDaily();
-      });
-    }
-  } else {
-    renderDaily();
-  }
 })();

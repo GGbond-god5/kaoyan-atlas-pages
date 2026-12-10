@@ -247,7 +247,7 @@
       return '<div class="pday' + (k === todayK ? ' today' : '') + '"><div class="pday-head"><b>' + title + '</b><span>' + dDone + ' / ' + d.tasks.length + ' 项</span></div>' + trows + '</div>';
     }).join('');
     var tmr = '<div class="pweek"><div class="pweek-title">本周计划 · 7 天全览</div>' + week + '</div>';
-    if (planCollapsed()) {
+    if (planCollapsed() && !inDock) {
       card.classList.add('mini');
       card.innerHTML = '<div class="phead"><b>学习计划 · ' + esc(plan.phase) + '</b>' +
         '<span class="pdays">距初试 ' + plan.daysLeft + ' 天</span>' +
@@ -296,22 +296,45 @@
 
   async function init() {
     var railEl = document.getElementById('atlasRail');
-    if (railEl) railEl.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true }); /* 栏内滚轮只滚边栏，不触发图谱缩放 */
-    /* 整栏收起/展开：收起后右缘只留 #railTab 竖排小按键，状态跨日保留 */
+    if (railEl) railEl.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
     var railTab = document.getElementById('railTab');
     function setRailCollapsed(on, persist) {
       if (persist !== false) {
         try { localStorage.setItem('atlas.rail.collapsed', on ? '1' : '0'); } catch (e) {}
       }
-      if (railEl) railEl.style.display = on ? 'none' : '';
+      if (railEl) {
+        railEl.classList.toggle('is-collapsed', !!on);
+        railEl.setAttribute('aria-hidden', on ? 'true' : 'false');
+      }
       if (railTab) railTab.hidden = !on;
     }
     var railHideBtn = document.getElementById('railHide');
     if (railHideBtn) railHideBtn.addEventListener('click', function () { setRailCollapsed(true, true); });
     if (railTab) railTab.addEventListener('click', function () { setRailCollapsed(false, true); });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && railEl && !railEl.classList.contains('is-collapsed')) setRailCollapsed(true, true);
+    });
+    if (railEl) {
+      railEl.querySelectorAll('[data-rtab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var want = btn.getAttribute('data-rtab');
+          railEl.querySelectorAll('[data-rtab]').forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+          });
+          railEl.querySelectorAll('[data-rpane]').forEach(function (p) {
+            p.hidden = p.getAttribute('data-rpane') !== want;
+          });
+          if (want === 'daily' && window.AtlasDaily && typeof window.AtlasDaily.ensure === 'function') {
+            window.AtlasDaily.ensure();
+          }
+        });
+      });
+    }
     var savedRail = null;
     try { savedRail = localStorage.getItem('atlas.rail.collapsed'); } catch (e) {}
-    var railCollapsed = savedRail != null ? savedRail === '1' : window.innerWidth < 1280;
+    var railCollapsed = savedRail != null ? savedRail === '1' : true;
     setRailCollapsed(railCollapsed, false);
     var dock = document.getElementById('planDock');
     var home = document.getElementById('homeCards');

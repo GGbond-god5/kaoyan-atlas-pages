@@ -66,26 +66,57 @@
 .pday-head span { color: #8A8172; font-size: 12.5px; }
 .pday.today .pday-head b { color: #B8860B; }
 
-/* 右侧边栏（桌面）：学习计划 + 每日一题同栏上下排列，各自独立收起/展开、互不遮挡；
-   两卡都不再用绝对定位互相压盖，栏内超高时整栏滚动 */
-#atlasRail { position: absolute; right: 16px; top: 76px; bottom: 132px; width: 352px; max-width: calc(100vw - 32px); z-index: 31;
-  display: flex; flex-direction: column; gap: 12px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; scrollbar-width: thin; }
-#atlasRail > * { flex: none; }
+/* 右侧底部悬浮毛玻璃学习舱：单选项卡统合「今日计划」与「每日一题」，收起/展开平滑丝滑、不突兀 */
+#atlasRail {
+  position: absolute; right: 20px; bottom: 70px; width: 372px; max-width: calc(100vw - 32px);
+  max-height: min(560px, calc(100vh - 156px)); z-index: 32;
+  display: flex; flex-direction: column;
+  background: rgba(252, 250, 245, .92); backdrop-filter: saturate(160%) blur(16px);
+  border: 1px solid rgba(218, 210, 195, .95); border-radius: 16px;
+  box-shadow: 0 22px 50px -24px rgba(23, 22, 26, .34);
+  overflow: hidden;
+  transition: opacity .22s cubic-bezier(.16, 1, .3, 1), transform .24s cubic-bezier(.16, 1, .3, 1), visibility .22s;
+}
+#atlasRail.is-collapsed {
+  opacity: 0; transform: translateY(14px) scale(.97); pointer-events: none; visibility: hidden;
+}
+.rail-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-bottom: 1px solid rgba(218, 210, 195, .7);
+  background: rgba(245, 240, 230, .6); flex: none;
+}
+.rail-tabs { display: inline-flex; gap: 3px; padding: 2px; border-radius: 999px; background: rgba(23, 22, 26, .06); }
+.rail-tab-btn {
+  border: 0; background: transparent; color: #5C5549; border-radius: 999px;
+  padding: 4px 12px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all .15s ease;
+}
+.rail-tab-btn.on { background: #17161A; color: #F7F2E8; font-weight: 600; box-shadow: 0 2px 6px rgba(23, 22, 26, .2); }
+.rail-head #railHide {
+  border: 1px solid rgba(23, 22, 26, .14); background: rgba(255, 255, 255, .75); color: #5C5549;
+  font-size: 11.5px; border-radius: 999px; padding: 3px 10px; cursor: pointer;
+}
+.rail-head #railHide:hover { border-color: #17161A; color: #17161A; background: #fff; }
+.rail-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 12px; scrollbar-width: thin; }
 #planDock { width: auto; }
-#planDock #planCard { width: auto; }
-/* 边栏整栏收起：收起后只在右缘留一个竖排小按键（#railTab），不再让两张小卡长条占住右侧空间 */
-.rail-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0;
-  font-size: 12px; letter-spacing: .12em; color: #7a6a45; }
-.rail-head button { border: 1px solid rgba(31,58,95,.22); background: rgba(255,255,255,.85); color: #7a6a45;
-  font-size: 12px; border-radius: 999px; padding: 2px 10px; cursor: pointer; letter-spacing: .04em; }
-.rail-head button:hover { border-color: #1F3A5F; color: #1F3A5F; }
-#railTab { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 31;
-  writing-mode: vertical-rl; letter-spacing: .22em; font-size: 12.5px; color: #F7F2E8;
-  background: #1F3A5F; border: none; border-radius: 10px 0 0 10px; padding: 14px 8px;
-  cursor: pointer; box-shadow: -2px 4px 14px rgba(31,58,95,.3); }
-#railTab:hover { background: #A53B30; }
-@media (max-width: 720px) { #railTab { display: none; } }
+#planDock #planCard { width: auto; border: 0; background: transparent; box-shadow: none; padding: 0; }
+#planDock #planCard .phead #planClose { display: none; }
 
-#planCard.mini { cursor: pointer; padding: 10px 14px 8px; }
+/* 折叠后右下角纸墨风毛玻璃浮丸：与星图完美融合，不再用突兀蓝条 */
+#railTab {
+  position: absolute; right: 20px; bottom: 70px; z-index: 32;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 15px; border-radius: 999px;
+  background: rgba(252, 250, 245, .92); backdrop-filter: saturate(160%) blur(12px);
+  border: 1px solid rgba(218, 210, 195, .95); color: #17161A;
+  box-shadow: 0 10px 26px -12px rgba(23, 22, 26, .28);
+  cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+#railTab:hover { transform: translateY(-2px); border-color: #A8342A; box-shadow: 0 14px 30px -12px rgba(23, 22, 26, .34); }
+#railTab .rt-dot { width: 7px; height: 7px; border-radius: 50%; background: #A8342A; flex: none; }
+#railTab .rt-title { font-family: var(--serif); font-size: 13px; font-weight: 700; }
+#railTab .rt-sub { font-size: 11px; color: #7A7265; }
+@media (max-width: 760px) { #atlasRail, #railTab { display: none !important; } }
+
+#planCard.mini { cursor: pointer; padding: 8px 10px; }
 #planCard .phead .ptext-btn { font-size: 12px; letter-spacing: .04em; color: #7a5b12; font-weight: 600; }
 #planCard.mini .pprogress { margin-bottom: 0; }

@@ -10,7 +10,7 @@
 <script>if(/[?&]motion=0/.test(location.search))document.documentElement.classList.add("motion-off");</script>
 <title>大观题库 · 考研科目大观</title>
 <link rel="stylesheet" href="assets/theme.css">
-<link rel="stylesheet" href="assets/practice.css?v=35">
+<link rel="stylesheet" href="assets/practice.css?v=36">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
   <link rel="stylesheet" href="assets/account-hub.css?v=4">
 </head>
@@ -30,30 +30,43 @@
   <section id="setup">
     <div class="ehero">
       <div class="ekicker">QUESTION BANK · 2027</div>
-      <h1>刷题，还是考试。</h1>
+      <h1>选科定向，精准开练。</h1>
       <p id="pintro"></p>
     </div>
 
-    <div class="mode-tabs" id="modeTabs">
-      <span class="mode-group-label">刷题模式</span>
-      <button data-mode="knowledge" class="on">按知识点刷</button>
-      <button data-mode="paper">按套卷刷</button>
-      <span class="mode-group-label exam">考试模式</span>
-      <button data-mode="exampaper">真题模拟</button>
-      <button data-mode="ability">能力测试</button>
+    <div class="subj-cards" id="subjectCards" role="radiogroup" aria-label="选择科目"></div>
+    <div class="subj-banner" id="subjectBanner" hidden></div>
+
+    <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="刷题模式">
+      <button type="button" data-mode="knowledge" class="on"><b>专项突破</b><small>按知识点 · 题型 · 来源定向刷题</small></button>
+      <button type="button" data-mode="paper"><b>套卷演练</b><small>整套真题/模拟 · 自由或考场模拟</small></button>
+      <button type="button" data-mode="ability"><b>智能模考</b><small>全库按真题结构抽卷 · 180 分钟</small></button>
     </div>
-    <p style="margin:2px 0 10px;font-size:13px"><a href="practice.html?wrongbook=1" style="color:#A53B30;font-weight:600;text-decoration:none">只刷错题 →</a> <span style="color:#8a8378">只练错题本里的题，冲刺期最省时间</span></p>
+
+    <div class="quick-strip">
+      <a class="qstrip-link primary" href="practice.html?wrongbook=1">错题本重练 →</a>
+      <a class="qstrip-link warn" id="reviewLink" href="practice.html?review=1" hidden>今日到期复习 <b id="reviewDue"></b> ↗</a>
+      <a class="qstrip-link" href="analytics.html">学情分析 ↗</a>
+      <a class="qstrip-link" href="wrongbook.html">错题导出打印 ↗</a>
+    </div>
 
     <div class="setup-panel">
-      <div class="srow"><span class="slabel">科目</span><select id="fSubject"></select></div>
+      <div class="srow" hidden><span class="slabel">科目</span><select id="fSubject"></select></div>
+      <div class="srow" id="rowKind"><span class="slabel">题型</span><div class="seg" id="fKindPills"></div></div>
       <div class="srow" id="rowChapter"><span class="slabel">章节</span><select id="fChapter"></select></div>
+      <div class="srow" id="rowExamRule" hidden><span class="slabel">规则</span><div class="seg" id="paperExamSwitch">
+        <button type="button" data-rule="paper" class="on">自由练习（可看解析）</button>
+        <button type="button" data-rule="exampaper">全真考场模拟（180 分钟封卷）</button>
+      </div></div>
       <div class="srow" id="rowPaper" hidden><span class="slabel">套卷</span><select id="fPaper"></select></div>
       <div class="srow" id="rowDiff"><span class="slabel">难度</span><select id="fDiff">
         <option value="all">全部难度</option><option value="易">易</option><option value="中">中</option><option value="难">难</option>
       </select></div>
-      <div class="srow"><span class="slabel">题库范围</span><select id="fBank"><option value="all">公共与个人</option><option value="public">公共题库</option><option value="private">个人题库</option></select></div><div class="srow" id="rowSource"><span class="slabel">来源</span><select id="fSource">
+      <div class="srow"><span class="slabel">范围</span><select id="fBank"><option value="all">公共与个人</option><option value="public">公共题库</option><option value="private">个人题库</option></select></div>
+      <div class="srow" id="rowSource"><span class="slabel">来源</span><select id="fSource">
         <option value="all">全部</option><option value="real">真题</option><option value="same">同型题</option><option value="mock">模拟卷</option>
       </select></div>
+      <div class="srow" id="rowPeekOpt" hidden><span class="slabel">背题</span><label class="peek-check"><input type="checkbox" id="optPeekDefault"><span>进入政治专项后默认开启背题模式（直看考点解析，不计入错题）</span></label></div>
       <div class="srow" id="countRow"><span class="slabel">题量</span><div class="seg" id="fCount">
         <button data-n="10" class="on">10</button><button data-n="20">20</button><button data-n="50">50</button><button data-n="0">全部</button>
       </div></div>
@@ -63,12 +76,9 @@
       <button class="start" id="pstart">开始答题</button>
       <span class="pool-count" id="pcount"></span>
       <a class="pool-count" id="paperSol" href="#" target="_blank" rel="noopener" hidden>打开解析 ↗</a>
-      <a class="pool-count" id="reviewLink" href="practice.html?review=1" hidden>今日错题复习 <b id="reviewDue"></b> ↗</a>
-      <a class="pool-count" href="analytics.html">学情分析 ↗</a>
-      <a class="pool-count" href="wrongbook.html">错题本 · 导出打印 ↗</a>
     </div>
     <p class="setup-note" id="structureInfo" aria-live="polite" hidden></p>
-    <p class="setup-note" id="paperNote" hidden>「可刷题」= 已逐题录入，直接进入答题；「原卷」= 完整试卷 PDF，点开始答题打开原卷，解析 PDF 在右侧。</p>
+    <p class="setup-note" id="paperNote" hidden>「可刷题」= 已逐题录入，直接进入答题；「原卷」= 完整试卷 PDF，自由练习下点开始打开原卷，考场模拟仅列已逐题录入真题。</p>
   </section>
 
   <section id="exam" hidden>
@@ -169,7 +179,7 @@
 <script src="assets/review.js?v=1"></script>
 <script src="assets/assessment.js?v=10"></script>
 <script src="assets/plain-text.js?v=1"></script>
-<script src="assets/practice.js?v=69"></script>
+<script src="assets/practice.js?v=70"></script>
 <script src="assets/site-tools.js?v=4"></script>
 <script src="assets/pwa.js?v=1"></script>
 <script src="assets/account-hub.js?v=9"></script>
