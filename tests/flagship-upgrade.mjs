@@ -34,8 +34,8 @@ assert.ok(pracCss.includes('.subj-cards') && pracCss.includes('.subj-banner'), '
 const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const atlasCss = fs.readFileSync(path.join(ROOT, 'assets/atlas.css'), 'utf8');
 const particlesSrc = fs.readFileSync(path.join(ROOT, 'assets/atlas-particles.js'), 'utf8');
-assert.ok(idxHtml.includes('assets/atlas-particles.js') && !idxHtml.includes('remotion/atlas-player.js'),
-  'index.html should load atlas-particles.js instead of remotion/atlas-player.js');
+assert.ok(idxHtml.includes('remotion/atlas-player.js') && !idxHtml.includes('assets/atlas-particles.js'),
+  'index.html should load the original remotion atlas-player.js (particle engine reverted)');
 assert.ok(idxHtml.includes('data-rtab="plan"') && idxHtml.includes('data-rtab="daily"'),
   'index.html missing unified #atlasRail segmented tabs');
 const btnBlock = atlasCss.match(/\.btn\s*\{[\s\S]*?\n\}/);

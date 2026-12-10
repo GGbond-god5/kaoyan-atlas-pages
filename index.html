@@ -20,7 +20,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
 <link rel="stylesheet" href="assets/today.css?v=1">
 <link rel="stylesheet" href="assets/plan.css?v=8">
 <link rel="stylesheet" href="assets/daily.css?v=10">
-<link rel="stylesheet" href="assets/atlas.css?v=20">
+<link rel="stylesheet" href="assets/atlas.css?v=21">
 <link rel="stylesheet" href="assets/web.css?v=15">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
 <link rel="stylesheet" href="assets/site-tools.css?v=4">
@@ -184,7 +184,19 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
 <script src="assets/lazy.js?v=9"></script>
 <script src="assets/account-hub.js?v=9"></script>
 <script src="assets/site-tools.js?v=4"></script>
-<script src="assets/atlas-particles.js?v=1" defer></script>
+<script>
+/* 播放器体量大，等首屏画完、空闲时再取，避免和首屏脚本抢带宽 */
+(function () {
+  var start = function () {
+    var s = document.createElement('script');
+    s.src = 'assets/remotion/atlas-player.js?v=3';
+    s.async = true;
+    document.body.appendChild(s);
+  };
+  if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 4000 });
+  else setTimeout(start, 2500);
+})();
+</script>
 <script src="assets/onboarding.js?v=7"></script>
 <script src="assets/plain-text.js?v=1"></script>
 <script src="assets/guide.js?v=5"></script>
