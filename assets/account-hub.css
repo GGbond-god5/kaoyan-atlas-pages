@@ -14,7 +14,7 @@
 .hub-btn.open { outline: 2px solid #A8342A; outline-offset: 2px; }
 .hub-dot { position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: #FE2C55; border: 2px solid #fff; }
 
-.hub-scrim { position: fixed; inset: 0; z-index: 165; background: rgba(15, 14, 18, .45); backdrop-filter: blur(3px); }
+.hub-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 165; background: rgba(15, 14, 18, .45); backdrop-filter: blur(3px); }
 .hub-drawer {
   position: fixed; top: 0; right: 0; bottom: 0; z-index: 170; width: min(404px, 100vw);
   background: #FBF8F1; color: #17161A; box-shadow: -20px 0 60px rgba(15, 14, 18, .35);

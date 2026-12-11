@@ -1,6 +1,6 @@
 /* ---------- in-page reader ---------- */
 .reader {
-  position: fixed; inset: 0; z-index: 70; background: var(--paper);
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 70; background: var(--paper);
   overflow-y: auto; overscroll-behavior: contain;
   opacity: 0; visibility: hidden; transition: opacity .22s ease, visibility .22s;
 }

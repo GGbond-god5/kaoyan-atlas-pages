@@ -1106,7 +1106,9 @@
     const answers = {};
     for (const q of session.queue) { const imgs = await photoGet(q.id); answers[q.id] = {work:session.notes[q.id] || "", selected:session.picks[q.id] || [], image:imgs[0] || "", images:imgs}; }
     try { if ("Notification" in window && Notification.permission === "default") Notification.requestPermission(); } catch (e) {}
-    const id = crypto.randomUUID();
+    const id = (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function")
+      ? crypto.randomUUID()
+      : ("att-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
     try {
       const serverGrade = true;
       let aiCfg = null;
@@ -1296,7 +1298,8 @@
       if (bkBtn) bkBtn.onclick = () => { location.href = "app.html"; };
     }
     window.AtlasAssessment.renderMastery(document.getElementById("mastery"), session.queue, results);
-    if (masteryWasOpen) $("#masteryDialog").showModal();
+    const md = $("#masteryDialog");
+    if (masteryWasOpen && md) { if (typeof md.showModal === "function") md.showModal(); else md.setAttribute("open", ""); }
     $("#result").querySelectorAll("[data-review]").forEach(b => b.onclick = () => { $("#result").hidden = true; $("#exam").hidden = false; $("#sheet").hidden = false; $("#sideSubmit").hidden = true; session.i = Number(b.dataset.review); renderQuestion(); });
     $("#backSetup").onclick = () => { $("#result").hidden = true; $("#setup").hidden = false; session = null; updateCount(); };
     updateResultStatus();

@@ -206,7 +206,7 @@ button { font-family: inherit; }
 }
 
 /* ---------- 小说式阅读器 ---------- */
-.reader { position: fixed; inset: 0; z-index: 80; background: #F7F1E3; display: flex; flex-direction: column; }
+.reader { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 80; background: #F7F1E3; display: flex; flex-direction: column; }
 .reader[hidden] { display: none; }
 .reader-top {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
@@ -267,7 +267,7 @@ button { font-family: inherit; }
   flex: 0 0 auto; height: 44px; line-height: 44px; padding: 0 16px;
   background: var(--ver); color: #FFF6EC; border-radius: 10px; font-size: 13.5px; font-weight: 700;
 }
-.reader-scrim { position: absolute; inset: 0; background: rgba(23, 22, 26, .42); z-index: 5; }
+.reader-scrim { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; background: rgba(23, 22, 26, .42); z-index: 5; }
 .reader-scrim[hidden] { display: none; }
 .reader-drawer {
   position: absolute; top: 0; bottom: 0; left: 0; z-index: 6;
@@ -311,7 +311,7 @@ button { font-family: inherit; }
 }
 .mini-chip:active { background: var(--gold-bg); }
 
-.guide-view { position: fixed; inset: 0; z-index: 90; background: var(--paper); display: flex; flex-direction: column; }
+.guide-view { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 90; background: var(--paper); display: flex; flex-direction: column; }
 .guide-view[hidden] { display: none; }
 .guide-top {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
@@ -357,7 +357,7 @@ button { font-family: inherit; }
 .guide-send:disabled { opacity: .45; }
 
 /* ---------- App 内功能子页面框架 ---------- */
-.subview { position: fixed; inset: 0; z-index: 70; background: var(--paper); display: flex; flex-direction: column; }
+.subview { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 70; background: var(--paper); display: flex; flex-direction: column; }
 .subview[hidden] { display: none; }
 .subview-top {
   flex: 0 0 auto; display: flex; align-items: center; gap: 6px;
@@ -370,7 +370,7 @@ button { font-family: inherit; }
 .entry-note { font-size: 12px; color: var(--ink3); margin-right: 6px; }
 
 /* 通用弹窗 */
-.modal-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(23, 22, 26, .45); display: flex; align-items: center; justify-content: center; padding: 22px; }
+.modal-scrim { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 120; background: rgba(23, 22, 26, .45); display: flex; align-items: center; justify-content: center; padding: 22px; }
 .modal-scrim[hidden] { display: none; }
 .modal-card { background: var(--sheet); border-radius: 16px; padding: 20px; width: 100%; max-width: 380px; box-shadow: 0 18px 48px rgba(23, 22, 26, .3); }
 .modal-title { font-size: 16px; font-weight: 700; }
@@ -717,7 +717,7 @@ button { font-family: inherit; }
 .bd-track i { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
 
 /* App 原生看图灯箱 */
-.lb-modal { position: fixed; inset: 0; z-index: 150; background: rgba(15, 14, 18, .94); display: flex; flex-direction: column; }
+.lb-modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 150; background: rgba(15, 14, 18, .94); display: flex; flex-direction: column; }
 .lb-modal[hidden] { display: none; }
 .lb-bar {
   flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;

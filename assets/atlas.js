@@ -372,24 +372,66 @@
     node.click();
   });
 
-  // drag to pan
+  // drag to pan + two-finger tablet pinch-to-zoom
   let drag = null;
+  let pinch = null;
+  const activePointers = new Map();
+  function pinchStats() {
+    const pts = [...activePointers.values()];
+    const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+    return { dist: Math.hypot(dx, dy) || 1, cx: (pts[0].x + pts[1].x) / 2, cy: (pts[0].y + pts[1].y) / 2 };
+  }
   stage.addEventListener("pointerdown", e => {
     if (e.target.closest(".node") || e.target.closest(".stage-bottom") || e.target.closest(".zoom")) return;
     if (e.target.closest("a, button, input, select, textarea")) return;
-    drag = { x: e.clientX, y: e.clientY, ox: state.x, oy: state.y };
-    stage.classList.add("dragging");
-    stage.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+    if (activePointers.size === 2) {
+      const p0 = pinchStats();
+      pinch = { dist: p0.dist, scale: state.scale };
+      drag = null;
+      stage.classList.remove("dragging");
+      return;
+    }
+    if (activePointers.size === 1) {
+      pinch = null;
+      drag = { x: e.clientX, y: e.clientY, ox: state.x, oy: state.y };
+      stage.classList.add("dragging");
+    }
   });
   stage.addEventListener("pointermove", e => {
+    if (activePointers.has(e.pointerId)) activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2 && pinch) {
+      const p1 = pinchStats();
+      const rect = stage.getBoundingClientRect();
+      const mx = p1.cx - rect.left, my = p1.cy - rect.top;
+      const wx = (mx - state.x) / state.scale, wy = (my - state.y) / state.scale;
+      state.scale = Math.max(0.4, Math.min(1.8, pinch.scale * (p1.dist / pinch.dist)));
+      state.x = mx - wx * state.scale;
+      state.y = my - wy * state.scale;
+      clampPan();
+      apply();
+      return;
+    }
     if (!drag) return;
     state.x = drag.ox + (e.clientX - drag.x);
     state.y = drag.oy + (e.clientY - drag.y);
     clampPan();
     apply();
   });
-  stage.addEventListener("pointerup", () => { drag = null; stage.classList.remove("dragging"); });
-  stage.addEventListener("pointercancel", () => { drag = null; stage.classList.remove("dragging"); });
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) pinch = null;
+    if (activePointers.size === 1) {
+      const rem = [...activePointers.values()][0];
+      drag = { x: rem.x, y: rem.y, ox: state.x, oy: state.y };
+    } else {
+      drag = null;
+      stage.classList.remove("dragging");
+    }
+  }
+  stage.addEventListener("pointerup", endPointer);
+  stage.addEventListener("pointercancel", endPointer);
 
   stage.addEventListener("wheel", e => {
     e.preventDefault();
@@ -860,5 +902,11 @@
   updateCrumb();
   routeHash();
   window.addEventListener("hashchange", routeHash);
-  window.addEventListener("resize", () => { render(); });
+  function handleViewportChange() {
+    render();
+    if (state.subject) { clampPan(); apply(); }
+    else { fitAll(); }
+  }
+  window.addEventListener("resize", handleViewportChange);
+  window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
 })();

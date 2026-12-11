@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- top bar ---------- */
 .topbar {
-  position: fixed; inset: 0 0 auto 0; height: 64px; z-index: 40;
+  position: fixed; top: 0; right: 0; left: 0; inset: 0 0 auto 0; height: 64px; z-index: 40;
   display: flex; align-items: center; gap: 20px; padding: 0 22px;
   background: rgba(252, 250, 245, .82);
   backdrop-filter: saturate(180%) blur(14px);
@@ -87,22 +87,22 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- stage ---------- */
 .stage {
-  position: fixed; inset: 64px 0 0 0; overflow: hidden; cursor: grab;
+  position: fixed; top: 64px; right: 0; bottom: 0; left: 0; inset: 64px 0 0 0; overflow: hidden; cursor: grab;
   touch-action: none; user-select: none;
 }
 .stage.dragging { cursor: grabbing; }
-.stage-bg { position: absolute; inset: 0; pointer-events: none; }
-#atlasField { position: absolute; inset: 0; opacity: .74; }
+.stage-bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; pointer-events: none; }
+#atlasField { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; opacity: .74; }
 #atlasField.is-still { display: none; }
-.particle-field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.particle-field { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage-bg::before {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   background-image: radial-gradient(circle at 1px 1px, rgba(23, 22, 26, .055) 1px, transparent 0);
   background-size: 26px 26px;
   mask-image: linear-gradient(90deg, rgba(0,0,0,.9), rgba(0,0,0,.25));
 }
 .stage-bg::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0;
   background: radial-gradient(1200px 600px at 15% 30%, rgba(255,255,255,.55), transparent 70%);
 }
 .watermark {
@@ -115,8 +115,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: 8.5px; letter-spacing: .26em; color: rgba(23, 22, 26, .22);
   writing-mode: vertical-rl;
 }
-.links { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.nodes { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.links { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.nodes { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; transform-origin: 0 0; will-change: transform; }
 
 /* ---------- nodes ---------- */
 .node { position: absolute; text-align: left; }
@@ -281,7 +281,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- search ---------- */
 .overlay {
-  position: fixed; inset: 0; z-index: 60; background: rgba(23, 22, 26, .38);
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 60; background: rgba(23, 22, 26, .38);
   backdrop-filter: blur(5px); display: flex; align-items: flex-start; justify-content: center;
   padding-top: 14vh;
 }
@@ -342,6 +342,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
   .stats { display: none; }
+  .topbar { gap: 10px; padding: 0 14px; }
+  .actions { gap: 5px; }
 }
 @media (max-width: 980px) {
   .subject-nav { display: none; }
@@ -350,7 +352,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 @media (max-width: 760px) {
   body { overflow: auto; }
-  .topbar { position: sticky; height: 58px; padding: 0 16px; }
+  .topbar { position: sticky; height: 58px; padding: 0 12px; gap: 8px; }
+  .topbar a[href="timeline.html"], .topbar #lazyBtn { display: none; }
   .brand-sub { display: none; }
   .stage { display: none; }
   .mobile-list { display: block; padding: 18px 18px 80px; }

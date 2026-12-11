@@ -42,11 +42,11 @@
   function askConfirm(message) {
     $('#confirmText').textContent = message;
     var d = $('#confirmDialog');
-    d.showModal();
+    if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
     return new Promise(function (resolve) { confirmResolve = resolve; });
   }
-  $('#confirmOk').addEventListener('click', function () { $('#confirmDialog').close(); if (confirmResolve) confirmResolve(true); });
-  $('#confirmCancel').addEventListener('click', function () { $('#confirmDialog').close(); if (confirmResolve) confirmResolve(false); });
+  $('#confirmOk').addEventListener('click', function () { var d = $('#confirmDialog'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); if (confirmResolve) confirmResolve(true); });
+  $('#confirmCancel').addEventListener('click', function () { var d = $('#confirmDialog'); if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); if (confirmResolve) confirmResolve(false); });
 
   /* ---------- 分享弹窗（替代 window.prompt） ---------- */
   var shareFileId = null;
@@ -54,10 +54,11 @@
     shareFileId = file.id;
     $('#shareTitle').value = file.name || '';
     $('#shareNote').value = '';
-    $('#shareDialog').showModal();
+    var sd = $('#shareDialog');
+    if (typeof sd.showModal === 'function') sd.showModal(); else sd.setAttribute('open', '');
     setTimeout(function () { $('#shareTitle').focus(); $('#shareTitle').select(); }, 30);
   }
-  $('#shareCancel').addEventListener('click', function () { $('#shareDialog').close(); });
+  $('#shareCancel').addEventListener('click', function () { var sd = $('#shareDialog'); if (typeof sd.close === 'function') sd.close(); else sd.removeAttribute('open'); });
   $('#shareSubmit').addEventListener('click', async function () {
     var title = $('#shareTitle').value.trim();
     var note = $('#shareNote').value.trim();
