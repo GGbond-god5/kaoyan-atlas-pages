@@ -68,6 +68,6 @@ assert.match(registerHtml, /__atlasIsApp[\s\S]*app\.html/, 'register.html preser
 
 // 5. Cache-busting service worker updated
 const swJs = read('sw.js');
-assert.match(swJs, /atlas-sw-v12/, 'sw.js VERSION bumped to atlas-sw-v12');
+assert.match(swJs, /atlas-sw-v1[2-9]/, 'sw.js VERSION bumped >= atlas-sw-v12');
 
 console.log('app-upgrade-and-fab tests: ALL PASSED');

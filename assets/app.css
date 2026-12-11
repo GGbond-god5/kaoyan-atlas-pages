@@ -756,3 +756,40 @@ button { font-family: inherit; }
 /* App 内文件预览器 */
 .lib-frame { width: 100%; height: 68vh; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
 .lib-pre { white-space: pre-wrap; word-break: break-word; font-size: 13px; line-height: 1.7; background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; max-height: 68vh; overflow: auto; }
+
+/* App 扇贝式背词 */
+.vapp-prompt { padding: 20px 16px; min-height: 250px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.vapp-top-acts { width: 100%; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.vapp-easy-btn { border: 1px solid var(--rule); background: var(--paper); color: var(--ink3); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; }
+.vapp-phon-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; margin-top: 8px; }
+.vapp-phon-btn { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 4px 10px; font-size: 12px; color: var(--ink2); }
+.vapp-tag { font-size: 10.5px; padding: 2px 7px; border-radius: 4px; background: #FAECE9; color: var(--ver); font-weight: 600; }
+.vapp-hint-box { width: 100%; margin-top: 16px; text-align: left; background: #FBF4E4; border: 1px solid rgba(184,135,46,.38); border-radius: 10px; padding: 12px; }
+.vapp-hint-kicker { font-size: 11px; color: #8A5A12; font-weight: 700; margin-bottom: 4px; }
+.vapp-hint-mean { font-size: 16px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+.vapp-hint-sent { margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(184,135,46,.35); display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--ink2); line-height: 1.6; }
+.vapp-mini-spk { flex: none; border: 1px solid var(--rule); background: var(--sheet); border-radius: 999px; padding: 3px 8px; font-size: 11px; color: var(--ink2); }
+.vapp-det-card { padding: 16px; }
+.vapp-det-word { font-family: Georgia, "Noto Serif SC", serif; font-size: 28px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.vapp-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.vapp-lbl { font-size: 11px; letter-spacing: .08em; color: var(--ink3); font-weight: 700; margin-bottom: 6px; }
+.vapp-pos-row { display: flex; gap: 6px; align-items: baseline; font-size: 14px; line-height: 1.6; margin-bottom: 4px; }
+.vapp-pos { font-size: 11px; font-weight: 700; background: var(--paper); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; color: var(--ink2); font-family: monospace; }
+.vapp-forms { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 11.5px; color: var(--ink2); }
+.vapp-forms span { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 7px; }
+.vapp-ex-card { background: var(--paper); border-left: 3px solid var(--ver); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; }
+.vapp-ex-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 11px; color: var(--ver); font-weight: 600; }
+.vapp-ex-en { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+.vapp-ex-cn { margin: 4px 0 0; font-size: 12px; color: var(--ink3); line-height: 1.55; }
+.vapp-topic-box { background: #FBF4E4; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; line-height: 1.6; color: var(--ink2); }
+mark.vhl { background: #FCE5A2; color: var(--ink); padding: 0 2px; border-radius: 2px; font-weight: 600; }
+
+/* App 政治时间轴增强 */
+.tl-box { margin: 6px 0; padding: 6px 9px; border-radius: 6px; font-size: 12.5px; line-height: 1.6; background: var(--paper); }
+.tl-box.fig { border-left: 3px solid #8A6B32; }
+.tl-box.quote { border-left: 3px solid #1F3A5F; font-family: Georgia, "Noto Serif SC", serif; }
+.tl-box.exam { border-left: 3px solid #2F6B4F; background: #EDF5EF; }
+.tl-box.trap { border-left: 3px solid var(--ver); background: #FAECE9; }
+.btn-sub.on { background: var(--ver); border-color: var(--ver); color: #fff; }
+.tl-mask-on .tl-mask:not(.revealed) { background: #DDD4C3; color: transparent; border-radius: 3px; cursor: pointer; }
+.tl-mask-on .tl-mask.revealed { background: #FFF8E6; border-radius: 3px; }
