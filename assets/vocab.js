@@ -672,7 +672,7 @@
         <button class="vprimary" id="vlAgainBtn">再来一组 (20 词)</button>
         ${L.wrong.length ? `<button class="vghost" id="vlRetryWrongBtn">只刷本组生词</button>` : ""}
         <button class="vghost" id="vlExportToday">导出本组词表 (.txt)</button>
-        <a class="vghost" href="https://web.shanbay.com/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">去扇贝网页手动打卡 ↗</a>
+        <a class="vghost" href="https://web.shanbay.com/wordsweb/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">去扇贝网页手动打卡 ↗</a>
         <button class="vghost" id="vlBackHomeBtn">回 Lazy 首页</button>
       </div>`;
     $("#vlAgainBtn").addEventListener("click", () => startLearn(L.pool, true));
