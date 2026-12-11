@@ -1011,7 +1011,11 @@ async function clearPaperRecordsApp(qids) {
         var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
         return rr.status === 'failed' || (rt != null && rt < 1);
       });
-      var rv = { view: 'focus', flt: 'all', idx: firstWrong >= 0 ? firstWrong : 0, analysisReply: null };
+      var rv = {
+        view: 'focus', flt: 'all', idx: firstWrong >= 0 ? firstWrong : 0,
+        coachData: (a.coachAnalysis && (a.coachAnalysis.structured || a.coachAnalysis.reply)) ? a.coachAnalysis : null,
+        analysisReply: (a.coachAnalysis && a.coachAnalysis.reply) || null
+      };
       function matchFlt(i) {
         var q = qs[i], rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
         if (rv.flt === 'wrong') return rr.status === 'failed' || (rt != null && rt < 1);
@@ -1046,8 +1050,8 @@ async function clearPaperRecordsApp(qids) {
           body.innerHTML = topCard + modeTabs +
             '<div id="qdMastery"></div>' +
             '<div class="card"><div class="row-title">AI 教学分析</div>' +
-            '<div class="row-actions"><button type="button" class="btn-sub" id="qdAnalysisBtn">' + (rv.analysisReply ? '重新生成 AI 教学分析' : '生成 AI 教学分析') + '</button></div>' +
-            '<div class="qd-analysis" id="qdAnalysis"' + (rv.analysisReply ? '' : ' hidden') + '>' + (rv.analysisReply ? '<div class="qd-sec"><span>AI 教学分析</span><p>' + fmtApp(cleanText(rv.analysisReply)) + '</p></div>' : '') + '</div></div>' +
+            '<div class="row-actions"><button type="button" class="btn-sub" id="qdAnalysisBtn">' + (rv.coachData ? '重新生成 AI 教学分析' : '生成 AI 教学分析') + '</button></div>' +
+            '<div class="qd-analysis" id="qdAnalysis"' + (rv.coachData ? '' : ' hidden') + '></div></div>' +
             '<div class="card"><div class="row-title">数据管理</div><p class="view-note">重置后这套卷的作答与批改记录会被删除，学情分析、错题统计同步更新，可以干净地二刷；收藏保留。</p>' +
             '<button type="button" class="btn-sub danger" id="qdReset">重置这套（删除记录）</button></div>';
           if (window.AtlasAssessment) {
@@ -1057,22 +1061,50 @@ async function clearPaperRecordsApp(qids) {
               if (window.AtlasKatex) AtlasKatex.render(mh);
             }
           }
+          var anaBox = document.getElementById('qdAnalysis');
+          function paintAppCoach(dataObj) {
+            if (!anaBox || !dataObj) return;
+            if (window.AtlasCoachReport) {
+              window.AtlasCoachReport.render(anaBox, dataObj, {
+                compact: true,
+                checklistKey: 'atlas.coach.chk.att.' + a.id,
+                context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject },
+                renderMath: gMath,
+                onJumpQuestion: function (qNo) {
+                  rv.idx = Math.max(0, Math.min(qs.length - 1, qNo - 1));
+                  rv.view = 'focus';
+                  paintShell();
+                }
+              });
+            } else {
+              anaBox.hidden = false;
+              anaBox.innerHTML = '<div class="qd-sec"><span>AI 教学分析</span><p>' + fmtApp(cleanText(dataObj.reply || '')) + '</p></div>';
+              gMath(anaBox);
+            }
+          }
+          if (rv.coachData) paintAppCoach(rv.coachData);
           var anaBtn = document.getElementById('qdAnalysisBtn');
           if (anaBtn) anaBtn.addEventListener('click', function () {
             var box = document.getElementById('qdAnalysis');
             if (!box) return;
-            box.hidden = false; box.innerHTML = '<div class="sub-loading">正在生成教学分析…</div>';
+            box.hidden = false; box.innerHTML = '<div class="sub-loading">AI 教练正在生成结构化诊断…</div>';
             anaBtn.disabled = true;
-            var lines = ['科目：' + (SUBJECT_NAMES[a.subject] || a.subject || '') + '，共 ' + qs.length + ' 题，已批改 ' + sumGraded + ' 题。'];
+            var pctStr = sumRate == null ? '待批改' : Math.round(sumRate * 100) + '%';
+            var lines = [
+              '试卷：' + attemptTitle(a) + '，科目：' + (SUBJECT_NAMES[a.subject] || a.subject || '') + '，共 ' + qs.length + ' 题，已批改 ' + sumGraded + ' 题，得分 ' + (Math.round(sumScore * 10) / 10) + '/' + (Math.round(sumMax * 10) / 10) + '（得分率 ' + pctStr + '）。',
+              '作答分布：满分 ' + cFull + ' 题，部分分 ' + cPart + ' 题，零分 ' + cZero + ' 题，待批/失败 ' + cPend + ' 题。'
+            ];
             if (SA && SA.config(a.subject)) { lines.push(SA.aiFocus(a.subject)); lines.push(SA.guardLine(a.subject)); }
             qs.forEach(function (q, i) {
               var r = (a.results || {})[q.id] || {};
-              lines.push('第' + (i + 1) + '题 考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
+              var grp = SA ? SA.groupOf(a.subject, q) : null;
+              lines.push('第' + (i + 1) + '题 ' + (grp ? '归组：' + grp.label + '，' : '') + '考点：' + (q.kpName || q.kp || '未标注') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (Array.isArray(r.errorTags) && r.errorTags.length ? '，错因标签：' + r.errorTags.join('、') : '') + (r.missing ? '，缺失要点：' + String(r.missing).slice(0, 100) : '') + (r.comments ? '，评语：' + String(r.comments).slice(0, 80) : '')) : '未批改'));
             });
-            AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
+            AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject, structured: true }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
               rv.analysisReply = r.reply || '';
-              box.innerHTML = '<div class="qd-sec"><span>AI 教学分析</span><p>' + fmtApp(cleanText(rv.analysisReply)) + '</p></div>';
-              gMath(box);
+              rv.coachData = { structured: r.structured || null, reply: rv.analysisReply, conversationId: r.conversationId || '', updatedAt: Date.now() };
+              a.coachAnalysis = rv.coachData;
+              paintAppCoach(rv.coachData);
               anaBtn.textContent = '重新生成 AI 教学分析';
             }).catch(function (e) { box.innerHTML = '<div class="sub-loading">分析生成失败：' + esc(e.message || '') + '</div>'; })
               .then(function () { anaBtn.disabled = false; });

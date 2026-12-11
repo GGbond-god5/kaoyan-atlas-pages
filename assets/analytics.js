@@ -188,7 +188,7 @@
     if (!out.length) out.push('暂时没有突出的薄弱点：样本还少或得分比较稳。继续按套卷推进，错题号会同步累积到这里。');
     return out;
   }
-  function summaryText(papers, kps) {
+  function summaryText(papers, kps, kinds, gapRows) {
     var lines = ['这是我的套卷作答数据统计（' + papers.length + ' 套）：'];
     var SA0 = window.AtlasSubjectAnalytics || null;
     if (SA0 && state.subject !== 'all' && SA0.config(state.subject)) {
@@ -198,11 +198,19 @@
       lines.push('以下包含多个科目的数据：请按科目分别小结，不得把任何一科的题型、栏目或概念套用到另一科。');
     }
     papers.forEach(function (p, i) {
-      lines.push('第' + (i + 1) + '套 ' + p.title + '：得分率 ' + (p.rate === null ? '未批改完' : pct(p.rate)) + '，错题号 ' + (p.wrong.map(function (w) { return '第' + w.no + '题'; }).join('、') || '无'));
+      lines.push('第' + (i + 1) + '套 ' + p.title + '：得分 ' + p.score + '/' + p.max + '（得分率 ' + (p.rate === null ? '未批改完' : pct(p.rate)) + '），错题号 ' + (p.wrong.map(function (w) { return '第' + w.no + '题'; }).join('、') || '无'));
     });
-    var weak = kps.filter(function (e) { return e.n >= 2; }).sort(function (x, y) { return y.missRate - x.missRate; }).slice(0, 5);
-    if (weak.length) lines.push('薄弱知识点：' + weak.map(function (e) { return e.label + '（' + e.n + '题，未满分率' + pct(e.missRate) + '）'; }).join('；'));
-    lines.push('请基于这些数据给我一份简短的提升建议：先指出最该优先处理的 1–2 个问题，再给接下来一周的具体练法。不要编造数据里没有的错题或分数。');
+    if (Array.isArray(gapRows) && gapRows.length) {
+      lines.push('目标差距：' + gapRows.map(function (r) {
+        return r.name + ' 折算 ' + (r.est == null ? '—' : r.est) + '/' + r.full + (r.tgt != null && r.tgt !== '' ? '（目标 ' + r.tgt + '）' : '');
+      }).join('；'));
+    }
+    if (Array.isArray(kinds) && kinds.length) {
+      lines.push('题型得分率：' + kinds.slice(0, 6).map(function (e) { return e.label + ' ' + pct(e.avg) + '（' + e.n + '题）'; }).join('；'));
+    }
+    var weak = kps.filter(function (e) { return e.n >= 2; }).sort(function (x, y) { return y.missRate - x.missRate; }).slice(0, 6);
+    if (weak.length) lines.push('薄弱点统计：' + weak.map(function (e) { return e.label + '（' + e.n + '题，未满分率' + pct(e.missRate) + '，平均得分率' + pct(e.avg) + '）'; }).join('；'));
+    lines.push('请严格依据以上数据输出全局 AI 教练诊断报告，不要编造数据里没有的题号或分数。');
     return lines.join('\n');
   }
 
@@ -657,19 +665,52 @@
     var advice = buildAdvice(papers, kps, kinds);
     $('#adviceList').innerHTML = advice.map(function (t) { return '<div class="advice">' + t + '</div>'; }).join('');
     var btn = $('#coachBtn');
+    var box = $('#coachReply');
+    var ovCacheKey = 'atlas.coach.ov.' + state.subject;
+    var ovChkKey = 'atlas.coach.chk.ov.' + state.subject;
+    function renderOverviewCoach(dataObj) {
+      if (!box || !dataObj) return;
+      if (window.AtlasCoachReport) {
+        window.AtlasCoachReport.render(box, dataObj, {
+          checklistKey: ovChkKey,
+          context: { source: 'paper-analytics', subject: state.subject }
+        });
+      } else {
+        box.hidden = false;
+        box.textContent = cleanAI(dataObj.reply || '');
+      }
+      btn.textContent = '重新生成 AI 教练诊断报告';
+    }
+    var cachedOv = null;
+    try { cachedOv = JSON.parse(localStorage.getItem(ovCacheKey) || 'null'); } catch (_) {}
+    if (cachedOv && (cachedOv.structured || cachedOv.reply)) {
+      renderOverviewCoach(cachedOv);
+    } else if (box) {
+      box.hidden = true;
+      box.innerHTML = '';
+      btn.textContent = '生成 AI 教练诊断报告';
+    }
     btn.onclick = async function () {
-      btn.disabled = true; btn.textContent = '教练思考中…';
-      var box = $('#coachReply'); box.hidden = false; box.textContent = '';
+      btn.disabled = true; btn.textContent = 'AI 教练诊断中…';
+      box.hidden = false; box.innerHTML = '<p class="sub" style="margin:6px 0">AI 教练正在梳理薄弱模块、错因与下周配比…</p>';
       try {
         var data = await window.AtlasUser.json('/api/coach', 'POST', {
-          context: { source: 'paper-analytics', subject: state.subject },
-          messages: [{ role: 'user', content: summaryText(papers, kps) }],
+          context: { source: 'paper-analytics', subject: state.subject, structured: true },
+          messages: [{ role: 'user', content: summaryText(papers, kps, kinds, gapRows) }],
         });
-        box.textContent = cleanAI(data.reply) || '教练没有返回内容，请重试。';
+        var savedOv = {
+          structured: data.structured || null,
+          reply: data.reply || '',
+          conversationId: data.conversationId || '',
+          updatedAt: Date.now()
+        };
+        try { localStorage.setItem(ovCacheKey, JSON.stringify(savedOv)); } catch (_) {}
+        renderOverviewCoach(savedOv);
       } catch (err) {
         box.textContent = '教练暂时不可用：' + err.message;
+        btn.textContent = '重新生成 AI 教练诊断报告';
       }
-      btn.disabled = false; btn.textContent = '让 AI 教练结合数据再总结一份';
+      btn.disabled = false;
     };
   }
 
@@ -864,7 +905,8 @@
         viewMode: 'focus',
         filterMode: 'all',
         curIdx: focusIdx != null ? Math.max(0, Math.min(qs.length - 1, focusIdx)) : (firstWrongIdx >= 0 ? firstWrongIdx : 0),
-        analysisReply: null,
+        coachData: (a.coachAnalysis && (a.coachAnalysis.structured || a.coachAnalysis.reply)) ? a.coachAnalysis : null,
+        analysisReply: (a.coachAnalysis && a.coachAnalysis.reply) || null,
         sheetOpen: false,
       };
 
@@ -1166,8 +1208,8 @@
             '</div>' +
           '</div>' +
           '<div id="adMastery"></div>' +
-          '<div class="card"><h2>AI 教学分析</h2><div class="ad-analysis-bar"><button type="button" class="coach-btn" id="adAnalysisBtn">' + (rvState.analysisReply ? '重新生成 AI 教学分析' : '生成 AI 教学分析') + '</button><span class="sub" style="margin:0">' + (anaCfg ? '按本科目口径（' + esc(anaCfg.groupTitle) + '）归组丢分、错因分类与复盘建议，不串科。' : '按考点归组丢分、错因分类，并给出复盘动作与下一阶段安排。') + '</span></div>' +
-          '<div id="adAnalysis" class="ad-analysis"' + (rvState.analysisReply ? '' : ' hidden') + '>' + (rvState.analysisReply ? '<div class="ad-sec"><span>AI 教学分析</span><p>' + esc(cleanAI(rvState.analysisReply)) + '</p></div>' : '') + '</div></div>' +
+          '<div class="card"><h2>AI 教学分析</h2><div class="ad-analysis-bar"><button type="button" class="coach-btn" id="adAnalysisBtn">' + (rvState.coachData ? '重新生成 AI 教学分析' : '生成 AI 教学分析') + '</button><span class="sub" style="margin:0">' + (anaCfg ? '按本科目口径（' + esc(anaCfg.groupTitle) + '）输出结构化诊断、可点跳错题、复盘清单与追问。' : '输出结构化诊断、错因解剖、复盘清单与下周配比，支持直接追问。') + '</span></div>' +
+          '<div id="adAnalysis" class="ad-analysis"' + (rvState.coachData ? '' : ' hidden') + '></div></div>' +
           '<div class="card"><h2>未满分 & 异常题速览（' + wrongItems.length + ' 题）</h2>' +
             (wrongItems.length ? wrongItems.map(function (w) {
               return '<div class="row"><div class="rhead"><b>第 ' + (w.i + 1) + ' 题 · ' + esc(w.q.kind || '') + (w.q.kpName ? ' · ' + esc(w.q.kpName) : '') + '</b>' +
@@ -1190,7 +1232,74 @@
           });
         });
         wireAnalysisBtn(host);
-        if (rvState.analysisReply && window.AtlasKatex) window.AtlasKatex.render(host.querySelector('#adAnalysis'));
+        if (rvState.coachData) renderAttemptCoach(host.querySelector('#adAnalysis'), rvState.coachData);
+      }
+
+      function renderAttemptCoach(box, dataObj) {
+        if (!box || !dataObj) return;
+        if (window.AtlasCoachReport) {
+          window.AtlasCoachReport.render(box, dataObj, {
+            checklistKey: 'atlas.coach.chk.att.' + a.id,
+            context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject },
+            onJumpQuestion: function (qNo) {
+              rvState.curIdx = Math.max(0, Math.min(qs.length - 1, qNo - 1));
+              rvState.viewMode = 'focus';
+              renderDetailShell();
+            }
+          });
+        } else {
+          box.hidden = false;
+          box.innerHTML = '<div class="ad-sec"><span>AI 教学分析</span><p>' + esc(cleanAI(dataObj.reply || '')) + '</p></div>';
+          if (window.AtlasKatex) window.AtlasKatex.render(box);
+        }
+      }
+
+      function buildAttemptCoachPrompt() {
+        var lines = [
+          '试卷：' + paperTitle(a) + '，科目：' + subjectName(a.subject, [a]) + '，共 ' + qs.length + ' 题，已批改 ' + sumGraded + ' 题，得分 ' + round1(sumScore) + '/' + round1(sumMax) + '（得分率 ' + (sumRate === null ? '待批改' : pct(sumRate)) + '）。',
+          '作答分布：满分 ' + cFull + ' 题，部分分 ' + cPart + ' 题，零分 ' + cZero + ' 题，待批/失败 ' + cPend + ' 题。'
+        ];
+        var sameSubj = (state.attempts || []).filter(function (x) { return x.subject === a.subject && x.id !== a.id; }).map(paperStats).filter(function (p) { return p.rate !== null; });
+        if (sameSubj.length && sumRate !== null) {
+          var prevP = sameSubj[sameSubj.length - 1];
+          lines.push('对比上一套同科（' + prevP.title + '）：得分率 ' + pct(prevP.rate) + ' → 本套 ' + pct(sumRate) + '。');
+        }
+        if (anaCfg && SA) {
+          lines.push(SA.aiFocus(a.subject));
+          lines.push(SA.guardLine(a.subject));
+          var dimMap = {};
+          qs.forEach(function (q) {
+            var r = (a.results || {})[q.id] || {};
+            if (r.status !== 'graded' || !(Number(r.maxScore) > 0)) return;
+            var dName = SA.radarDimFor(a.subject, q);
+            if (!dName) return;
+            if (!dimMap[dName]) dimMap[dName] = { s: 0, m: 0, n: 0 };
+            dimMap[dName].s += Number(r.score);
+            dimMap[dName].m += Number(r.maxScore);
+            dimMap[dName].n += 1;
+          });
+          var dimParts = Object.keys(dimMap).map(function (k) {
+            var v = dimMap[k];
+            return k + ' ' + round1(v.s) + '/' + round1(v.m) + '（' + Math.round(v.s / Math.max(1, v.m) * 100) + '%）';
+          });
+          if (dimParts.length) lines.push('模块得分汇总：' + dimParts.join('；'));
+        }
+        qs.forEach(function (q, i) {
+          var r = (a.results || {})[q.id] || {};
+          var grp = anaCfg ? SA.groupOf(a.subject, q) : null;
+          var extra = '';
+          if (r.status === 'graded') {
+            extra = '得分 ' + r.score + '/' + r.maxScore +
+              (r.level ? '，等级 ' + r.level : '') +
+              (Array.isArray(r.errorTags) && r.errorTags.length ? '，错因标签：' + r.errorTags.join('、') : '') +
+              (r.missing ? '，缺失要点：' + String(r.missing).slice(0, 100) : '') +
+              (r.comments ? '，评语：' + String(r.comments).slice(0, 90) : '');
+          } else {
+            extra = r.status === 'failed' ? '批改失败' : '未批改';
+          }
+          lines.push('第' + (i + 1) + '题 ' + (grp ? '归组：' + grp.label + '，' : '') + '考点：' + (q.kpName || q.kp || '未标注') + '，题型：' + (q.kind || '') + '，' + extra);
+        });
+        return lines.join('\n');
       }
 
       function renderListView(host, indices) {
@@ -1232,20 +1341,22 @@
         anaBtn.addEventListener('click', function () {
           var box = host.querySelector('#adAnalysis');
           box.hidden = false;
-          box.innerHTML = '<p class="sub">正在生成教学分析…</p>';
+          box.innerHTML = '<p class="sub">AI 教练正在生成结构化教学诊断…</p>';
           anaBtn.disabled = true;
-          var lines = ['科目：' + subjectName(a.subject, [a]) + '，共 ' + qs.length + ' 题。'];
-          if (anaCfg) { lines.push(SA.aiFocus(a.subject)); lines.push(SA.guardLine(a.subject)); }
-          qs.forEach(function (q, i) {
-            var r = (a.results || {})[q.id] || {};
-            var grp = anaCfg ? SA.groupOf(a.subject, q) : null;
-            lines.push('第' + (i + 1) + '题 ' + (grp ? '归组：' + grp.label + '，' : '') + '考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (Array.isArray(r.errorTags) && r.errorTags.length ? '，错因标签：' + r.errorTags.join('、') : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
-          });
-          window.AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
+          window.AtlasUser.json('/api/coach', 'POST', {
+            context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject, structured: true },
+            messages: [{ role: 'user', content: buildAttemptCoachPrompt() }]
+          }).then(function (r) {
             rvState.analysisReply = r.reply || '';
-            box.innerHTML = '<div class="ad-sec"><span>AI 教学分析</span><p>' + esc(cleanAI(rvState.analysisReply)) + '</p></div>';
+            rvState.coachData = {
+              structured: r.structured || null,
+              reply: rvState.analysisReply,
+              conversationId: r.conversationId || '',
+              updatedAt: Date.now()
+            };
+            a.coachAnalysis = rvState.coachData;
+            renderAttemptCoach(box, rvState.coachData);
             anaBtn.textContent = '重新生成 AI 教学分析';
-            if (window.AtlasKatex) window.AtlasKatex.render(box);
           }).catch(function (e) {
             box.innerHTML = '<p class="sub">分析生成失败：' + esc(e.message) + '</p>';
           }).then(function () { anaBtn.disabled = false; });
