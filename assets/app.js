@@ -3429,8 +3429,8 @@ async function clearPaperRecordsApp(qids) {
     $('#readerProgressBar').style.width = (max > 0 ? Math.min(100, Math.round(b.scrollTop / max * 100)) : 0) + '%';
   });
 
-  /* ---------- 政治史观时间轴（App 内，含会议/著作/名言/人物/专题对比 + 背诵遮挡） ---------- */
-  var tlState = { loaded: false, view: 'timeline', era: 'all', hotOnly: false, mask: false, q: '' };
+  /* ---------- 政治史观时间轴（App 内，可收放手风琴卡片 + 会议/著作/名言/人物/专题对比 + 背诵遮挡） ---------- */
+  var tlState = { loaded: false, view: 'timeline', era: 'all', hotOnly: false, mask: false, expandAll: false, openMap: {}, q: '' };
   subRenderers.timeline = { title: '政治时间轴', render: function (body) { renderTimelineApp(body); } };
   function renderTimelineApp(body) {
     body.innerHTML = '<div class="sub-loading">正在加载政治时间轴…</div>';
@@ -3465,11 +3465,23 @@ async function clearPaperRecordsApp(qids) {
       var q = tlState.q.trim().toLowerCase();
       return !q || String(txt || '').toLowerCase().indexOf(q) >= 0;
     }
+    function isOpen(cid) { return !!tlState.expandAll || !!tlState.openMap[cid]; }
+    function wrapTlCard(cid, borderCol, headHtml, bodyHtml) {
+      var open = isOpen(cid);
+      return '<div class="tl-card' + (open ? ' is-open' : '') + '" data-tl-cid="' + esc(cid) + '"' + (borderCol ? ' style="border-left:3px solid ' + esc(borderCol) + '"' : '') + '>' +
+        '<button type="button" class="tl-card-head" aria-expanded="' + open + '">' +
+          '<div class="tl-card-head-main">' + headHtml + '</div>' +
+          '<span class="tl-chev">' + (open ? '收起 ▴' : '展开 ▾') + '</span>' +
+        '</button>' +
+        '<div class="tl-card-body"' + (open ? '' : ' hidden') + '>' + bodyHtml + '</div>' +
+      '</div>';
+    }
 
     body.innerHTML =
-      '<div class="search-row" style="display:flex;gap:6px">' +
-        '<input class="f-input" id="tlSearch" type="search" placeholder="搜会议、著作、名言、人物、避坑…" value="' + esc(tlState.q) + '" style="margin:0;flex:1">' +
+      '<div class="search-row" style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<input class="f-input" id="tlSearch" type="search" placeholder="搜会议、著作、名言、人物、避坑…" value="' + esc(tlState.q) + '" style="margin:0;flex:1;min-width:160px">' +
         '<button type="button" class="btn-sub' + (tlState.hotOnly ? ' on' : '') + '" id="tlHotBtn" style="white-space:nowrap">必考★</button>' +
+        '<button type="button" class="btn-sub' + (tlState.expandAll ? ' on' : '') + '" id="tlExpandBtn" style="white-space:nowrap">' + (tlState.expandAll ? '全收' : '全展') + '</button>' +
         '<button type="button" class="btn-sub' + (tlState.mask ? ' on' : '') + '" id="tlMaskBtn" style="white-space:nowrap">' + (tlState.mask ? '遮挡 开' : '背诵遮挡') + '</button>' +
       '</div>' +
       '<div class="chips" id="tlViews">' + views.map(function (v) {
@@ -3495,15 +3507,16 @@ async function clearPaperRecordsApp(qids) {
           if (tlState.hotOnly && (m.hot || 0) < 3) return false;
           return hit(m.name + ' ' + m.date + ' ' + m.place + ' ' + m.figures + ' ' + m.first + ' ' + m.core + ' ' + m.trap);
         });
-        html = ms.length ? ms.map(function (m) {
-          return '<div class="tl-card" style="border-left:3px solid ' + esc(eraColor[m.era] || 'var(--ver)') + '">' +
-            '<div class="tl-date">' + mk(esc(m.date)) + ' · ' + esc(m.place || '') + '</div>' +
+        html = ms.length ? ms.map(function (m, idx) {
+          var head = '<div class="tl-date">' + mk(esc(m.date)) + ' · ' + esc(m.place || '') + '</div>' +
             '<div class="tl-title">' + esc(m.name) + '</div>' +
-            '<div class="tl-summary"><b>人物：</b>' + esc(m.figures || '') + '<br><b>核心：</b>' + esc(m.core || '') + '</div>' +
+            '<div class="tl-summary-line">' + esc(m.core || '') + '</div>';
+          var bHtml = '<div class="tl-summary"><b>人物：</b>' + esc(m.figures || '') + '<br><b>核心：</b>' + esc(m.core || '') + '</div>' +
             '<div class="tl-box exam"><b>首次/标志：</b>' + mk(esc(m.first || '')) + '</div>' +
             '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(m.trap || '')) + '</div>' +
             '<div class="tl-actions"><button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (m.chapter || 'pol-05') + ':' + (m.kp || '')) + '">读讲义</button>' +
-            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(m.chapter || 'pol-05') + '&kp=' + encodeURIComponent(m.kp || '') + '&app=1">刷题</a></div></div>';
+            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(m.chapter || 'pol-05') + '&kp=' + encodeURIComponent(m.kp || '') + '&app=1">刷题</a></div>';
+          return wrapTlCard('m:' + (m.id || idx), eraColor[m.era] || 'var(--ver)', head, bHtml);
         }).join('') : '<div class="empty-note">没有匹配的会议。</div>';
       } else if (tlState.view === 'works') {
         var ws = (C.works || []).filter(function (w) {
@@ -3511,56 +3524,60 @@ async function clearPaperRecordsApp(qids) {
           if (tlState.hotOnly && (w.hot || 0) < 3) return false;
           return hit(w.name + ' ' + w.author + ' ' + w.date + ' ' + w.stage + ' ' + w.core + ' ' + w.quote + ' ' + w.examKey + ' ' + w.trap);
         });
-        html = ws.length ? ws.map(function (w) {
-          return '<div class="tl-card" style="border-left:3px solid ' + esc(eraColor[w.era] || 'var(--ver)') + '">' +
-            '<div class="tl-date">' + mk(esc(w.date)) + ' · ' + esc(w.author) + ' · ' + esc(w.stage || '') + '</div>' +
+        html = ws.length ? ws.map(function (w, idx) {
+          var head = '<div class="tl-date">' + mk(esc(w.date)) + ' · ' + esc(w.author) + ' · ' + esc(w.stage || '') + '</div>' +
             '<div class="tl-title">' + esc(w.name) + '</div>' +
-            (w.quote ? '<div class="tl-box quote">“' + esc(w.quote) + '”</div>' : '') +
+            '<div class="tl-summary-line">' + esc(w.core || '') + '</div>';
+          var bHtml = (w.quote ? '<div class="tl-box quote">“' + esc(w.quote) + '”</div>' : '') +
             '<div class="tl-summary">' + esc(w.core) + '</div>' +
             '<div class="tl-box exam"><b>考点定位：</b>' + mk(esc(w.examKey)) + '</div>' +
             '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(w.trap)) + '</div>' +
             '<div class="tl-actions"><button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (w.chapter || 'pol-03') + ':' + (w.kp || '')) + '">读讲义</button>' +
-            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(w.chapter || 'pol-03') + '&kp=' + encodeURIComponent(w.kp || '') + '&app=1">刷题</a></div></div>';
+            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(w.chapter || 'pol-03') + '&kp=' + encodeURIComponent(w.kp || '') + '&app=1">刷题</a></div>';
+          return wrapTlCard('w:' + idx, eraColor[w.era] || 'var(--ver)', head, bHtml);
         }).join('') : '<div class="empty-note">没有匹配的著作。</div>';
       } else if (tlState.view === 'quotes') {
         var qs = (C.quotes || []).filter(function (q) {
           if (tlState.era !== 'all' && q.era !== tlState.era) return false;
           return hit(q.text + ' ' + q.by + ' ' + q.source + ' ' + q.date + ' ' + q.examPoint + ' ' + q.trap);
         });
-        html = qs.length ? qs.map(function (q) {
-          return '<div class="tl-card">' +
-            '<div class="tl-date">' + mk(esc(q.by)) + ' · ' + mk(esc(q.date + ' ' + q.source)) + '</div>' +
-            '<div class="tl-box quote">“' + esc(q.text) + '”</div>' +
+        html = qs.length ? qs.map(function (q, idx) {
+          var head = '<div class="tl-date">' + mk(esc(q.by)) + ' · ' + mk(esc(q.date)) + '</div>' +
+            '<div class="tl-title" style="font-family:Georgia,\'Noto Serif SC\',serif;font-size:14.5px">“' + esc(q.text) + '”</div>';
+          var bHtml = '<div class="tl-summary"><b>出处：</b>' + mk(esc(q.source)) + '</div>' +
             '<div class="tl-box exam"><b>考点：</b>' + mk(esc(q.examPoint)) + '</div>' +
             '<div class="tl-box trap"><b>易混：</b>' + mk(esc(q.trap)) + '</div>' +
-            '<div class="tl-actions"><a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(q.chapter || 'pol-05') + '&kp=' + encodeURIComponent(q.kp || '') + '&app=1">刷对应考点</a></div></div>';
+            '<div class="tl-actions"><a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(q.chapter || 'pol-05') + '&kp=' + encodeURIComponent(q.kp || '') + '&app=1">刷对应考点</a></div>';
+          return wrapTlCard('q:' + idx, eraColor[q.era] || 'var(--ver)', head, bHtml);
         }).join('') : '<div class="empty-note">没有匹配的名言。</div>';
       } else if (tlState.view === 'figures') {
         var fs = (C.figures || []).filter(function (f) {
           if (tlState.era !== 'all' && f.era !== tlState.era) return false;
           return hit(f.name + ' ' + f.role + ' ' + f.camp + ' ' + (f.deeds || []).join(' ') + ' ' + (f.works || []).join(' '));
         });
-        html = fs.length ? fs.map(function (f) {
-          return '<div class="tl-card">' +
-            '<div class="tl-date">' + esc(f.camp || '') + ' · ' + esc(f.role || '') + '</div>' +
+        html = fs.length ? fs.map(function (f, idx) {
+          var head = '<div class="tl-date">' + esc(f.camp || '') + ' · ' + esc(f.role || '') + '</div>' +
             '<div class="tl-title">' + esc(f.name) + '</div>' +
-            '<div class="tl-summary">' + (f.deeds || []).map(function (d) { return '• ' + mk(esc(d)); }).join('<br>') + '</div>' +
+            '<div class="tl-summary-line">' + esc(f.examPoint || (f.deeds && f.deeds[0]) || '') + '</div>';
+          var bHtml = '<div class="tl-summary">' + (f.deeds || []).map(function (d) { return '• ' + mk(esc(d)); }).join('<br>') + '</div>' +
             ((f.works || []).length ? '<div class="tl-box"><b>著作：</b>' + mk(esc(f.works.join('、'))) + '</div>' : '') +
-            '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(f.trap || '')) + '</div></div>';
+            '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(f.trap || '')) + '</div>';
+          return wrapTlCard('f:' + idx, eraColor[f.era] || 'var(--ver)', head, bHtml);
         }).join('') : '<div class="empty-note">没有匹配的人物。</div>';
       } else if (tlState.view === 'comparisons') {
         var cmps = (C.comparisons || []).filter(function (c) {
           return hit(c.title + ' ' + c.subtitle + ' ' + (c.rows || []).map(function (r) { return r.join(' '); }).join(' '));
         });
-        html = cmps.length ? cmps.map(function (c) {
-          return '<div class="card"><div class="row-title">' + esc(c.title) + '</div>' +
-            '<p class="view-note">' + esc(c.subtitle || '') + '</p>' +
-            (c.rows || []).map(function (row) {
-              return '<div class="tl-rel" style="margin-top:8px"><strong>' + esc(row[0]) + '</strong><br>' +
-                row.slice(1).map(function (cell, idx) {
-                  return '<div class="row-meta" style="margin-top:2px"><b>' + esc((c.columns || [])[idx + 1] || '') + '：</b>' + mk(esc(cell)) + '</div>';
-                }).join('') + '</div>';
-            }).join('') + '</div>';
+        html = cmps.length ? cmps.map(function (c, cidx) {
+          var head = '<div class="tl-title">' + esc(c.title) + '</div>' +
+            '<div class="tl-summary-line">' + esc(c.subtitle || '') + '</div>';
+          var bHtml = (c.rows || []).map(function (row) {
+            return '<div class="tl-rel" style="margin-top:8px"><strong>' + esc(row[0]) + '</strong><br>' +
+              row.slice(1).map(function (cell, idx) {
+                return '<div class="row-meta" style="margin-top:2px"><b>' + esc((c.columns || [])[idx + 1] || '') + '：</b>' + mk(esc(cell)) + '</div>';
+              }).join('') + '</div>';
+          }).join('');
+          return wrapTlCard('c:' + (c.id || cidx), 'var(--ver)', head, bHtml);
         }).join('') : '<div class="empty-note">没有匹配的对比专题。</div>';
       } else {
         var list = events.filter(function (ev) {
@@ -3582,10 +3599,10 @@ async function clearPaperRecordsApp(qids) {
             sub.forEach(function (ev) {
               var firstLink = (ev.links && ev.links[0]) || {};
               var rels = relMap[ev.id] || [];
-              html += '<div class="tl-card" style="border-left:3px solid ' + esc(er.color || 'var(--ver)') + '">' +
-                '<div class="tl-date">' + esc(ev.date || ev.year || '') + (ev.hot === 3 ? ' · ★★★' : '') + '</div>' +
+              var head = '<div class="tl-date">' + esc(ev.date || ev.year || '') + (ev.hot === 3 ? ' · ★★★' : '') + '</div>' +
                 '<div class="tl-title">' + esc(ev.title || '') + '</div>' +
-                '<div class="tl-summary">' + esc(ev.summary || '') + '</div>' +
+                '<div class="tl-summary-line">' + esc(ev.summary || '') + '</div>';
+              var bHtml = '<div class="tl-summary">' + esc(ev.summary || '') + '</div>' +
                 ((ev.figures || []).length ? '<div class="tl-box fig"><b>人物事迹：</b>' + ev.figures.map(function (f) { return mk(esc(f.who)) + '：' + esc(f.did); }).join('；') + '</div>' : '') +
                 ((ev.quotes || []).length ? '<div class="tl-box quote">' + ev.quotes.map(function (q) { return '“' + esc(q.text) + '” —— ' + mk(esc(q.by)); }).join('<br>') + '</div>' : '') +
                 ((ev.examPoints || []).length ? '<div class="tl-box exam"><b>得分点：</b>' + ev.examPoints.map(function (p) { return mk(esc(p)); }).join('；') + '</div>' : '') +
@@ -3604,8 +3621,8 @@ async function clearPaperRecordsApp(qids) {
                         (r.chapter ? ' <button type="button" class="tl-link-inline" data-tl-read="' + esc('politics:' + r.chapter + ':' + (r.kp || '')) + '">' + esc(r.label || '查看考点') + '</button>' : '') +
                       '</div>';
                     }).join('') + '</div>'
-                  : '') +
-              '</div>';
+                  : '');
+              html += wrapTlCard('ev:' + ev.id, er.color || 'var(--ver)', head, bHtml);
             });
           });
         }
@@ -3622,7 +3639,20 @@ async function clearPaperRecordsApp(qids) {
 
     document.getElementById('tlList').addEventListener('click', function (e) {
       var m = e.target.closest('.tl-mask');
-      if (m && tlState.mask) m.classList.toggle('revealed');
+      if (m && tlState.mask) { e.stopPropagation(); m.classList.toggle('revealed'); return; }
+      var h = e.target.closest('.tl-card-head');
+      if (h) {
+        var card = h.closest('[data-tl-cid]');
+        if (!card) return;
+        var cid = card.dataset.tlCid;
+        var bodyEl = card.querySelector('.tl-card-body');
+        var open = card.classList.toggle('is-open');
+        if (bodyEl) bodyEl.hidden = !open;
+        h.setAttribute('aria-expanded', String(open));
+        var ch = h.querySelector('.tl-chev');
+        if (ch) ch.textContent = open ? '收起 ▴' : '展开 ▾';
+        tlState.openMap[cid] = open;
+      }
     });
     document.getElementById('tlViews').addEventListener('click', function (e) {
       var b = e.target.closest('[data-tview]'); if (!b) return;
@@ -3640,6 +3670,13 @@ async function clearPaperRecordsApp(qids) {
     document.getElementById('tlHotBtn').addEventListener('click', function () {
       tlState.hotOnly = !tlState.hotOnly;
       this.classList.toggle('on', tlState.hotOnly);
+      paintList();
+    });
+    document.getElementById('tlExpandBtn').addEventListener('click', function () {
+      tlState.expandAll = !tlState.expandAll;
+      if (!tlState.expandAll) tlState.openMap = {};
+      this.classList.toggle('on', tlState.expandAll);
+      this.textContent = tlState.expandAll ? '全收' : '全展';
       paintList();
     });
     document.getElementById('tlMaskBtn').addEventListener('click', function () {

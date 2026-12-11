@@ -23,10 +23,16 @@
   let activeView = "timeline"; // timeline | meetings | works | quotes | figures | comparisons
   let hotOnly = false;
   let maskOn = false;
+  let expandAll = false;
+  const openSet = new Set();
   let query = "";
 
   function maskSpan(html) {
     return `<span class="tmask" title="点击显示/隐藏背诵内容">${html}</span>`;
+  }
+
+  function isCardOpen(id) {
+    return expandAll || openSet.has(id);
   }
 
   function renderChips() {
@@ -50,6 +56,13 @@
     return String(hay || "").toLowerCase().includes(q);
   }
 
+  function toggleFoot(pills, open) {
+    return `<div class="tcard-foot">
+      <div class="tcard-pills">${pills.filter(Boolean).map(p => `<span>${esc(p)}</span>`).join("")}</div>
+      <span class="tcard-chev">${open ? "收起 ▴" : "展开详情 ▾"}</span>
+    </div>`;
+  }
+
   function renderTimelineView() {
     const list = EVENTS.filter(e => {
       if (activeEra !== "all" && e.era !== activeEra) return false;
@@ -70,6 +83,8 @@
       if (!items.length) return;
       parts.push(`<section class="tera" style="--era:${era.color}"><h2>${esc(era.name)}</h2><span>${esc(era.range)}</span></section>`);
       items.forEach(e => {
+        const cid = "tl:" + e.id;
+        const open = isCardOpen(cid);
         const [y, md] = String(e.date).split(".");
         const firstCh = e.links?.[0]?.chapter || "pol-05";
         const firstKp = e.links?.[0]?.kp || "kp-01";
@@ -97,17 +112,30 @@
           </div>` : "";
 
         const hotStars = e.hot === 3 ? "★★★ 必考" : (e.hot === 2 ? "★★ 重点" : "");
+        const pills = [
+          (e.figures || []).length ? `人物 ${(e.figures || []).length}` : "",
+          (e.quotes || []).length ? `原话 ${(e.quotes || []).length}` : "",
+          (e.examPoints || []).length ? `得分点 ${(e.examPoints || []).length}` : "",
+          (e.traps || []).length ? `避坑 ${(e.traps || []).length}` : "",
+          rels.length ? `关联 ${rels.length}` : ""
+        ];
+
         parts.push(`<article class="tevent" style="--era:${era.color}" data-id="${esc(e.id)}">
           <div class="tdate"><b>${esc(y)}</b>${md ? "." + esc(md) : ""}</div>
-          <div class="tcard">
-            <div class="tcard-head">
-              <h3>${esc(e.title)}</h3>
-              <div class="tcard-badges">${e.kind ? `<span class="tkind">${esc(KIND_LABELS[e.kind] || "事件")}</span>` : ""}${hotStars ? `<span class="thot">${hotStars}</span>` : ""}</div>
+          <div class="tcard${open ? " is-open" : ""}" data-card-id="${esc(cid)}">
+            <button type="button" class="tcard-toggle" aria-expanded="${open}">
+              <div class="tcard-toggle-top">
+                <h3>${esc(e.title)}</h3>
+                <div class="tcard-badges">${e.kind ? `<span class="tkind">${esc(KIND_LABELS[e.kind] || "事件")}</span>` : ""}${hotStars ? `<span class="thot">${hotStars}</span>` : ""}</div>
+              </div>
+              <p class="tcard-summary">${esc(e.summary)}</p>
+              ${toggleFoot(pills, open)}
+            </button>
+            <div class="tcard-body"${open ? "" : " hidden"}>
+              ${figs}${quotes}${exams}${traps}
+              <div class="tlinks">${links}${bank}</div>
+              ${relBlock}
             </div>
-            <p>${esc(e.summary)}</p>
-            ${figs}${quotes}${exams}${traps}
-            <div class="tlinks">${links}${bank}</div>
-            ${relBlock}
           </div>
         </article>`);
       });
@@ -122,18 +150,26 @@
       return matchSearch(m.name + " " + m.date + " " + m.place + " " + m.figures + " " + m.first + " " + m.core + " " + m.trap);
     });
     if (!list.length) { $("#tstage").innerHTML = '<div class="tempty">没有匹配的会议。</div>'; return; }
-    $("#tstage").innerHTML = `<div class="tcgrid">${list.map(m => {
+    $("#tstage").innerHTML = `<div class="tcgrid">${list.map((m, idx) => {
       const col = (eraMap[m.era] && eraMap[m.era].color) || "#A8342A";
-      return `<article class="tccard" style="border-top:3px solid ${esc(col)}">
-        <div class="tccard-top"><span class="tccard-date">${maskSpan(esc(m.date))} · ${esc(m.place || "")}</span><span class="thot">${m.hot === 3 ? "★★★ 必考" : "★★ 重点"}</span></div>
-        <h3>${esc(m.name)}</h3>
-        <div class="tccard-meta"><b>核心人物：</b>${esc(m.figures || "")}</div>
-        <div class="tsec tsec-exam"><div class="tsec-lbl">首次提出 / 标志</div>${maskSpan(esc(m.first || ""))}</div>
-        <div class="tccard-meta"><b>核心内容：</b>${esc(m.core || "")}</div>
-        <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 易混陷阱</div>${maskSpan(esc(m.trap || ""))}</div>
-        <div class="tlinks">
-          <a href="index.html#read=${esc(m.chapter)}&kp=${esc(m.kp)}" target="_blank" rel="noopener">读讲义 ↗</a>
-          <a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(m.chapter || "pol-05")}&kp=${encodeURIComponent(m.kp || "")}" target="_blank" rel="noopener">刷题 ↗</a>
+      const cid = "mtg:" + (m.id || idx);
+      const open = isCardOpen(cid);
+      return `<article class="tccard${open ? " is-open" : ""}" data-card-id="${esc(cid)}" style="border-top:3px solid ${esc(col)}">
+        <button type="button" class="tcard-toggle" aria-expanded="${open}">
+          <div class="tccard-top" style="width:100%"><span class="tccard-date">${maskSpan(esc(m.date))} · ${esc(m.place || "")}</span><span class="thot">${m.hot === 3 ? "★★★ 必考" : "★★ 重点"}</span></div>
+          <div class="tcard-toggle-top"><h3>${esc(m.name)}</h3></div>
+          <p class="tcard-summary">${esc(m.core || "")}</p>
+          ${toggleFoot(["首次/标志", "人物", "避坑"], open)}
+        </button>
+        <div class="tcard-body"${open ? "" : " hidden"}>
+          <div class="tccard-meta"><b>核心人物：</b>${esc(m.figures || "")}</div>
+          <div class="tsec tsec-exam"><div class="tsec-lbl">首次提出 / 标志</div>${maskSpan(esc(m.first || ""))}</div>
+          <div class="tccard-meta"><b>核心内容：</b>${esc(m.core || "")}</div>
+          <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 易混陷阱</div>${maskSpan(esc(m.trap || ""))}</div>
+          <div class="tlinks">
+            <a href="index.html#read=${esc(m.chapter)}&kp=${esc(m.kp)}" target="_blank" rel="noopener">读讲义 ↗</a>
+            <a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(m.chapter || "pol-05")}&kp=${encodeURIComponent(m.kp || "")}" target="_blank" rel="noopener">刷题 ↗</a>
+          </div>
         </div>
       </article>`;
     }).join("")}</div>`;
@@ -146,18 +182,26 @@
       return matchSearch(w.name + " " + w.author + " " + w.date + " " + w.stage + " " + w.core + " " + w.quote + " " + w.examKey + " " + w.trap);
     });
     if (!list.length) { $("#tstage").innerHTML = '<div class="tempty">没有匹配的著作。</div>'; return; }
-    $("#tstage").innerHTML = `<div class="tcgrid">${list.map(w => {
+    $("#tstage").innerHTML = `<div class="tcgrid">${list.map((w, idx) => {
       const col = (eraMap[w.era] && eraMap[w.era].color) || "#8A4B2A";
-      return `<article class="tccard" style="border-top:3px solid ${esc(col)}">
-        <div class="tccard-top"><span class="tccard-date">${maskSpan(esc(w.date))} · ${esc(w.author)}</span><span class="tkind">${esc(w.stage || "")}</span></div>
-        <h3>${esc(w.name)}</h3>
-        ${w.quote ? `<div class="tccard-quote">“${esc(w.quote)}”</div>` : ""}
-        <div class="tccard-meta"><b>内容主旨：</b>${esc(w.core)}</div>
-        <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 考点定位</div>${maskSpan(esc(w.examKey))}</div>
-        <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 时期 / 篇目避坑</div>${maskSpan(esc(w.trap))}</div>
-        <div class="tlinks">
-          <a href="index.html#read=${esc(w.chapter)}&kp=${esc(w.kp)}" target="_blank" rel="noopener">读讲义 ↗</a>
-          <a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(w.chapter || "pol-03")}&kp=${encodeURIComponent(w.kp || "")}" target="_blank" rel="noopener">刷题 ↗</a>
+      const cid = "wrk:" + idx;
+      const open = isCardOpen(cid);
+      return `<article class="tccard${open ? " is-open" : ""}" data-card-id="${esc(cid)}" style="border-top:3px solid ${esc(col)}">
+        <button type="button" class="tcard-toggle" aria-expanded="${open}">
+          <div class="tccard-top" style="width:100%"><span class="tccard-date">${maskSpan(esc(w.date))} · ${esc(w.author)}</span><span class="tkind">${esc(w.stage || "")}</span></div>
+          <div class="tcard-toggle-top"><h3>${esc(w.name)}</h3></div>
+          <p class="tcard-summary">${esc(w.core || "")}</p>
+          ${toggleFoot([w.quote ? "含金句" : "", "考点定位", "避坑"], open)}
+        </button>
+        <div class="tcard-body"${open ? "" : " hidden"}>
+          ${w.quote ? `<div class="tccard-quote">“${esc(w.quote)}”</div>` : ""}
+          <div class="tccard-meta"><b>内容主旨：</b>${esc(w.core)}</div>
+          <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 考点定位</div>${maskSpan(esc(w.examKey))}</div>
+          <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 时期 / 篇目避坑</div>${maskSpan(esc(w.trap))}</div>
+          <div class="tlinks">
+            <a href="index.html#read=${esc(w.chapter)}&kp=${esc(w.kp)}" target="_blank" rel="noopener">读讲义 ↗</a>
+            <a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(w.chapter || "pol-03")}&kp=${encodeURIComponent(w.kp || "")}" target="_blank" rel="noopener">刷题 ↗</a>
+          </div>
         </div>
       </article>`;
     }).join("")}</div>`;
@@ -169,14 +213,23 @@
       return matchSearch(q.text + " " + q.by + " " + q.source + " " + q.date + " " + q.examPoint + " " + q.trap);
     });
     if (!list.length) { $("#tstage").innerHTML = '<div class="tempty">没有匹配的名言。</div>'; return; }
-    $("#tstage").innerHTML = `<div class="tcgrid">${list.map(q => `
-      <article class="tccard">
-        <div class="tccard-top"><b>${maskSpan(esc(q.by))}</b><span>${maskSpan(esc(q.date))} · ${maskSpan(esc(q.source))}</span></div>
-        <div class="tccard-quote">“${esc(q.text)}”</div>
-        <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 选择题考查角度</div>${maskSpan(esc(q.examPoint))}</div>
-        <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 容易张冠李戴对象</div>${maskSpan(esc(q.trap))}</div>
-        <div class="tlinks"><a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(q.chapter || "pol-05")}&kp=${encodeURIComponent(q.kp || "")}" target="_blank" rel="noopener">刷对应题目 ↗</a></div>
-      </article>`).join("")}</div>`;
+    $("#tstage").innerHTML = `<div class="tcgrid">${list.map((q, idx) => {
+      const cid = "quo:" + idx;
+      const open = isCardOpen(cid);
+      return `<article class="tccard${open ? " is-open" : ""}" data-card-id="${esc(cid)}">
+        <button type="button" class="tcard-toggle" aria-expanded="${open}">
+          <div class="tccard-top" style="width:100%"><b>${maskSpan(esc(q.by))}</b><span>${maskSpan(esc(q.date))}</span></div>
+          <div class="tcard-quote" style="width:100%;text-align:left">“${esc(q.text)}”</div>
+          ${toggleFoot(["出处", "考察角度", "避坑对象"], open)}
+        </button>
+        <div class="tcard-body"${open ? "" : " hidden"}>
+          <div class="tccard-meta"><b>出处文献：</b>${maskSpan(esc(q.source))}</div>
+          <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 选择题考查角度</div>${maskSpan(esc(q.examPoint))}</div>
+          <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 容易张冠李戴对象</div>${maskSpan(esc(q.trap))}</div>
+          <div class="tlinks"><a class="bank" href="practice.html?subject=politics&chapter=${encodeURIComponent(q.chapter || "pol-05")}&kp=${encodeURIComponent(q.kp || "")}" target="_blank" rel="noopener">刷对应题目 ↗</a></div>
+        </div>
+      </article>`;
+    }).join("")}</div>`;
   }
 
   function renderFiguresView() {
@@ -185,16 +238,25 @@
       return matchSearch(f.name + " " + f.role + " " + f.camp + " " + (f.deeds || []).join(" ") + " " + (f.works || []).join(" ") + " " + (f.quotes || []).join(" "));
     });
     if (!list.length) { $("#tstage").innerHTML = '<div class="tempty">没有匹配的人物。</div>'; return; }
-    $("#tstage").innerHTML = `<div class="tcgrid">${list.map(f => `
-      <article class="tccard">
-        <div class="tccard-top"><span class="tkind">${esc(f.camp || "")}</span><span>${esc(f.role || "")}</span></div>
-        <h3>${esc(f.name)}</h3>
-        <div class="tsec tsec-fig"><div class="tsec-lbl">做了什么事（大事迹）</div><ul>${(f.deeds || []).map(d => `<li>${maskSpan(esc(d))}</li>`).join("")}</ul></div>
-        ${(f.works || []).length ? `<div class="tccard-meta"><b>代表著作：</b>${maskSpan(esc(f.works.join("、")))}</div>` : ""}
-        ${(f.quotes || []).length ? `<div class="tccard-quote">${f.quotes.map(q => `“${esc(q)}”`).join("<br>")}</div>` : ""}
-        <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 考点总结</div>${esc(f.examPoint)}</div>
-        <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 人物避坑</div>${maskSpan(esc(f.trap))}</div>
-      </article>`).join("")}</div>`;
+    $("#tstage").innerHTML = `<div class="tcgrid">${list.map((f, idx) => {
+      const cid = "fig:" + idx;
+      const open = isCardOpen(cid);
+      return `<article class="tccard${open ? " is-open" : ""}" data-card-id="${esc(cid)}">
+        <button type="button" class="tcard-toggle" aria-expanded="${open}">
+          <div class="tccard-top" style="width:100%"><span class="tkind">${esc(f.camp || "")}</span><span>${esc(f.role || "")}</span></div>
+          <div class="tcard-toggle-top"><h3>${esc(f.name)}</h3></div>
+          <p class="tcard-summary">${esc(f.examPoint || (f.deeds && f.deeds[0]) || "")}</p>
+          ${toggleFoot([`事迹 ${(f.deeds || []).length}`, (f.works || []).length ? `著作 ${(f.works || []).length}` : "", "避坑"], open)}
+        </button>
+        <div class="tcard-body"${open ? "" : " hidden"}>
+          <div class="tsec tsec-fig"><div class="tsec-lbl">做了什么事（大事迹）</div><ul>${(f.deeds || []).map(d => `<li>${maskSpan(esc(d))}</li>`).join("")}</ul></div>
+          ${(f.works || []).length ? `<div class="tccard-meta"><b>代表著作：</b>${maskSpan(esc(f.works.join("、")))}</div>` : ""}
+          ${(f.quotes || []).length ? `<div class="tccard-quote">${f.quotes.map(q => `“${esc(q)}”`).join("<br>")}</div>` : ""}
+          <div class="tsec tsec-exam"><div class="tsec-lbl">✓ 考点总结</div>${esc(f.examPoint)}</div>
+          <div class="tsec tsec-trap"><div class="tsec-lbl">⚠ 人物避坑</div>${maskSpan(esc(f.trap))}</div>
+        </div>
+      </article>`;
+    }).join("")}</div>`;
   }
 
   function renderComparisonsView() {
@@ -203,17 +265,24 @@
       return matchSearch(text);
     });
     if (!list.length) { $("#tstage").innerHTML = '<div class="tempty">没有匹配的专题对比。</div>'; return; }
-    $("#tstage").innerHTML = `<div class="tcmp-wrap">${list.map(cmp => `
-      <section class="tcmp-box">
-        <h2>${esc(cmp.title)}</h2>
-        <p>${esc(cmp.subtitle || "")}</p>
-        <div class="tcmp-table-wrap">
-          <table class="tcmp-table">
-            <thead><tr>${(cmp.columns || []).map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
-            <tbody>${(cmp.rows || []).map(row => `<tr>${row.map((cell, ci) => `<td>${ci > 0 ? maskSpan(esc(cell)) : `<b>${esc(cell)}</b>`}</td>`).join("")}</tr>`).join("")}</tbody>
-          </table>
+    $("#tstage").innerHTML = `<div class="tcmp-wrap">${list.map((cmp, idx) => {
+      const cid = "cmp:" + (cmp.id || idx);
+      const open = isCardOpen(cid) || idx === 0;
+      return `<section class="tcmp-box tccard${open ? " is-open" : ""}" data-card-id="${esc(cid)}">
+        <button type="button" class="tcard-toggle" aria-expanded="${open}">
+          <div class="tcard-toggle-top"><h2>${esc(cmp.title)}</h2><span class="tcard-chev">${open ? "收起 ▴" : "展开对比表 ▾"}</span></div>
+          <p class="tcard-summary">${esc(cmp.subtitle || "")}</p>
+        </button>
+        <div class="tcard-body"${open ? "" : " hidden"}>
+          <div class="tcmp-table-wrap">
+            <table class="tcmp-table">
+              <thead><tr>${(cmp.columns || []).map(c => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+              <tbody>${(cmp.rows || []).map(row => `<tr>${row.map((cell, ci) => `<td>${ci > 0 ? maskSpan(esc(cell)) : `<b>${esc(cell)}</b>`}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table>
+          </div>
         </div>
-      </section>`).join("")}</div>`;
+      </section>`;
+    }).join("")}</div>`;
   }
 
   function render() {
@@ -246,6 +315,16 @@
     $("#thotBtn").classList.toggle("on", hotOnly);
     render();
   });
+  const expBtn = $("#texpandBtn");
+  if (expBtn) {
+    expBtn.addEventListener("click", () => {
+      expandAll = !expandAll;
+      if (!expandAll) openSet.clear();
+      expBtn.classList.toggle("on", expandAll);
+      expBtn.textContent = expandAll ? "全部收起" : "展开全部";
+      render();
+    });
+  }
   $("#tmaskBtn").addEventListener("click", () => {
     maskOn = !maskOn;
     document.body.classList.toggle("mask-on", maskOn);
@@ -255,7 +334,23 @@
   $("#tstage").addEventListener("click", e => {
     const masked = e.target.closest(".tmask");
     if (masked && document.body.classList.contains("mask-on")) {
+      e.stopPropagation();
       masked.classList.toggle("revealed");
+      return;
+    }
+    const tog = e.target.closest(".tcard-toggle");
+    if (tog) {
+      const card = tog.closest("[data-card-id]");
+      if (!card) return;
+      const cid = card.dataset.cardId;
+      const bodyEl = card.querySelector(":scope > .tcard-body");
+      const open = card.classList.toggle("is-open");
+      if (bodyEl) bodyEl.hidden = !open;
+      tog.setAttribute("aria-expanded", String(open));
+      const chev = tog.querySelector(".tcard-chev");
+      if (chev) chev.textContent = open ? "收起 ▴" : "展开详情 ▾";
+      if (open) openSet.add(cid);
+      else openSet.delete(cid);
       return;
     }
     const btn = e.target.closest(".trels-btn");

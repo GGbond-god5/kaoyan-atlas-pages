@@ -74,11 +74,33 @@ const tlHtml = read('timeline.html');
 const tlJs = read('assets/timeline.js');
 assert.match(tlHtml, /assets\/timeline-compendium\.js/, 'timeline.html loads timeline-compendium.js');
 assert.match(tlHtml, /id="tmaskBtn"/, 'timeline.html provides recitation mask toggle');
+assert.match(tlHtml, /id="texpandBtn"/, 'timeline.html provides expand-all toggle');
 assert.match(tlHtml, /data-view="comparisons"/, 'timeline.html provides comparisons view');
+assert.match(tlJs, /tcard-toggle[\s\S]*tcard-body[\s\S]*expandAll/, 'timeline.js renders collapsible accordion cards');
 assert.match(tlJs, /renderMeetingsView[\s\S]*renderWorksView[\s\S]*renderQuotesView[\s\S]*renderFiguresView[\s\S]*renderComparisonsView/, 'timeline.js implements all 6 views');
-assert.match(appJs, /timeline-compendium\.js[\s\S]*tlViews[\s\S]*tlMaskBtn/, 'app.js timeline implements 6 views + recitation mask');
+assert.ok(
+  appJs.includes('timeline-compendium.js') && appJs.includes('tlViews') && appJs.includes('tlExpandBtn') && appJs.includes('tlMaskBtn') && appJs.includes('tl-card-head'),
+  'app.js timeline implements collapsible cards + 6 views + recitation mask'
+);
+
+// 6. Homepage cohesive entries (Vocab, Timeline, More menu, quick bar, 2-col sidebar)
+const indexHtml = read('index.html');
+const sidebarJs = read('assets/sidebar.js');
+assert.match(indexHtml, /href="vocab\.html"[\s\S]*href="timeline\.html"/, 'index.html promotes direct topbar links to vocab and timeline');
+assert.match(indexHtml, /id="moreToolsBtn"[\s\S]*id="moreToolsMenu"/, 'index.html groups secondary tools under #moreToolsBtn dropdown');
+assert.match(indexHtml, /class="stage-quick-bar"[\s\S]*vocab\.html[\s\S]*timeline\.html/, 'index.html stage-bottom provides unified quick-access bar');
+assert.match(indexHtml, /class="side-books-grid"[\s\S]*id="sideNotesBtn"/, 'index.html sidebar upgrades quick links into 2-column grids');
+assert.ok(sidebarJs.includes('moreToolsBtn') && sidebarJs.includes('moreToolsMenu') && sidebarJs.includes('sideNotesBtn'), 'sidebar.js handles moreToolsMenu and sideNotesBtn');
+
+// 7. TikTok-style streaming profile & settings hub
+const hubJs = read('assets/account-hub.js');
+const hubCss = read('assets/account-hub.css');
+assert.match(hubJs, /hub-drawer[\s\S]*hub-creator[\s\S]*hub-stats/, 'account-hub.js builds TikTok-style creator header & stats strip');
+assert.match(hubJs, /data-htab="space"[\s\S]*data-htab="prefs"[\s\S]*data-htab="settings"/, 'account-hub.js provides 3 segmented TikTok tabs');
+assert.match(hubJs, /hubSetPwView[\s\S]*hubSetAiView[\s\S]*hubSetDelView/, 'account-hub.js provides slide-in settings sub-pages');
+assert.match(hubCss, /\.hub-drawer[\s\S]*\.tk-switch/, 'account-hub.css defines streaming drawer and pill toggle styles');
 
 const swJs = read('sw.js');
-assert.match(swJs, /atlas-sw-v13/, 'sw.js bumped to atlas-sw-v13');
+assert.match(swJs, /atlas-sw-v14/, 'sw.js bumped to atlas-sw-v14');
 
 console.log('vocab-and-timeline tests: ALL PASSED');

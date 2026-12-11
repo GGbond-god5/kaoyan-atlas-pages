@@ -34,6 +34,40 @@
   }
   $('sideClose').addEventListener('click', function () { setSide(false); });
   scrim.addEventListener('click', function () { setSide(false); });
+  var sideNotesBtn = $('sideNotesBtn');
+  if (sideNotesBtn) {
+    sideNotesBtn.addEventListener('click', function () {
+      setSide(false);
+      var lb = $('lazyBtn');
+      if (lb) lb.click();
+    });
+  }
+  var moreBtn = $('moreToolsBtn'), moreMenu = $('moreToolsMenu');
+  if (moreBtn && moreMenu) {
+    moreBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = moreMenu.hidden;
+      moreMenu.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) {
+      if (!moreMenu.hidden && !e.target.closest('#moreWrap')) {
+        moreMenu.hidden = true;
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !moreMenu.hidden) {
+        moreMenu.hidden = true;
+        moreBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    var tourBtn = $('tourBtn');
+    if (tourBtn) tourBtn.addEventListener('click', function () {
+      moreMenu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
   try { if (localStorage.getItem('atlasSideOpen') === '1') setSide(true); } catch (e) {}
 
   /* ---------------- 学情速览 ---------------- */
