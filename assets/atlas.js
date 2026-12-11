@@ -226,7 +226,7 @@
           <div><b>${st.topics}</b>个专题</div>
         </div>
         <div class="intro-links">
-          ${hasEnglish ? '<a href="vocab.html">词汇自测 →</a>' : ""}
+          ${hasEnglish ? '<a href="vocab.html">Lazy 背词 →</a>' : ""}
           ${hasPolitics ? '<a href="timeline.html">政治时间轴 →</a>' : ""}
           <button type="button" data-open-lazy>笔记库 →</button>
         </div>
@@ -247,7 +247,7 @@
         </div>
         <div class="p-ctas">
           ${s.overview ? `<button class="cta" data-read="${esc(s.overview.id)}" style="background:${s.accent}">阅读学科总览 →</button>` : ""}
-          ${s.id === "english" ? `<a class="cta ghost" href="vocab.html#test" style="--accent:${s.accent};border-color:${s.accent}">英语词汇 · 自测 →</a>` : ""}
+          ${s.id === "english" ? `<a class="cta ghost" href="vocab.html#learn" style="--accent:${s.accent};border-color:${s.accent}">Lazy 背词 →</a>` : ""}
           ${s.id === "politics" ? `<a class="cta ghost" href="timeline.html" style="--accent:${s.accent};border-color:${s.accent}">政治时间轴 →</a>` : ""}
         </div>
         <div class="tip">点击章节直接在页内阅读；章节右侧可展开考点或下载 PDF。</div>`);
@@ -781,7 +781,7 @@
       <section class="m-subject" style="--accent:${s.accent}">
         <div class="m-name">${esc(s.name)}</div>
         ${s.overview ? `<a class="m-overview" href="#read=${esc(s.overview.id)}" style="font-size:11px;color:${s.accent}">阅读学科总览 →</a>` : ""}
-        ${s.id === "english" ? `<a class="m-vocab" href="vocab.html#test" style="color:${s.accent};border-color:${s.accent}">词汇自测 · 5529 大纲词 →</a>` : ""}
+        ${s.id === "english" ? `<a class="m-vocab" href="vocab.html#learn" style="color:${s.accent};border-color:${s.accent}">Lazy 背词 · 5529 大纲词 →</a>` : ""}
         ${s.chapters.map(ch => `<a class="m-chapter" href="#read=${esc(ch.id)}">${esc(ch.no)} · ${esc(ch.title)}<span>${ch.kps.length} 考点</span></a>`).join("")}
       </section>`).join("");
   }

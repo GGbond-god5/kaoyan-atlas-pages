@@ -208,7 +208,7 @@
     { n: '我的收藏', href: 'wrongbook.html?scope=fav', k: '收藏 收藏夹 星标' },
     { n: '资料上传 · 资料库', href: 'library.html', k: '资料 上传 资料库 文件 导入' },
     { n: '社区', href: 'community.html', k: '社区 交流 广场 分享' },
-    { n: '每日单词', href: 'vocab.html', k: '单词 词汇 背单词 英语' },
+    { n: 'Lazy 背词', href: 'vocab.html', k: 'Lazy 背词 单词 词汇 背单词 英语 每日单词' },
     { n: '政治时间轴', href: 'timeline.html', k: '政治 时间轴 时政' },
     { n: '学习计划', act: 'side', k: '学习计划 计划 今日任务' },
     { n: '笔记库', act: 'notes', k: '笔记 笔记库 讲义笔记' },

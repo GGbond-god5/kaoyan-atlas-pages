@@ -85,7 +85,7 @@
     });
   }
 
-  const DEFAULT_KEYS = { known: "ArrowLeft", fuzzy: " ", unknown: "ArrowRight", reveal: "Enter", speak: "s", next: "Enter" };
+  const DEFAULT_KEYS = { unknown: "ArrowLeft", fuzzy: " ", known: "ArrowRight", reveal: "Enter", speak: "s", next: "Enter" };
   S.keys = Object.assign({}, DEFAULT_KEYS, S.keys || {});
   let saveTimer = 0, savePending = false;
   function flushSave() { if (!savePending) return; savePending = false; clearTimeout(saveTimer); window.AtlasUser.save("vocab", S).catch(e => toast("同步失败：" + e.message)); }
@@ -286,14 +286,11 @@
 
   /* ---------------- tabs ---------------- */
   function showTab(id) {
+    if (!["learn", "list", "topics", "book"].includes(id)) id = "learn";
     $$(".vtabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
     $$(".vpanel").forEach(p => p.classList.toggle("active", p.id === "tab-" + id));
     if (id === "book") renderBook();
     if (id === "learn") updateStats();
-    if (id === "test" && T.queue.length === 0 && $("#vresult").hidden === false) {
-      $("#vresult").hidden = true;
-      $("#vsetup").hidden = false;
-    }
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   }
@@ -538,15 +535,15 @@
       if (L.stage === 1) {
         acts.innerHTML = `
           <div class="vl-grade3">
-            <button type="button" class="vl-gbtn known" data-lact="known"><span>认识</span><small>${keyLabel(S.keys.known)} / 1</small></button>
+            <button type="button" class="vl-gbtn unknown" data-lact="unknown"><span>不认识</span><small>${keyLabel(S.keys.unknown)} / 1</small></button>
             <button type="button" class="vl-gbtn hint" data-lact="hint"><span>提示一下</span><small>${keyLabel(S.keys.fuzzy)} / 2</small></button>
-            <button type="button" class="vl-gbtn unknown" data-lact="unknown"><span>不认识</span><small>${keyLabel(S.keys.unknown)} / 3</small></button>
+            <button type="button" class="vl-gbtn known" data-lact="known"><span>认识</span><small>${keyLabel(S.keys.known)} / 3</small></button>
           </div>`;
       } else {
         acts.innerHTML = `
           <div class="vl-grade2">
-            <button type="button" class="vl-gbtn known" data-lact="recalled"><span>想起来了（看详情卡）</span><small>${keyLabel(S.keys.known)} / 1</small></button>
-            <button type="button" class="vl-gbtn unknown" data-lact="unknown"><span>还是不认识（看详情卡）</span><small>${keyLabel(S.keys.unknown)} / 3</small></button>
+            <button type="button" class="vl-gbtn unknown" data-lact="unknown"><span>还是不认识（看详情卡）</span><small>${keyLabel(S.keys.unknown)} / 1</small></button>
+            <button type="button" class="vl-gbtn known" data-lact="recalled"><span>想起来了（看详情卡）</span><small>${keyLabel(S.keys.known)} / 3</small></button>
           </div>`;
       }
       if (speakNow) speak(w.w);
@@ -654,17 +651,40 @@
     $("#vlearnRun").hidden = true;
     $("#vlearnResult").hidden = false;
     const n = L.queue.length;
+    const daysDone = streak();
+    const todayDone = S.days[today()] || 0;
+    const sessionWords = [];
+    const seenW = new Set();
+    L.queue.forEach(item => {
+      const k = item && item.word && item.word.w;
+      if (k && !seenW.has(lower(k))) { seenW.add(lower(k)); sessionWords.push(k); }
+    });
     $("#vlearnResult").innerHTML = `
-      <div class="vkicker">DAILY SESSION COMPLETE</div>
-      <h2>本组背词完成</h2>
-      <div class="vscore">共处理 ${n} 次出词 · 认识 ${L.knownN} · 提示后想起 ${L.fuzzyN} · 需重记 ${L.unknownN}</div>
+      <div class="vkicker">LAZY CHECK-IN · COMPLETED</div>
+      <h2>本组 Lazy 背词完成</h2>
+      <div class="vscore">共完成 ${n} 次出词 · 认识 ${L.knownN} · 提示后想起 ${L.fuzzyN} · 需重记 ${L.unknownN}</div>
+      <div class="vl-checkin-card">
+        <div><b>✓ 本站学习已自动打卡：已连续 ${daysDone} 天 · 今日累计 ${todayDone} 词</b>
+        <span>可一键导出本组词表（${sessionWords.length} 词）备用；因扇贝官方开放平台已停服，暂无法替代你在扇贝侧自动签到。</span></div>
+      </div>
       ${L.wrong.length ? `<div class="vwronglist">${L.wrong.map(x => `<div><b data-open-word="${esc(x.w)}" style="cursor:pointer">${esc(x.w)}</b><span>${esc(x.m)}</span></div>`).join("")}</div>` : `<p class="vscore">全部过关，记忆稳步巩固中！</p>`}
-      <div class="va">
+      <div class="va" style="flex-wrap:wrap">
         <button class="vprimary" id="vlAgainBtn">再来一组 (20 词)</button>
         ${L.wrong.length ? `<button class="vghost" id="vlRetryWrongBtn">只刷本组生词</button>` : ""}
-        <button class="vghost" id="vlBackHomeBtn">回背词首页</button>
+        <button class="vghost" id="vlExportToday">导出本组词表 (.txt)</button>
+        <a class="vghost" href="https://web.shanbay.com/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">去扇贝网页手动打卡 ↗</a>
+        <button class="vghost" id="vlBackHomeBtn">回 Lazy 首页</button>
       </div>`;
     $("#vlAgainBtn").addEventListener("click", () => startLearn(L.pool, true));
+    $("#vlExportToday").addEventListener("click", () => {
+      const blob = new Blob([sessionWords.join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `lazy-vocab-${today()}.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      toast(`已导出 ${sessionWords.length} 个单词`);
+    });
     const rw = $("#vlRetryWrongBtn");
     if (rw) rw.addEventListener("click", () => {
       L.queue = L.wrong.map(x => ({ word: WORD_MAP.get(lower(x.w)) || x, relearn: true, hinted: false }));
@@ -862,8 +882,7 @@
           </div>
         </section>`).join("")}
       <div class="vtd-actions">
-        <button class="vprimary" data-topic-learn="${esc(t.id)}">扇贝背这组</button>
-        <button class="vghost" data-topic-test="${esc(t.id)}">卡片自测 · 20 词</button>
+        <button class="vprimary" data-topic-learn="${esc(t.id)}">Lazy 背这组</button>
         <button class="vghost" id="vtback2">返回专题</button>
       </div>`;
     detail.scrollIntoView({ block: "start" });
@@ -898,18 +917,9 @@
       renderLearnCard(true);
       return;
     }
-    const testBtn = e.target.closest("[data-topic-test]");
-    if (testBtn) {
-      const t = TOPICS.find(x => x.id === testBtn.dataset.topicTest);
-      const list = topicWords(t);
-      startTest("topic", "card", Math.min(20, list.length), list);
-    }
   });
 
-  /* ---------------- test (choice / spell / listen / card) ---------------- */
-  const T = { queue: [], i: 0, correct: 0, assisted: 0, wrong: [], mode: "choice", pool: "exam", revealed: false, answered: false, current: null, started: false };
-  let mode = "choice", count = 20;
-
+  /* ---------------- queue helpers ---------------- */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   function poolWords(pool) {
@@ -928,262 +938,12 @@
     return WORDS.slice();
   }
 
-  function buildQueue(pool, n, preset) {
-    let list = preset ? preset.slice() : poolWords(pool).slice();
-    const now = Date.now();
-    const due = [], fresh = [], later = [];
-    list.forEach(w => {
-      const r = recOf(w.w);
-      if (r && (r.d || 0) <= now && (r.l || 0) < 5) due.push(w);
-      else if (!r) fresh.push(w);
-      else later.push(w);
-    });
-    shuffle(due); shuffle(fresh); shuffle(later);
-    return due.concat(fresh, later).slice(0, n);
-  }
-
-  function setMode(m) {
-    mode = m;
-    $$("#vmodes button").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
-  }
-  function setCount(n) {
-    count = n;
-    $$("#vcounts button").forEach(b => b.classList.toggle("on", Number(b.dataset.n) === n));
-  }
-  $$("#vmodes button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
-  $$("#vcounts button").forEach(b => b.addEventListener("click", () => setCount(Number(b.dataset.n))));
-
-  $("#vstart").addEventListener("click", () => {
-    const pool = $("#vpool").value;
-    startTest(pool, mode, count);
-  });
-
-  function startTest(pool, m, n, preset) {
-    const queue = buildQueue(pool, n, preset);
-    if (!queue.length) { toast("这个范围暂时没有词，换一个词库试试"); return; }
-    Object.assign(T, { queue, i: 0, correct: 0, assisted: 0, wrong: [], mode: m, pool, revealed: false, answered: false, current: null, started: true });
-    $("#vsetup").hidden = true;
-    $("#vresult").hidden = true;
-    $("#vrun").hidden = false;
-    showTab("test");
-    renderCard();
-  }
-
-  function currentWord() { return T.queue[T.i]; }
-
-  function distractors(word, field, n) {
-    const pool = WORDS.filter(w => w.w !== word.w && w[field] && lower(w[field]) !== lower(word[field] || ""));
-    shuffle(pool);
-    return pool.slice(0, n).map(w => w[field]);
-  }
-
-  function renderCard() {
-    const w0 = currentWord();
-    if (!w0) return finish();
-    const w = WORD_MAP.get(lower(w0.w)) || w0;
-    T.current = w; T.hinted = false; $("#vhintText").hidden = true; $("#vhintText").textContent = ""; T.revealed = false; T.answered = false; T.awaitNext = false;
-    const wordEl = $("#vword");
-    wordEl.classList.toggle("meaning", T.mode === "spell" || T.mode === "listen");
-    if (T.mode === "spell") {
-      wordEl.textContent = w.m;
-      $("#vsub").textContent = "根据释义拼写单词";
-    } else if (T.mode === "listen") {
-      wordEl.textContent = "听音选词";
-      $("#vsub").textContent = "点击发音，选出你听到的单词";
-    } else {
-      wordEl.textContent = w.w;
-      $("#vsub").textContent = [w.p ? `/${w.p}/` : "", w.e, w.group, w.note].filter(Boolean).join(" · ");
-      setTimeout(() => speak(w.w), 80);
-    }
-    $("#vfeedback").textContent = "";
-    $("#vfeedback").className = "vfeedback";
-    $("#vreveal").hidden = true;
-    $("#vchoices").hidden = true;
-    $("#vchoices").innerHTML = "";
-    $("#vspellbox").hidden = true;
-    $("#vnext").hidden = true;
-    $("#vactions").innerHTML = "";
-    $("#vrunMeta").textContent = `${T.i + 1} / ${T.queue.length} · ${({ card: "闪卡", choice: "选义", spell: "拼写", listen: "听音" })[T.mode]}`;
-    $("#vrunScore").textContent = `独立正确 ${T.correct} · 提示后正确 ${T.assisted}`;
-    $("#vbar").style.width = (T.i / T.queue.length * 100) + "%";
-
-    if (T.mode === "card") {
-      renderGradeBar();
-    } else if (T.mode === "choice") {
-      const opts = shuffle([w.m, ...distractors(w, "m", 3)]);
-      $("#vchoices").innerHTML = opts.map(m => `<button data-choice="${esc(m)}">${esc(m)}</button>`).join("");
-      $("#vchoices").hidden = false;
-    } else if (T.mode === "spell") {
-      const hint = w.w.replace(/[a-z]/gi, () => "＿");
-      $("#vspellbox").hidden = false;
-      $("#vspell").value = "";
-      $("#vspell").placeholder = w.w.charAt(0) + "＿".repeat(Math.max(0, w.w.length - 1));
-      setTimeout(() => $("#vspell").focus(), 30);
-      $("#vfeedback").textContent = `${w.m} · ${hint.length} 个字符`;
-    } else if (T.mode === "listen") {
-      const opts = shuffle([w.w, ...distractors(w, "w", 3)]);
-      $("#vchoices").innerHTML = opts.map(x => `<button data-listen="${esc(x)}">${esc(x)}</button>`).join("");
-      $("#vchoices").hidden = false;
-      setTimeout(() => speak(w.w), 200);
-    }
-  }
-
-  function renderGradeBar() {
-    $("#vactions").innerHTML = `
-      <div class="vgradebar">
-        <button data-grade="known"><span class="gkey">${keyLabel(S.keys.known)}</span><span>认识</span></button>
-        <button data-grade="fuzzy"><span class="gkey">${keyLabel(S.keys.fuzzy)}</span><span>模糊</span></button>
-        <button data-grade="unknown"><span class="gkey">${keyLabel(S.keys.unknown)}</span><span>不认识</span></button>
-      </div>
-      <div class="vaux">
-        <button data-act="reveal">显示释义（${keyLabel(S.keys.reveal)}）</button>
-        <button data-act="speak">发音（${keyLabel(S.keys.speak)}）</button>
-        <button data-act="keys">自定义快捷键</button>
-      </div>`;
-  }
-
-  function reveal() {
-    const w = T.current; if (!w) return;
-    T.revealed = true;
-    if (!T.answered) T.hinted = true;
-    const exs = wordExamples(w);
-    const ex0 = exs[0] || null;
-    const posList = AU.formatPosMeanings(w.dm, w.m);
-    $("#vreveal").hidden = false;
-    $("#vreveal").innerHTML = `
-      <div class="vmean">${posList.map(p => `${p.pos ? `<code>${esc(p.pos)}</code> ` : ""}${esc(p.text)}`).join("；")}</div>
-      ${ex0 ? `<div class="vex2">${AU.highlightWord(ex0.en, w.w, ex0.tok)}<small>${esc(ex0.cn || "")} · ${esc(ex0.src || "")}</small></div>` : ""}`;
-  }
-
-  function gradeCard(g) {
-    if (!T.current || T.answered) return;
-    T.answered = true;
-    grade(T.current.w, g, T.hinted);
-    if (g === "known") {
-      if (T.hinted) T.assisted += 1; else T.correct += 1;
-      next();
-      return;
-    }
-    if (g === "unknown") T.wrong.push({ w: T.current.w, m: T.current.m });
-    reveal();
-    T.awaitNext = true;
-    $("#vrunScore").textContent = `独立正确 ${T.correct} · 提示后正确 ${T.assisted}`;
-    $("#vnext").hidden = false;
-    $("#vnext").textContent = "下一题 →";
-    $$("#vactions [data-grade]").forEach(b => { b.disabled = true; b.classList.add("done"); });
-  }
-
-  $("#vactions").addEventListener("click", e => {
-    const act = e.target.closest("[data-act]");
-    if (act) {
-      if (act.dataset.act === "reveal") reveal();
-      else if (act.dataset.act === "speak") { if (T.current) speak(T.current.w); }
-      else if (act.dataset.act === "keys") openKeys();
-      return;
-    }
-    const g = e.target.closest("[data-grade]");
-    if (g) gradeCard(g.dataset.grade);
-  });
-
-  $("#vchoices").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b || T.answered) return;
-    T.answered = true;
-    const w = T.current;
-    let ok = false;
-    if (T.mode === "choice") {
-      ok = b.dataset.choice === w.m;
-      $$("#vchoices button").forEach(x => {
-        if (x.dataset.choice === w.m) x.classList.add("right");
-        else if (x === b) x.classList.add("wrong");
-      });
-      $("#vfeedback").textContent = ok ? "正确" : `正确答案：${w.m}`;
-    } else {
-      ok = lower(b.dataset.listen) === lower(w.w);
-      $$("#vchoices button").forEach(x => {
-        if (lower(x.dataset.listen) === lower(w.w)) x.classList.add("right");
-        else if (x === b) x.classList.add("wrong");
-      });
-      $("#vfeedback").textContent = ok ? `正确 · ${w.m}` : `正确单词：${w.w} · ${w.m}`;
-    }
-    $("#vfeedback").className = "vfeedback " + (ok ? "ok" : "no");
-    if (ok) { if (T.hinted) T.assisted += 1; else T.correct += 1; } else T.wrong.push({ w: w.w, m: w.m });
-    grade(w.w, ok ? "known" : "unknown", T.hinted);
-    reveal();
-    $("#vnext").hidden = false;
-    $("#vrunScore").textContent = `独立正确 ${T.correct} · 提示后正确 ${T.assisted}`;
-  });
-
-  function submitSpell() {
-    if (T.answered) { next(); return; }
-    const w = T.current;
-    const val = $("#vspell").value.trim().toLowerCase();
-    if (!val) return;
-    T.answered = true;
-    const ok = val === lower(w.w);
-    $("#vfeedback").className = "vfeedback " + (ok ? "ok" : "no");
-    $("#vfeedback").textContent = ok ? "拼写正确" : `正确拼写：${w.w}`;
-    if (ok) { if (T.hinted) T.assisted += 1; else T.correct += 1; } else T.wrong.push({ w: w.w, m: w.m });
-    grade(w.w, ok ? "known" : "unknown", T.hinted);
-    reveal();
-    $("#vnext").hidden = false;
-    $("#vrunScore").textContent = `独立正确 ${T.correct} · 提示后正确 ${T.assisted}`;
-  }
-  $("#vspellSubmit").addEventListener("click", submitSpell);
-  $("#vspell").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submitSpell(); } });
-
-  $("#vhint").addEventListener("click", () => {
-    if (!T.current || T.answered) return;
-    T.hinted = true;
-    const ex0 = wordExamples(T.current)[0];
-    $("#vhintText").innerHTML = `${esc(T.current.m)}${ex0 ? `<div style="margin-top:4px;font-weight:400;font-size:12.5px">${AU.highlightWord(ex0.en, T.current.w, ex0.tok)}</div>` : ""}`;
-    $("#vhintText").hidden = false;
-  });
-  $("#vnext").addEventListener("click", next);
-  $("#vcardSpeak").addEventListener("click", () => T.current && speak(T.current.w));
-
-  function next() {
-    T.awaitNext = false;
-    T.i += 1;
-    if (T.i >= T.queue.length) finish();
-    else renderCard();
-  }
-
-  function finish() {
-    T.started = false;
-    $("#vrun").hidden = true;
-    $("#vresult").hidden = false;
-    const n = T.queue.length;
-    const pct = n ? Math.round(T.correct / n * 100) : 0;
-    $("#vresult").innerHTML = `
-      <div class="vkicker">RESULT</div>
-      <h2>本组完成</h2>
-      <div class="vscore">独立正确 ${T.correct} / ${n} · ${pct}% · 提示后正确 ${T.assisted}</div>
-      ${T.wrong.length ? `<div class="vwronglist">${T.wrong.map(x => `<div><b>${esc(x.w)}</b><span>${esc(x.m)}</span></div>`).join("")}</div>` : `<p class="vscore">没有错词，继续保持。</p>`}
-      <div class="va">
-        ${T.wrong.length ? `<button class="vprimary" id="vretryWrong">再测错词</button>` : ""}
-        <button class="vghost" id="vbackSetup">返回设置</button>
-      </div>`;
-    const retry = $("#vretryWrong");
-    if (retry) retry.addEventListener("click", () => startTest(T.pool, T.mode, T.wrong.length, T.wrong.map(x => ({ w: x.w, m: x.m }))));
-    $("#vbackSetup").addEventListener("click", () => {
-      $("#vresult").hidden = true;
-      $("#vsetup").hidden = false;
-      T.queue = [];
-    });
-  }
-
-  $("#vquit").addEventListener("click", () => {
-    $("#vrun").hidden = true;
-    $("#vsetup").hidden = false;
-    T.queue = []; T.started = false;
-  });
-
   /* ---------------- shortcut settings & keyboard ---------------- */
   const keysModal = document.getElementById("keysModal");
   let capturingKey = null;
   const KEY_ROWS = [
-    ["known", "认识 / 想起来了"], ["fuzzy", "提示一下 / 模糊"], ["unknown", "不认识"],
-    ["reveal", "显示释义"], ["speak", "发音"], ["next", "下一题"],
+    ["unknown", "不认识"], ["fuzzy", "提示一下"], ["known", "认识 / 想起来了"],
+    ["speak", "发音"], ["next", "下一个"],
   ];
 
   function renderKeyRows() {
@@ -1209,12 +969,9 @@
       if (e.target.closest("#keysReset")) {
         S.keys = Object.assign({}, DEFAULT_KEYS); save();
         capturingKey = null; renderKeyRows();
-        if (T.mode === "card" && T.started) renderGradeBar();
         if (L.started) renderLearnCard(false);
       }
     });
-    const setupBtn = document.getElementById("openKeysSetup");
-    if (setupBtn) setupBtn.addEventListener("click", openKeys);
     const learnKeysBtn = document.getElementById("openKeysLearn");
     if (learnKeysBtn) learnKeysBtn.addEventListener("click", openKeys);
 
@@ -1228,7 +985,6 @@
       capturingKey = null;
       save();
       renderKeyRows();
-      if (T.mode === "card" && T.started && $("#vrun") && !$("#vrun").hidden) renderGradeBar();
       if (L.started && !$("#vlearnRun").hidden) renderLearnCard(false);
     }, true);
   }
@@ -1240,46 +996,23 @@
     }
     if (keysModal && !keysModal.hidden) return;
     if (modalWord) return;
-    if (e.target.tagName === "INPUT" && !(T.started && T.mode === "spell" && e.key === "Enter")) return;
+    if (e.target.tagName === "INPUT") return;
 
     if (L.started && !$("#vlearnRun").hidden) {
       if (e.key === "Escape") { $("#vlQuit").click(); return; }
       if (keyMatch(e, "speak") && L.current) { e.preventDefault(); speak(L.current.word.w); return; }
       if (e.key.toLowerCase() === "a" && L.current) { e.preventDefault(); toggleStar(L.current.word.w); renderLearnCard(false); return; }
       if (L.stage === 1) {
-        if (keyMatch(e, "known") || e.key === "1") { e.preventDefault(); learnAction("known"); }
+        if (keyMatch(e, "unknown") || e.key === "1") { e.preventDefault(); learnAction("unknown"); }
         else if (keyMatch(e, "fuzzy") || e.key === "2") { e.preventDefault(); learnAction("hint"); }
-        else if (keyMatch(e, "unknown") || e.key === "3") { e.preventDefault(); learnAction("unknown"); }
+        else if (keyMatch(e, "known") || e.key === "3") { e.preventDefault(); learnAction("known"); }
       } else if (L.stage === 2) {
-        if (keyMatch(e, "known") || e.key === "1") { e.preventDefault(); learnAction("recalled"); }
-        else if (keyMatch(e, "unknown") || e.key === "3") { e.preventDefault(); learnAction("unknown"); }
+        if (keyMatch(e, "unknown") || e.key === "1") { e.preventDefault(); learnAction("unknown"); }
+        else if (keyMatch(e, "known") || e.key === "3") { e.preventDefault(); learnAction("recalled"); }
       } else if (L.stage === 3) {
         if (keyMatch(e, "next") || e.key === "Enter" || e.key === " ") { e.preventDefault(); learnAction("next"); }
       }
-      return;
     }
-
-    if (!T.started || $("#vrun").hidden) return;
-    if (e.key === "Escape") { $("#vquit").click(); return; }
-    if (T.mode === "card") {
-      if (T.awaitNext) {
-        if (keyMatch(e, "next") || e.key === "Enter" || e.key === " " || e.key === "ArrowRight") {
-          e.preventDefault(); next();
-        }
-        return;
-      }
-      if (keyMatch(e, "known")) { e.preventDefault(); gradeCard("known"); return; }
-      if (keyMatch(e, "fuzzy")) { e.preventDefault(); gradeCard("fuzzy"); return; }
-      if (keyMatch(e, "unknown")) { e.preventDefault(); gradeCard("unknown"); return; }
-      if (keyMatch(e, "reveal")) { e.preventDefault(); reveal(); return; }
-      if (keyMatch(e, "speak")) { e.preventDefault(); if (T.current) speak(T.current.w); return; }
-      return;
-    }
-    if (e.key === "Enter") {
-      if (T.mode === "spell" && !T.answered) { e.preventDefault(); submitSpell(); }
-      else if (T.answered) { e.preventDefault(); next(); }
-    }
-    if (keyMatch(e, "speak")) { e.preventDefault(); if (T.current) speak(T.current.w); }
   });
 
   /* ---------------- book ---------------- */
@@ -1321,8 +1054,7 @@
     }
   });
   $$(".vbook-actions [data-pool]").forEach(b => b.addEventListener("click", () => {
-    if (b.dataset.target === "learn") startLearn(b.dataset.pool, true);
-    else startTest(b.dataset.pool, "card", 20);
+    startLearn(b.dataset.pool, true);
   }));
 
   /* ---------------- tts & accent toggle ---------------- */
@@ -1357,12 +1089,13 @@
     syncTts();
     updateStats();
     const h = (location.hash || "#learn").slice(1);
-    if (["learn", "list", "topics", "test", "book"].includes(h)) showTab(h);
+    if (["learn", "list", "topics", "book"].includes(h)) showTab(h);
     else showTab("learn");
   }
   window.addEventListener("hashchange", () => {
     const h = (location.hash || "#learn").slice(1);
-    if (["learn", "list", "topics", "test", "book"].includes(h)) showTab(h);
+    if (["learn", "list", "topics", "book"].includes(h)) showTab(h);
+    else showTab("learn");
   });
   init();
 })();
