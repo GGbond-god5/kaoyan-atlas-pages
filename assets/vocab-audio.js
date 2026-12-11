@@ -14,6 +14,8 @@
 
   var curAudio = null;
   var curFallbackTimer = 0;
+  var playSeq = 0;
+  var resolvedUrlCache = {};
 
   function escHtml(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
@@ -22,6 +24,7 @@
   }
 
   function stop() {
+    playSeq++;
     if (curFallbackTimer) {
       clearTimeout(curFallbackTimer);
       curFallbackTimer = 0;
@@ -80,6 +83,38 @@
     }
   }
 
+  function buildWordAudioUrls(w, accent) {
+    var urls = [];
+    var slug = String(w || "").trim().toLowerCase();
+    var isSingleWord = /^[a-z][a-z'-]{0,40}$/.test(slug);
+    var p1 = isSingleWord ? slug.charAt(0) : "";
+    var p2 = isSingleWord ? (slug.length >= 2 ? slug.slice(0, 2) : slug) : "";
+
+    function pushUnique(u) {
+      if (u && urls.indexOf(u) < 0) urls.push(u);
+    }
+
+    var cacheKey = (accent === "uk" ? "uk:" : "us:") + slug;
+    if (resolvedUrlCache[cacheKey]) pushUnique(resolvedUrlCache[cacheKey]);
+
+    if (accent === "uk") {
+      // Preserve Youdao UK human pronunciation first, then studio dictionary fallbacks
+      pushUnique("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=1");
+      if (isSingleWord) {
+        pushUnique("https://media-audio1.baydn.com/uk/" + p1 + "/" + p2 + "/" + slug + "_v3.mp3");
+        pushUnique("https://media-audio1.baydn.com/uk/" + p1 + "/" + p2 + "/" + slug + ".mp3");
+      }
+    } else {
+      // US English: studio human dictionary audio first (HD v3 -> standard mp3), then Youdao fallback
+      if (isSingleWord) {
+        pushUnique("https://media-audio1.baydn.com/us/" + p1 + "/" + p2 + "/" + slug + "_v3.mp3");
+        pushUnique("https://media-audio1.baydn.com/us/" + p1 + "/" + p2 + "/" + slug + ".mp3");
+      }
+      pushUnique("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=2");
+    }
+    return urls;
+  }
+
   function speakWord(word, opts) {
     opts = opts || {};
     if (opts.enabled === false) return;
@@ -87,47 +122,74 @@
     if (!w) return;
     stop();
 
-    // Only attempt dictvoice stream for clean words/phrases under 48 chars and when not obviously offline
+    var mySeq = playSeq;
     var canAudio = typeof Audio !== "undefined" && w.length <= 48 && !/[<>]/.test(w) && (typeof navigator === "undefined" || navigator.onLine !== false);
     if (!canAudio) {
       speakViaSpeech(w, opts);
       return;
     }
 
-    var settled = false;
-    function fallbackSpeech() {
-      if (settled) return;
-      settled = true;
+    var accent = opts.accent === "uk" ? "uk" : "us";
+    var cacheKey = accent + ":" + w.toLowerCase();
+    var urls = buildWordAudioUrls(w, accent);
+
+    function cleanupCur() {
       if (curFallbackTimer) { clearTimeout(curFallbackTimer); curFallbackTimer = 0; }
       if (curAudio) {
-        try { curAudio.pause(); curAudio.src = ""; } catch (_) {}
+        try {
+          curAudio.onplaying = null;
+          curAudio.onended = null;
+          curAudio.onerror = null;
+          curAudio.pause();
+          curAudio.src = "";
+        } catch (_) {}
         curAudio = null;
       }
-      speakViaSpeech(w, opts);
     }
 
-    try {
-      var type = opts.accent === "uk" ? 1 : 2;
-      var audio = new Audio("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=" + type);
-      curAudio = audio;
-      audio.preload = "auto";
-      audio.onplaying = function () {
-        if (settled) return;
+    function tryUrl(idx) {
+      if (mySeq !== playSeq) return;
+      if (idx >= urls.length) {
+        cleanupCur();
+        speakViaSpeech(w, opts);
+        return;
+      }
+
+      var url = urls[idx];
+      var settled = false;
+      function advance() {
+        if (settled || mySeq !== playSeq) return;
         settled = true;
-        if (curFallbackTimer) { clearTimeout(curFallbackTimer); curFallbackTimer = 0; }
-        if (opts.onStart) opts.onStart();
-      };
-      audio.onended = function () {
-        curAudio = null;
-        if (opts.onEnd) opts.onEnd();
-      };
-      audio.onerror = fallbackSpeech;
-      curFallbackTimer = setTimeout(fallbackSpeech, 1500);
-      var p = audio.play();
-      if (p && typeof p.catch === "function") p.catch(fallbackSpeech);
-    } catch (_) {
-      fallbackSpeech();
+        cleanupCur();
+        tryUrl(idx + 1);
+      }
+
+      try {
+        var audio = new Audio(url);
+        curAudio = audio;
+        audio.preload = "auto";
+        audio.onplaying = function () {
+          if (settled || mySeq !== playSeq) return;
+          settled = true;
+          if (curFallbackTimer) { clearTimeout(curFallbackTimer); curFallbackTimer = 0; }
+          resolvedUrlCache[cacheKey] = url;
+          if (opts.onStart) opts.onStart();
+        };
+        audio.onended = function () {
+          if (mySeq !== playSeq) return;
+          curAudio = null;
+          if (opts.onEnd) opts.onEnd();
+        };
+        audio.onerror = advance;
+        curFallbackTimer = setTimeout(advance, idx === 0 ? 2200 : 1800);
+        var p = audio.play();
+        if (p && typeof p.catch === "function") p.catch(advance);
+      } catch (_) {
+        advance();
+      }
     }
+
+    tryUrl(0);
   }
 
   function speakSentence(sentence, opts) {

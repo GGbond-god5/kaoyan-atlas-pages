@@ -1232,10 +1232,10 @@ async function clearPaperRecordsApp(qids) {
     });
   }
 
-  /* ---------- 每日单词（App 内，扇贝三段式：出词发音 → 提示释义语境 → 词卡片含真题例句） ---------- */
+  /* ---------- Lazy 背词（App 内，三段式：出词发音 → 提示释义语境 → 词卡片含真题例句） ---------- */
   var vState = null, vWordList = [], vWordMap = {}, vTopicNotes = {}, vQueue = [], vIdx = 0;
   var vStage = 1, vLastOutcome = '', vSessionStats = { known: 0, fuzzy: 0, unknown: 0 };
-  subRenderers.vocab = { title: '每日单词', render: function (body) { renderVocabHome(body); } };
+  subRenderers.vocab = { title: 'Lazy 背词', render: function (body) { renderVocabHome(body); } };
   function todayKey() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function vocabAU() {
@@ -1374,7 +1374,7 @@ async function clearPaperRecordsApp(qids) {
           '<option value="wrong"' + (poolVal === 'wrong' ? ' selected' : '') + '>错词巩固</option>' +
           '<option value="all"' + (poolVal === 'all' ? ' selected' : '') + '>全部大纲词</option>' +
         '</select></div>' +
-        '<button class="btn-main" id="vocabStart" type="button">' + (taskDone ? '今日任务已完成 · 超额再背一组' : '开始今日背词') + '</button>';
+        '<button class="btn-main" id="vocabStart" type="button">' + (taskDone ? '今日任务已完成 · 超额再背一组' : '开始 Lazy 背词') + '</button>';
 
       document.getElementById('vocabPoolSel').addEventListener('change', function () {
         vState.pool = this.value;
@@ -1551,13 +1551,13 @@ async function clearPaperRecordsApp(qids) {
         '</div>' +
         (vStage === 1
           ? '<div class="grade-btns">' +
-              '<button class="grade-btn good" data-vact="known" type="button">认识</button>' +
-              '<button class="grade-btn mid" data-vact="hint" type="button">提示一下</button>' +
               '<button class="grade-btn bad" data-vact="unknown" type="button">不认识</button>' +
+              '<button class="grade-btn mid" data-vact="hint" type="button">提示一下</button>' +
+              '<button class="grade-btn good" data-vact="known" type="button">认识</button>' +
             '</div>'
           : '<div class="grade-btns" style="grid-template-columns:1fr 1fr">' +
-              '<button class="grade-btn good" data-vact="recalled" type="button">想起来了（看详情）</button>' +
               '<button class="grade-btn bad" data-vact="unknown" type="button">还是不认识（看详情）</button>' +
+              '<button class="grade-btn good" data-vact="recalled" type="button">想起来了（看详情）</button>' +
             '</div>');
 
       $$('[data-vspk]', body).forEach(function (b) {

@@ -7,9 +7,9 @@
 <meta name="theme-color" content="#17161A">
 <link rel="stylesheet" href="assets/transitions.css?v=2">
 <script>if(/[?&]motion=0/.test(location.search))document.documentElement.classList.add("motion-off");</script>
-<title>英语词汇 · 考研科目大观</title>
+<title>Lazy 背词 · 考研科目大观</title>
 <link rel="stylesheet" href="assets/theme.css">
-<link rel="stylesheet" href="assets/vocab.css?v=4">
+<link rel="stylesheet" href="assets/vocab.css?v=5">
 <link rel="stylesheet" href="assets/site-tools.css?v=4">
 <link rel="stylesheet" href="assets/account-hub.css?v=5">
 </head>
@@ -18,13 +18,12 @@
   <a class="vback" href="index.html">← 返回图谱</a>
   <div class="vbrand">
     <span class="vmark">词</span>
-    <div><b>英语词汇</b><small>VOCABULARY · 2027</small></div>
+    <div><b>Lazy 背词</b><small>LAZY VOCABULARY · 2027</small></div>
   </div>
   <nav class="vtabs" id="vtabs">
-    <button data-tab="learn" class="active">今日背词</button>
+    <button data-tab="learn" class="active">Lazy 背词</button>
     <button data-tab="list">大纲词库</button>
     <button data-tab="topics">专题词汇</button>
-    <button data-tab="test">强化自测</button>
     <button data-tab="book">生词本</button>
   </nav>
   <div class="vright">
@@ -35,13 +34,13 @@
 </header>
 
 <main class="vmain">
-  <!-- 今日背词（扇贝三段式：出词发音 → 提示释义语境 → 词卡片含真题例句） -->
+  <!-- Lazy 背词（出词发音 → 提示释义语境 → 词卡片含真题例句） -->
   <section class="vpanel active" id="tab-learn">
     <div id="vlearnHome">
       <div class="vhero vlearn-hero">
-        <div class="vkicker">DAILY VOCABULARY · 2027 · SHANBAY FLOW</div>
+        <div class="vkicker">LAZY VOCABULARY · 2027</div>
         <h1><b id="vlKnownNum">0</b><span>/ <span id="vlTotalNum">5529</span> 已掌握</span></h1>
-        <p id="vlDesc">出词自动发音，犹豫可点「提示」看核心释义与语境句，进入详情卡查看完整词性、词形与 2009–2026 考研真题原句；不会的词当组重排再练。</p>
+        <p id="vlDesc">出词自动发音，犹豫可点「提示」看核心释义与语境句，进入详情卡查看完整词性、词形与 2009–2026 考研真题原句；不会的词当组重排再练，支持打卡导出。</p>
         <div class="vprog"><i id="vprogBar"></i></div>
         <div class="vprogtext" id="vprogText">今日新词 0 / 20 · 待复习 0 · 连续 0 天</div>
       </div>
@@ -79,10 +78,10 @@
           </div>
           <div class="vl-est" id="vlEstimate">按当前每日新词量，预计完成日期计算中…</div>
           <div class="vl-cta-row">
-            <button class="vprimary" id="vlStart">开始今日背词</button>
-            <button class="vghost" id="vlExtra">超额学一组 (20 词)</button>
+            <button class="vprimary" id="vlStart">开始 Lazy 背词</button>
+            <button class="vghost" id="vlExtra">超额背一组 (20 词)</button>
           </div>
-          <p class="vtip">快捷键：<b>1 / ←</b> 认识 · <b>2 / Space</b> 提示一下 · <b>3 / →</b> 不认识 · <b>Enter</b> 下一个 · <b>S</b> 发音 · <b>A</b> 收词。<button id="openKeysLearn" class="vkeyopen">自定义快捷键</button></p>
+          <p class="vtip">快捷键：<b>1 / ←</b> 不认识 · <b>2 / Space</b> 提示一下 · <b>3 / →</b> 认识 · <b>Enter</b> 下一个 · <b>S</b> 发音 · <b>A</b> 收词。<button id="openKeysLearn" class="vkeyopen">自定义快捷键</button></p>
         </div>
       </div>
     </div>
@@ -154,87 +153,16 @@
     <div id="vtopicDetail" class="vtopic-detail" hidden></div>
   </section>
 
-  <!-- 强化自测 -->
-  <section class="vpanel" id="tab-test">
-    <div class="vsectionhead">
-      <div class="vkicker">SELF CHECK</div>
-      <h1>强化自测</h1>
-      <p>看词选义、拼写填空、听音辨词与闪卡抽测；支持自动发音与真题语境复盘。</p>
-    </div>
-    <div class="vsetup" id="vsetup">
-      <div class="vsetup-row">
-        <span class="vlabel">词库</span>
-        <select id="vpool">
-          <option value="high">大纲高频（词频 ≥ 40）</option>
-          <option value="exam" selected>真题高频（真题出现过的词）</option>
-          <option value="due">今日复习（到期 + 未学）</option>
-          <option value="star">生词本</option>
-          <option value="wrong">错词本</option>
-          <option value="all">全部大纲词</option>
-        </select>
-      </div>
-      <div class="vsetup-row">
-        <span class="vlabel">模式</span>
-        <div class="vseg" id="vmodes">
-          <button data-mode="choice" class="on">选义</button>
-          <button data-mode="spell">拼写</button>
-          <button data-mode="listen">听音</button>
-          <button data-mode="card">闪卡</button>
-        </div>
-      </div>
-      <div class="vsetup-row">
-        <span class="vlabel">数量</span>
-        <div class="vseg" id="vcounts">
-          <button data-n="20" class="on">20</button>
-          <button data-n="50">50</button>
-          <button data-n="100">100</button>
-        </div>
-      </div>
-      <button class="vprimary" id="vstart">开始自测</button>
-      <p class="vtip">快捷键：<b>←</b> 认识 · <b>Space</b> 模糊 · <b>→</b> 不认识 · <b>Enter</b> 显示释义 · <b>S</b> 发音。<button id="openKeysSetup" class="vkeyopen">自定义快捷键</button></p>
-    </div>
-
-    <div class="vrun" id="vrun" hidden>
-      <div class="vrun-head">
-        <span id="vrunMeta"></span>
-        <span id="vrunScore"></span>
-        <button id="vquit">退出</button>
-      </div>
-      <div class="vbar"><i id="vbar"></i></div>
-      <div class="vcard" id="vcard">
-        <div class="vcard-word" id="vword"></div>
-        <div class="vcard-sub" id="vsub"></div>
-        <button class="vspeak big" id="vcardSpeak" aria-label="发音">
-          <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 6v4h2l3 3V3L5 6H3z" fill="currentColor"/><path d="M11 5.5c1 .8 1 4.2 0 5" stroke="currentColor" fill="none" stroke-width="1.2" stroke-linecap="round"/></svg>
-        </button>
-        <button type="button" id="vhint" class="vhint">💡 提示释义</button>
-        <div id="vhintText" class="vhint-text" hidden></div>
-        <div class="vreveal" id="vreveal" hidden></div>
-        <div class="vchoices" id="vchoices" hidden></div>
-        <div class="vspellbox" id="vspellbox" hidden>
-          <input id="vspell" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入单词">
-          <button id="vspellSubmit">确认</button>
-        </div>
-        <div class="vfeedback" id="vfeedback"></div>
-      </div>
-      <div class="vactions" id="vactions"></div>
-      <div class="vnextwrap"><button class="vnext" id="vnext" hidden>下一题 →</button></div>
-    </div>
-
-    <div class="vresult" id="vresult" hidden></div>
-  </section>
-
   <!-- 生词本 -->
   <section class="vpanel" id="tab-book">
     <div class="vsectionhead">
       <div class="vkicker">MY WORDS</div>
       <h1>生词本</h1>
-      <p>星标词与错词都会留在这里；点单词可查看卡片例句，也可以直接针对它们背诵或自测。</p>
+      <p>星标词与错词都会留在这里；点单词可查看卡片例句，也可以直接一键加入 Lazy 背词。</p>
     </div>
     <div class="vbook-actions">
-      <button class="vprimary" data-pool="star" data-target="learn">背生词本</button>
-      <button class="vghost" data-pool="wrong" data-target="learn">背错词</button>
-      <button class="vghost" data-pool="star" data-target="test">自测生词本</button>
+      <button class="vprimary" data-pool="star" data-target="learn">Lazy 背生词本</button>
+      <button class="vghost" data-pool="wrong" data-target="learn">Lazy 背错词</button>
     </div>
     <div id="vbook"></div>
   </section>
@@ -254,7 +182,7 @@
 <div class="vmodal" id="keysModal" hidden>
   <div class="vmodal-box">
     <h3>自定义快捷键</h3>
-    <p class="vmodalsub">点一行，按下新键；Esc 取消。同键冲突时按“认识 → 模糊 → 不认识 → 显示释义 → 发音”的顺序生效。</p>
+    <p class="vmodalsub">点一行，按下新键；Esc 取消。同键冲突时按“不认识 → 提示一下 → 认识 → 发音 → 下一个”的顺序生效。</p>
     <div id="keyRows"></div>
     <div class="vmodal-actions">
       <button class="vghost" id="keysReset">恢复默认</button>
@@ -266,8 +194,8 @@
 <div class="vtoast" id="vtoast"></div>
 <script src="assets/user-state.js?v=5"></script><script src="assets/grading-bg.js?v=4"></script>
 <script src="assets/site-tools.js?v=5"></script>
-<script src="assets/vocab-audio.js?v=1"></script>
-<script src="assets/vocab.js?v=6"></script>
+<script src="assets/vocab-audio.js?v=2"></script>
+<script src="assets/vocab.js?v=8"></script>
 <script src="assets/pwa.js?v=1"></script>
 <script src="assets/ai-config.js?v=1"></script>
 <script src="assets/account-hub.js?v=11"></script>

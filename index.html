@@ -13,7 +13,7 @@ try { if (!window.AtlasApp && !/[?&]app=1(?:&|$)/.test(location.search)) session
 /* 首页首屏聚合启动：单次请求并发获取登录态、档案、公告与常用状态 */
 window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 </script>
-<link rel="preload" as="script" href="assets/atlas.js?v=24">
+<link rel="preload" as="script" href="assets/atlas.js?v=25">
 <title>考研科目大观 · 2027 · 华南理工 085500</title>
 <meta name="description" content="数学一、英语一、807 材料力学、政治：考点、真题与专题的交互式阅读图谱，支持页内阅读与 PDF 下载。">
 <link rel="stylesheet" href="assets/theme.css?v=1">
@@ -44,7 +44,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
   <div class="top-search"><input id="topSearchInput" type="text" placeholder="搜索知识点或功能…" autocomplete="off" spellcheck="false"><div class="top-search-results" id="topSearchResults" hidden></div></div>
   <div class="actions">
     <a class="btn ghost" href="practice.html">刷题</a>
-    <a class="btn ghost" href="vocab.html">背单词</a>
+    <a class="btn ghost" href="vocab.html">Lazy 背词</a>
     <a class="btn ghost" href="timeline.html">时间轴</a>
     <button class="btn ghost" id="lazyBtn" type="button">笔记库</button>
     <div class="more-wrap" id="moreWrap">
@@ -103,7 +103,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
     <div class="legend" id="legend"></div>
     <nav class="stage-quick-bar" aria-label="全站功能速达">
       <a href="practice.html">刷题练习</a>
-      <a href="vocab.html">扇贝背词</a>
+      <a href="vocab.html">Lazy 背词</a>
       <a href="timeline.html">政治时间轴</a>
       <a href="analytics.html">学情分析</a>
       <a href="wrongbook.html">错题本</a>
@@ -130,7 +130,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
     <div class="side-sec-title">核心备考入口</div>
     <nav class="side-books-grid" aria-label="核心备考">
       <a href="practice.html"><b>刷题练习</b><span>专项 · 套卷 · 模考</span></a>
-      <a href="vocab.html"><b>扇贝背词</b><span>发音 · 提示 · 真题句</span></a>
+      <a href="vocab.html"><b>Lazy 背词</b><span>发音 · 提示 · 真题句</span></a>
       <a href="timeline.html"><b>政治时间轴</b><span>会议 · 著作 · 名言</span></a>
       <a href="wrongbook.html"><b>错题与收藏</b><span>复盘 · 打印导出</span></a>
     </nav>
@@ -191,7 +191,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
     <div class="reader-crumb" id="readerCrumb"></div>
     <div class="reader-actions">
       <button class="reader-btn" id="readerTocBtn">目录</button>
-      <a class="reader-btn" id="readerVocab" href="vocab.html#test" hidden>词汇自测</a>
+      <a class="reader-btn" id="readerVocab" href="vocab.html#learn" hidden>Lazy 背词</a>
       <a class="reader-btn accent" id="readerDownload" download>下载 PDF</a>
     </div>
   </div>
@@ -208,9 +208,9 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
 <script src="assets/lazy-index.js"></script>
 <script src="assets/user-state.js?v=5"></script><script src="assets/grading-bg.js?v=4"></script><script src="assets/ai-config.js?v=1"></script>
 <script src="assets/assessment.js?v=10"></script>
-<script src="assets/profile-boot.js?v=21"></script>
+<script src="assets/profile-boot.js?v=22"></script>
 <script src="assets/lazy.js?v=9"></script>
-<script src="assets/account-hub.js?v=11"></script>
+<script src="assets/account-hub.js?v=12"></script>
 <script src="assets/site-tools.js?v=5"></script>
 <script>
 /* 播放器体量大，等首屏画完、空闲时再取，避免和首屏脚本抢带宽 */
@@ -225,7 +225,7 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
   else setTimeout(start, 2500);
 })();
 </script>
-<script src="assets/onboarding.js?v=7"></script>
+<script src="assets/onboarding.js?v=8"></script>
 <script src="assets/plain-text.js?v=1"></script>
 <script src="assets/guide.js?v=6"></script>
 <script src="assets/review.js?v=1"></script>
@@ -249,6 +249,6 @@ window.__atlasBoot = fetch("/api/bootstrap", { credentials: "include" }).then(fu
 })();
 </script>
 <script src="assets/pwa.js?v=1"></script>
-<script src="assets/sidebar.js?v=9"></script>
+<script src="assets/sidebar.js?v=10"></script>
 </body>
 </html>

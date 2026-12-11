@@ -192,7 +192,7 @@
             '<span class="hub-arrow">›</span>' +
           '</a>' +
           '<div class="hub-grid">' +
-            '<a class="hub-tile" href="vocab.html"><i class="t-ic">词</i><b>扇贝背词</b><span>发音 · 提示 · 真题句</span></a>' +
+            '<a class="hub-tile" href="vocab.html"><i class="t-ic">词</i><b>Lazy 背词</b><span>发音 · 提示 · 真题句</span></a>' +
             '<a class="hub-tile" href="timeline.html"><i class="t-ic">史</i><b>政治时间轴</b><span>会议 · 著作 · 背诵遮挡</span></a>' +
             '<a class="hub-tile" href="analytics.html"><i class="t-ic">析</i><b>学情分析</b><span>趋势 · 雷达 · 逐题复盘</span></a>' +
             '<a class="hub-tile" href="wrongbook.html"><i class="t-ic">错</i><b>错题与收藏</b><span>间隔复习 · 导出打印</span></a>' +
