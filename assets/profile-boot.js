@@ -2,6 +2,16 @@
   "use strict";
 
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function openModal(d) {
+    if (!d) return;
+    if (typeof d.showModal === "function") { try { if (!d.open) d.showModal(); return; } catch (_) {} }
+    d.setAttribute("open", "");
+  }
+  function closeModal(d) {
+    if (!d) return;
+    if (typeof d.close === "function") { try { if (d.open) d.close(); return; } catch (_) {} }
+    d.removeAttribute("open");
+  }
   const SUBJECT_LABELS = { math: "数学一", english: "英语一", mechanics: "807 材料力学", politics: "政治" };
 
   function shortSchool(name) {
@@ -61,7 +71,7 @@
     if (window.__atlasMapLoaded) return;
     window.__atlasMapLoaded = true;
     const script = document.createElement("script");
-    script.src = "assets/atlas.js?v=25";
+    script.src = "assets/atlas.js?v=26";
     script.onload = () => {
       if (window.AtlasProfile) window.AtlasProfile.afterMap();
     };
@@ -126,8 +136,8 @@
       </footer>
     </form>`;
     document.body.appendChild(dialog);
-    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
-    dialog.querySelectorAll("[data-close]").forEach(b => b.onclick = () => dialog.close());
+    dialog.addEventListener("click", e => { if (e.target === dialog) closeModal(dialog); });
+    dialog.querySelectorAll("[data-close]").forEach(b => b.onclick = () => closeModal(dialog));
     dialog.querySelector("#addCustom").onclick = () => addCustomRow({});
     dialog.querySelector("#profileForm").addEventListener("submit", save);
     dialog.querySelector("#pfAvatarFile").addEventListener("change", onAvatarFile);
@@ -442,7 +452,7 @@
   function openDialog(profile) {
     const dialog = ensureDialog();
     fill(profile || window.ATLAS_PROFILE || {});
-    if (!dialog.open) dialog.showModal();
+    openModal(dialog);
   }
 
   function renderButton(profile) {
@@ -528,32 +538,42 @@
     document.body.appendChild(dialog);
     const dismiss = () => { try { localStorage.removeItem("atlas.welcome.pending"); } catch (e) {} };
     dialog.addEventListener("close", dismiss);
-    dialog.querySelectorAll("[data-dismiss]").forEach(button => button.addEventListener("click", () => { dismiss(); dialog.close(); }));
-    dialog.showModal();
+    dialog.querySelectorAll("[data-dismiss]").forEach(button => button.addEventListener("click", () => { dismiss(); closeModal(dialog); }));
+    openModal(dialog);
     return true;
   }
 
   async function boot() {
-    const profile = await loadProfile();
-    window.ATLAS_PROFILE = profile;
-    window.__profileBoot = { hasProfile: !!profile, isDefault: !!(profile && profile.isDefault) };
-    if (profile) applyProfile(profile);
-    renderButton(profile || {});
-    if (profile && location.hash === "#profile") setTimeout(() => openDialog(profile), 500);
-    loadAtlas();
-    const welcomeOpen = await showWelcome();
-    if (profile && profile.isDefault) {
-      showHint(profile);
-      try {
+    let profile = null;
+    try {
+      profile = await Promise.race([
+        loadProfile().catch(() => null),
+        new Promise(resolve => setTimeout(() => resolve(null), 3500))
+      ]);
+      window.ATLAS_PROFILE = profile;
+      window.__profileBoot = { hasProfile: !!profile, isDefault: !!(profile && profile.isDefault) };
+      if (profile) applyProfile(profile);
+      renderButton(profile || {});
+      if (profile && location.hash === "#profile") setTimeout(() => openDialog(profile), 500);
+    } finally {
+      loadAtlas();
+    }
+    try {
+      const welcomeOpen = await Promise.race([
+        showWelcome().catch(() => false),
+        new Promise(resolve => setTimeout(() => resolve(false), 3000))
+      ]);
+      if (profile && profile.isDefault) {
+        showHint(profile);
         if (!welcomeOpen && !localStorage.getItem("atlas.profile.prompted")) {
           localStorage.setItem("atlas.profile.prompted", "1");
           setTimeout(() => openDialog(profile), 700);
         }
-      } catch (e) { /* ignore */ }
-    } else {
-      // 浏览器可能恢复上一次的表单/弹窗状态；非默认档案下强制关闭
-      setTimeout(() => { const d = document.getElementById("profileDialog"); if (d && d.open) d.close(); }, 50);
-    }
+      } else {
+        // 浏览器可能恢复上一次的表单/弹窗状态；非默认档案下强制关闭
+        setTimeout(() => { const d = document.getElementById("profileDialog"); if (d) closeModal(d); }, 50);
+      }
+    } catch (e) { /* ignore */ }
   }
 
   window.AtlasProfile = { open: () => openDialog(window.ATLAS_PROFILE), afterMap: () => {} };

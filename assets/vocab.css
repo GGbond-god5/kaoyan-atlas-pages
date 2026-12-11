@@ -310,7 +310,7 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
 .vkeyopen { font-size: 10px; color: var(--vermilion); border-bottom: 1px dotted var(--vermilion); margin-left: 4px; }
 
 /* ---------- shortcut modal ---------- */
-.vmodal { position: fixed; inset: 0; z-index: 90; background: rgba(23,22,26,.36);
+.vmodal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 90; background: rgba(23,22,26,.36);
   backdrop-filter: blur(5px); display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
 .vmodal-box { width: min(520px, 92vw); background: var(--paper2); border-radius: 3px; padding: 24px 26px;
   box-shadow: 0 30px 80px -20px rgba(0,0,0,.5); }

@@ -306,7 +306,7 @@
     const del = editorEl.querySelector(".ne-delete");
     del.hidden = !note;
     del.onclick = note ? () => confirmDelete(note, note.chapter) : null;
-    if (!editorEl.open) editorEl.showModal();
+    if (!editorEl.open) { if (typeof editorEl.showModal === "function") editorEl.showModal(); else editorEl.setAttribute("open", ""); }
     editorEl.querySelector("#neTitle").focus();
   }
 
@@ -330,7 +330,7 @@
       });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
-      editorEl.close();
+      if (typeof editorEl.close === "function") editorEl.close(); else editorEl.removeAttribute("open");
       userLoaded = false;
       await loadUserNotes(true);
       currentGroup = data.note.chapter;
@@ -365,7 +365,7 @@
     pendingDelete = { note, groupId };
     confirmEl.querySelector("#noteConfirmText").textContent = note.title;
     confirmEl.returnValue = "";
-    if (!confirmEl.open) confirmEl.showModal();
+    if (!confirmEl.open) { if (typeof confirmEl.showModal === "function") confirmEl.showModal(); else confirmEl.setAttribute("open", ""); }
   }
 
   function toast(message) {

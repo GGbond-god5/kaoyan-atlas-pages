@@ -1,8 +1,8 @@
 /* 科目大观 Service Worker：页面与静态资源离线缓存；/api 一律走网络、从不缓存。
  * 导航：network-first，失败回缓存；/assets/：stale-while-revalidate（题库 questions.js 首次加载后可离线刷题）。
  * 只缓存 200 且未被重定向的响应，避免把未登录跳转到登录页的响应存进缓存冒充页面。 */
-const VERSION = 'atlas-sw-v17';
-const CORE = ['/login.html', '/assets/auth.css', '/assets/transitions.css', '/assets/config.js'];
+const VERSION = 'atlas-sw-v18';
+const CORE = ['/login', '/assets/auth.css', '/assets/transitions.css', '/assets/config.js'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -35,8 +35,21 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => { putIfCacheable(request, response); return response; })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match('/index.html')))
+        .then((response) => {
+          if (response && response.redirected) {
+            if (response.url && response.url !== request.url) {
+              return Response.redirect(response.url, 302);
+            }
+            return new Response(response.body, {
+              status: response.status,
+              statusText: response.statusText,
+              headers: new Headers(response.headers),
+            });
+          }
+          putIfCacheable(request, response);
+          return response;
+        })
+        .catch(() => caches.match(request).then((hit) => hit || caches.match('/') || caches.match('/index.html')))
     );
     return;
   }

@@ -120,7 +120,9 @@
       return;
     }
     host.innerHTML = `<h3>能力与知识点覆盖</h3><button type="button" id="masteryOpen">查看能力与知识点图</button><dialog id="masteryDialog"><h3>能力与知识点依据</h3><p>雷达按学科定制：${esc(cfg.name)}采用「${dimensions.map(d => d.name).join("、")}」六个内容维度，各科互不串扰。${esc(cfg.radarNote)}面积越大表示该维度得分比例越高；至少 3 个维度有已评分数据时画雷达面积，不足时用扇形面积展示。实际覆盖 ${questions.length} 题。</p>${svg}<ol>${dimensions.map(d => `<li><b>${esc(d.name)}</b>：覆盖 ${d.count} 题；${basis(d)}</li>`).join("")}</ol><h3>知识点掌握</h3><ul>${list.map(([name,v]) => `<li>${esc(name)}：覆盖 ${v.count} 题；${basis(v)}${v.max ? `<div role="img" aria-label="得分比例 ${Math.round(v.score/v.max*100)}%" style="height:6px;max-width:220px;background:#eadfd1"><div style="height:100%;width:${Math.max(0,Math.min(100,v.score/v.max*100))}%;background:#a53b30"></div></div>` : ""}</li>`).join("")}</ul><button type="button" id="masteryClose">关闭</button></dialog>`;
-    const dialog = host.querySelector("dialog"); host.querySelector("#masteryOpen").onclick = () => dialog.showModal(); host.querySelector("#masteryClose").onclick = () => dialog.close();
+    const dialog = host.querySelector("dialog");
+    host.querySelector("#masteryOpen").onclick = () => { if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", ""); };
+    host.querySelector("#masteryClose").onclick = () => { if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open"); };
   }
   function renderMastery(host, questions, results, opts) {
     // 学情分析（网页/App 做题详情）传 opts.subjectAnalytics 时走学科定制的内容雷达；
@@ -218,7 +220,9 @@
     const list = [...topics.entries()];
     const subjectLabel = radarQ.subjectName || SUBJECT_NAMES[radarSubject] || radarSubject || "本套";
     host.innerHTML = `<h3>能力与知识点覆盖</h3><button type="button" id="masteryOpen">查看能力与知识点图</button><dialog id="masteryDialog"><h3>能力与知识点依据</h3><p>能力指标按科目区分：${esc(subjectLabel)}采用「${R.dims.join("、")}」。数值来自批改的能力维度评分（已评分题的得分比例）；暂无维度评分的题按题型归入对应指标，并非独立能力测量。面积越大表示该指标得分比例越高；至少 3 个指标有已评分数据时画雷达面积，不足时用扇形面积展示。实际覆盖 ${questions.length} 题。</p><svg viewBox="0 0 200 200" width="180" height="180" role="img" aria-label="${esc(subjectLabel)}能力雷达图，详细题数与得分见文字">${ring(80)}${ring(40)}${axes}${sectors}${polygon}${dots}${labels}</svg><ol>${dimensions.map(d => `<li><b>${esc(d.name)}</b>：覆盖 ${d.count} 题；${basis(d)}</li>`).join("")}</ol><h3>知识点掌握</h3><ul>${list.map(([name,v]) => `<li>${esc(name)}：覆盖 ${v.count} 题；${basis(v)}${v.max ? `<div role="img" aria-label="得分比例 ${Math.round(v.score/v.max*100)}%" style="height:6px;max-width:220px;background:#eadfd1"><div style="height:100%;width:${Math.max(0,Math.min(100,v.score/v.max*100))}%;background:#a53b30"></div></div>` : ""}</li>`).join("")}</ul><button type="button" id="masteryClose">关闭</button></dialog>`;
-    const dialog = host.querySelector("dialog"); host.querySelector("#masteryOpen").onclick = () => dialog.showModal(); host.querySelector("#masteryClose").onclick = () => dialog.close();
+    const dialog = host.querySelector("dialog");
+    host.querySelector("#masteryOpen").onclick = () => { if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", ""); };
+    host.querySelector("#masteryClose").onclick = () => { if (typeof dialog.close === "function") dialog.close(); else dialog.removeAttribute("open"); };
   }
   function ensureCoachCss() {
     if (document.querySelector("link[data-coach-css]")) return;
@@ -300,7 +304,7 @@
       if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); submit(); }
     };
     dialog.querySelector("[data-close]").onclick = () => dialog.close();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) { if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", ""); }
     setTimeout(() => input.focus(), 60);
   }
   window.AtlasAssessment = {renderMastery}; window.AtlasCoach = {open};
