@@ -32,15 +32,26 @@
   }
   var pill = null;
   var lastDoneId = null;
+  function isAppEnv() {
+    if (window.AtlasApp || /\/app\.html$/i.test(location.pathname) || /[?&]app=1(?:&|$)/.test(location.search)) return true;
+    try { return sessionStorage.getItem('atlas.inApp') === '1'; } catch (e) { return false; }
+  }
   function showPill(text, sticky) {
     if (!pill) {
       pill = document.createElement('button');
       pill.type = 'button';
       pill.id = 'gradeBgPill';
       var st = document.createElement('style');
-      st.textContent = '#gradeBgPill{position:fixed;left:50%;transform:translateX(-50%);bottom:' + (window.AtlasApp ? '88px' : '18px') + ';z-index:200;background:#17161A;color:#F7F2E7;border:0;border-radius:999px;padding:10px 18px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;max-width:92vw}';
+      st.textContent = '#gradeBgPill{position:fixed;left:50%;transform:translateX(-50%);bottom:' + (isAppEnv() ? '88px' : '18px') + ';z-index:200;background:#17161A;color:#F7F2E7;border:0;border-radius:999px;padding:10px 18px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer;max-width:92vw}';
       document.head.appendChild(st);
-      pill.addEventListener('click', function () { location.href = 'analytics.html' + (lastDoneId ? '?attempt=' + encodeURIComponent(lastDoneId) : ''); });
+      pill.addEventListener('click', function () {
+        if (isAppEnv()) {
+          if (typeof window.__atlasOpenAttempt === 'function' && lastDoneId) { window.__atlasOpenAttempt(lastDoneId); return; }
+          location.href = 'app.html' + (lastDoneId ? '#attempt=' + encodeURIComponent(lastDoneId) : '#analytics');
+          return;
+        }
+        location.href = 'analytics.html' + (lastDoneId ? '?attempt=' + encodeURIComponent(lastDoneId) : '');
+      });
       document.body.appendChild(pill);
     }
     pill.textContent = text;

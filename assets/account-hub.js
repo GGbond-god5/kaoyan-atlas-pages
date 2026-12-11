@@ -3,6 +3,8 @@
  * 名片（头像/昵称/格言/目标/倒计时）+ 编辑档案 + 社区分享 + 账号设置（改密码/导出/注销）+ 退出登录。 */
 (function () {
   "use strict";
+  var IS_APP = !!(window.AtlasApp || /[?&]app=1(?:&|$)/.test(location.search) || (function () { try { return sessionStorage.getItem("atlas.inApp") === "1"; } catch (e) { return false; } })());
+  if (IS_APP) return;
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var QUOTES = ["山海可平，功不唐捐。", "日拱一卒，功不唐捐。", "把题做对，把心放稳。", "错题是地图，不是判决。", "今天多算一遍，明天少慌一分。", "上岸不是奇迹，是重复。"];
   var me = null, profile = null, panel = null, btn = null, adminChecked = false;

@@ -327,6 +327,11 @@
 
   const KEY = "atlas.practice.v1";
   const AI_ENDPOINT = (window.ATLAS_CONFIG && window.ATLAS_CONFIG.gradeEndpoint) || "";
+  const IS_APP = !!(window.AtlasApp || /[?&]app=1(?:&|$)/.test(location.search) || (() => { try { return sessionStorage.getItem("atlas.inApp") === "1"; } catch (e) { return false; } })());
+  if (IS_APP) {
+    document.documentElement.classList.add("in-app");
+    try { sessionStorage.setItem("atlas.inApp", "1"); } catch (e) {}
+  }
 
   let IS_GUEST = false; // 游客（未登录）：题库走真题分片，套卷不列模拟卷，个人区选项隐藏
   const state = { mode: "knowledge", subject: "all", chapter: "all", kp: "", kindFilter: "all", bank: "all", paper: "all", diff: "all", source: "all", count: 10 };
@@ -387,8 +392,9 @@
     const m = SUBJECT_META[state.subject] || SUBJECT_META.all;
     const name = state.subject === "all" ? "全部科目" : (SUBJECT_NAMES[state.subject] || state.subject);
     el.style.setProperty("--accent", m.accent);
+    const linkHref = m.link ? (IS_APP ? m.link[0].replace(/^vocab\.html(?:#test)?$/, "app.html#vocab").replace(/^timeline\.html$/, "app.html#timeline") : m.link[0]) : "";
     el.innerHTML = `<div class="sb-main"><b>${esc(name)} · ${esc(m.tag)}</b><span>${esc(m.desc)}</span><small>${esc(m.tools)}</small></div>` +
-      (m.link ? `<a class="sb-link" href="${esc(m.link[0])}" target="_blank" rel="noopener">${esc(m.link[1])}</a>` : "");
+      (m.link ? `<a class="sb-link" href="${esc(linkHref)}"${IS_APP ? "" : ' target="_blank" rel="noopener"'}>${esc(m.link[1])}</a>` : "");
     el.hidden = false;
     const peekRow = $("#rowPeekOpt");
     if (peekRow) peekRow.hidden = !(state.mode === "knowledge" && state.subject === "politics");
@@ -750,7 +756,10 @@
     if (state.mode === "paper") {
       const arc = archiveOf(state.paper);
       if (arc) {
-        if (arc.exam) window.open(encodeURI(arc.exam), "_blank");
+        if (arc.exam) {
+          if (IS_APP) location.href = encodeURI(arc.exam);
+          else window.open(encodeURI(arc.exam), "_blank");
+        }
         return;
       }
     }
@@ -973,16 +982,22 @@
     }
     const readCh = q.topicChapter || (q.kp ? q.chapter : "");
     $("#pklink").hidden = !readCh || !!(session && session.exam);
-    $("#pklink").href = `index.html#read=${encodeURIComponent(readCh)}` +
-      (q.kp ? `&kp=${encodeURIComponent(q.kp)}` : "");
+    if (IS_APP) {
+      $("#pklink").removeAttribute("target");
+      $("#pklink").href = `app.html#read=${encodeURIComponent((q.subject || state.subject || "") + ":" + readCh + ":" + (q.kp || ""))}`;
+    } else {
+      $("#pklink").href = `index.html#read=${encodeURIComponent(readCh)}` +
+        (q.kp ? `&kp=${encodeURIComponent(q.kp)}` : "");
+    }
     $("#pbig").hidden = !q.pageImage;
-    if (q.sourcePdf) {
+    if (q.sourcePdf && !(IS_APP && q.pageImage)) {
       $("#psource").href = encodeURI(q.sourcePdf) + "#page=" + (q.sourcePage || 1);
+      if (IS_APP) $("#psource").removeAttribute("target");
       $("#psource").hidden = !!(session && session.exam);
     } else {
       $("#psource").hidden = true;
     }
-    if (q.solutionPdf && !sealed()) {
+    if (q.solutionPdf && !sealed() && !IS_APP) {
       $("#psol").href = encodeURI(q.solutionPdf) + "#page=" + (q.solutionPage || 1);
       $("#psol").hidden = false;
     } else {
@@ -1270,7 +1285,16 @@
     const masteryWasOpen = !!$("#masteryDialog[open]");
     const results = session.attempt && session.attempt.results || {};
     const structureBrief = session.structure ? session.structure.split("。")[0] + "。" : "";
-    $("#result").innerHTML = `<div class="ekicker">${session.exam ? "EXAM SIMULATION" : "RESULT"}</div><h2>${session.exam ? `${session.mode === "exampaper" ? "真题模拟" : "能力测试"} · 交卷完成` : "交卷完成"}</h2>${session.exam ? `<p class="rsum">用时 ${Math.max(1, Math.round(((session.endTime || Date.now()) - session.startTime) / 60000))} 分钟（限时 180 分钟）${session.timeUp ? " · 时间到自动交卷" : ""}</p>` : ""}<p class="rsum">${esc(structureBrief)}</p><div class="rprogress" id="rprogress" hidden><span class="spinner"></span><span class="rcheck" aria-hidden="true">✓</span><span id="rprogressText"></span><div class="rbar"><i id="rprogressBar"></i></div></div><div class="rsum" id="rsummary"></div><div class="rgrid">${session.queue.map((q,i) => `<button class="${qStatus(q)}" data-review="${i}" aria-label="回顾第 ${i+1} 题，${qStatus(q)}">${i+1}</button>`).join("")}</div><p class="rsum">点击任意题号回顾解析和反馈。绿色：正确；红色：错误；其他：待核或部分得分。${Object.keys(session.peeked || {}).length ? "灰色划线：背题模式看过答案，未计入统计。" : ""}</p><div id="rerrors"></div><div id="mastery"></div><div class="racts"><button id="backSetup">再组一卷</button></div>`;
+    const appBtns = IS_APP
+      ? `${session.attempt && session.attempt.id ? `<button type="button" id="resReviewApp">查看套卷复盘</button>` : ""}<button type="button" id="resBackApp">返回 App</button>`
+      : "";
+    $("#result").innerHTML = `<div class="ekicker">${session.exam ? "EXAM SIMULATION" : "RESULT"}</div><h2>${session.exam ? `${session.mode === "exampaper" ? "真题模拟" : "能力测试"} · 交卷完成` : "交卷完成"}</h2>${session.exam ? `<p class="rsum">用时 ${Math.max(1, Math.round(((session.endTime || Date.now()) - session.startTime) / 60000))} 分钟（限时 180 分钟）${session.timeUp ? " · 时间到自动交卷" : ""}</p>` : ""}<p class="rsum">${esc(structureBrief)}</p><div class="rprogress" id="rprogress" hidden><span class="spinner"></span><span class="rcheck" aria-hidden="true">✓</span><span id="rprogressText"></span><div class="rbar"><i id="rprogressBar"></i></div></div><div class="rsum" id="rsummary"></div><div class="rgrid">${session.queue.map((q,i) => `<button class="${qStatus(q)}" data-review="${i}" aria-label="回顾第 ${i+1} 题，${qStatus(q)}">${i+1}</button>`).join("")}</div><p class="rsum">点击任意题号回顾解析和反馈。绿色：正确；红色：错误；其他：待核或部分得分。${Object.keys(session.peeked || {}).length ? "灰色划线：背题模式看过答案，未计入统计。" : ""}</p><div id="rerrors"></div><div id="mastery"></div><div class="racts"><button id="backSetup">再组一卷</button>${appBtns}</div>`;
+    if (IS_APP) {
+      const rvBtn = document.getElementById("resReviewApp");
+      if (rvBtn && session.attempt && session.attempt.id) rvBtn.onclick = () => { location.href = "app.html#attempt=" + encodeURIComponent(session.attempt.id); };
+      const bkBtn = document.getElementById("resBackApp");
+      if (bkBtn) bkBtn.onclick = () => { location.href = "app.html"; };
+    }
     window.AtlasAssessment.renderMastery(document.getElementById("mastery"), session.queue, results);
     if (masteryWasOpen) $("#masteryDialog").showModal();
     $("#result").querySelectorAll("[data-review]").forEach(b => b.onclick = () => { $("#result").hidden = true; $("#exam").hidden = false; $("#sheet").hidden = false; $("#sideSubmit").hidden = true; session.i = Number(b.dataset.review); renderQuestion(); });
@@ -1481,7 +1505,7 @@
     $("#imgBig").classList.remove("zoom");
     $("#imgCap").textContent = `原题整页 · ${q ? q.chapterTitle + " · " + q.kpName : ""}`;
     const pdf = $("#imgPdf");
-    if (q && q.sourcePdf) {
+    if (q && q.sourcePdf && !IS_APP) {
       pdf.href = encodeURI(q.sourcePdf) + "#page=" + (q.sourcePage || 1);
       pdf.hidden = false;
     } else {
@@ -1709,6 +1733,20 @@
   });
 
   function init() {
+    if (IS_APP) {
+      const eback = document.querySelector(".etop .eback");
+      if (eback) { eback.href = "app.html"; eback.textContent = "← 返回 App"; }
+      const blink = $("#bankLink");
+      if (blink) blink.hidden = true;
+      const psol = $("#paperSol");
+      if (psol) psol.removeAttribute("target");
+      document.querySelectorAll(".quick-strip .qstrip-link").forEach(a => {
+        const h = a.getAttribute("href") || "";
+        if (h === "analytics.html") a.href = "app.html#analytics";
+        else if (h === "wrongbook.html") a.href = "app.html#wrongbook";
+        else if (h.startsWith("practice.html?") && !/[?&]app=1/.test(h)) a.href = h + "&app=1";
+      });
+    }
     $("#pintro").textContent = `共 ${publicCount("") + ITEMS.filter(i => i._bank === "private").length} 题：数学 ${publicCount("math")}、英语 ${publicCount("english")}、${window.ATLAS_CONTEST ? "" : `材力 ${publicCount("mechanics")}、`}政治 ${publicCount("politics")}。按知识点刷有答题卡目录；真题模拟选整套真题、能力测试按正式结构组卷，两种都是限时 180 分钟、到时自动交卷的抗压训练；按套卷刷为纯净全屏，套卷还附带 ${PAPERS.real.length} 套真题原卷${IS_GUEST ? "" : `与 ${PAPERS.mock.length} 套模拟卷`}。题库按科目分片加载，切换科目时自动补齐。`;
     populateSubjects();
     if (IS_GUEST) { // 游客没有个人题库与非真题来源，收起对应选项免得选了个空
@@ -1719,6 +1757,9 @@
     $("#fSubject").value = state.subject; renderChapterOptions();
     if (params.get("chapter")) { state.chapter = params.get("chapter"); if (![...$("#fChapter").options].some(o => o.value === state.chapter)) $("#fChapter").add(new Option(state.chapter, state.chapter)); $("#fChapter").value = state.chapter; }
     state.kp = params.get("kp") || "";
+    if (params.get("kind")) state.kindFilter = params.get("kind");
+    if ($("#fSource") && [...$("#fSource").options].some(o => o.value === params.get("source"))) { state.source = params.get("source"); $("#fSource").value = state.source; }
+    if ($("#optPeekDefault") && params.get("peek") === "1") $("#optPeekDefault").checked = true;
     if ([...$("#fDiff").options].some(o => o.value === params.get("difficulty"))) { state.diff = params.get("difficulty"); $("#fDiff").value = state.diff; }
     updateCount();
     const wantModeRaw = params.get("mode");

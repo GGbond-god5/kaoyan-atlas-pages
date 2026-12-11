@@ -114,12 +114,34 @@
   </footer>
 </div>
 
+<script>
+var __atlasIsApp = !!(window.AtlasApp || /[?&]app=1(?:&|$)/.test(location.search) || /app\.html/.test(new URLSearchParams(location.search).get('next') || '') || (function () { try { return sessionStorage.getItem('atlas.inApp') === '1'; } catch (e) { return false; } })());
+if (__atlasIsApp) {
+  document.documentElement.classList.add('in-app');
+  try { sessionStorage.setItem('atlas.inApp', '1'); } catch (e) {}
+}
+</script>
 <script src="assets/config.js?v=2027-11-12"></script>
 <script src="assets/auth.js?v=4"></script>
 <script>
 (function () {
   'use strict';
   var A = window.AtlasAuth;
+  var IS_APP = !!window.__atlasIsApp;
+
+  if (IS_APP) {
+    var ab = document.querySelector('.abrand');
+    if (ab) { ab.removeAttribute('href'); ab.style.cursor = 'default'; }
+    document.querySelectorAll('a[href^="register.html"]').forEach(function (a) {
+      a.href = 'register.html?next=%2Fapp.html&app=1';
+    });
+    var introP = document.querySelector('.auth-intro p');
+    if (introP) introP.textContent = '登录考研科目大观 App，同步你的刷题进度与档案。';
+    var accP = document.querySelector('#viewAccount .ahead p');
+    if (accP) accP.textContent = '准备好了，回到 App 继续复习。';
+    var goBtn = document.getElementById('goAtlas');
+    if (goBtn) goBtn.textContent = '进入 App';
+  }
 
   document.getElementById('examDays').textContent = A.examDays();
 
@@ -140,6 +162,9 @@
   /* ---------- 登录后回到被拦截的页面 ---------- */
   function nextTarget() {
     var n = new URLSearchParams(location.search).get('next') || '';
+    if (IS_APP) {
+      return /^\/(?!\/)/.test(n) && !/^\/(?:index\.html)?$/i.test(n) ? n : 'app.html';
+    }
     return /^\/(?!\/)/.test(n) ? n : 'index.html';
   }
 
@@ -252,7 +277,7 @@
     submitBtn.textContent = '登录中…';
     try {
       var data = await A.post('/api/auth/login', body);
-      A.alertBox(alertEl, '登录成功，正在进入图谱…', 'ok');
+      A.alertBox(alertEl, IS_APP ? '登录成功，正在进入 App…' : '登录成功，正在进入图谱…', 'ok');
       setTimeout(function () {
         location.href = nextTarget();
       }, 120);

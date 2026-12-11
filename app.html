@@ -4,9 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>考研科目大观 · App</title>
+<script>
+try { sessionStorage.setItem('atlas.inApp', '1'); } catch (e) {}
+window.__atlasBoot = fetch('/api/bootstrap', { credentials: 'include' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+</script>
 <link rel="icon" href="assets/icons/icon-192.png">
 <link rel="stylesheet" href="assets/katex/katex.min.css">
-<link rel="stylesheet" href="assets/app.css?v=12">
+<link rel="stylesheet" href="assets/app.css?v=13">
 </head>
 <body>
 <header class="app-top">
@@ -51,7 +55,7 @@
     <div class="card" id="todayCard">
       <div class="today-row" id="todayReview" hidden>
         <span class="today-dot dot-red"></span><span class="today-text"></span>
-        <a class="today-go" href="practice.html?review=1">去复习</a>
+        <a class="today-go" href="practice.html?review=1&amp;app=1">去复习</a>
       </div>
       <div class="today-row" id="todayVocab" hidden>
         <span class="today-dot dot-gold"></span><span class="today-text"></span>
@@ -73,7 +77,7 @@
       <a class="quick" href="#" data-sub="vocab"><span class="quick-mark">词</span><span>每日单词</span></a>
       <a class="quick" href="#" data-sub="plan"><span class="quick-mark">划</span><span>学习计划</span></a>
       <a class="quick" href="#" data-sub="notes"><span class="quick-mark">记</span><span>笔记库</span></a>
-      <a class="quick" href="timeline.html"><span class="quick-mark">轴</span><span>政治时间轴</span></a>
+      <a class="quick" href="#" data-sub="timeline"><span class="quick-mark">轴</span><span>政治时间轴</span></a>
     </div>
 
     <h2 class="sec-title">最近成绩</h2>
@@ -98,30 +102,25 @@
     </div>
   </section>
 
-  <!-- 刷题 -->
+  <!-- 刷题（精简 3 模式，与网页版对齐） -->
   <section class="view" id="view-practice" hidden>
-    <h2 class="sec-title first">选一种刷法</h2>
+    <h2 class="sec-title first">选一种练法</h2>
     <a class="card mode-card" href="#" data-start-mode="knowledge">
-      <span class="mode-badge">知识点</span>
-      <span class="mode-title">按知识点刷</span>
-      <span class="mode-desc">选题即判、即时看解析，答题卡目录随行</span>
+      <span class="mode-badge">专项</span>
+      <span class="mode-title">专项突破</span>
+      <span class="mode-desc">按科目 · 题型 · 知识点 · 来源定向刷题，政治支持背题模式</span>
     </a>
     <a class="card mode-card" href="#" data-start-mode="paper">
-      <span class="mode-badge">套卷</span>
-      <span class="mode-title">按套卷刷</span>
-      <span class="mode-desc">整套真题原卷与模拟卷，纯净全屏作答</span>
-    </a>
-    <a class="card mode-card" href="#" data-start-mode="exampaper">
-      <span class="mode-badge badge-ver">考场</span>
-      <span class="mode-title">真题模拟</span>
-      <span class="mode-desc">整套真题 · 限时 180 分钟 · 到时自动交卷</span>
+      <span class="mode-badge badge-ver">套卷</span>
+      <span class="mode-title">套卷演练</span>
+      <span class="mode-desc">整套真题与模拟卷 · 可切自由练习（看解析）或 180 分钟全真考场模拟</span>
     </a>
     <a class="card mode-card" href="#" data-start-mode="ability">
-      <span class="mode-badge badge-ver">组卷</span>
-      <span class="mode-title">能力测试</span>
-      <span class="mode-desc">全题库按正式结构组卷 · 难度梯度 · 限时 180 分钟 · 到时自动交卷</span>
+      <span class="mode-badge">模考</span>
+      <span class="mode-title">智能模考</span>
+      <span class="mode-desc">全题库按正式考试结构组卷 · 难度梯度 · 限时 180 分钟 · 到时自动交卷</span>
     </a>
-    <p class="view-note">进入测试页后，在顶部切换刷题模式与考试模式；考试与套卷交卷后统一 AI 批改。</p>
+    <p class="view-note">在 App 内选好科目与规则后自动开练；真题与模考交卷后自动 AI 批改，支持做题页式逐题复盘与六维能力雷达分析。</p>
   </section>
 
   <!-- 错题 -->
@@ -132,12 +131,12 @@
       <div class="stat"><b id="statSeen">--</b><span>累计做题</span></div>
       <div class="stat"><b id="statRate">--</b><span>正确率</span></div>
     </div>
-    <a class="card mode-card" href="practice.html?review=1">
+    <a class="card mode-card" href="practice.html?review=1&amp;app=1">
       <span class="mode-badge badge-ver">复习</span>
       <span class="mode-title">开始今日复习</span>
       <span class="mode-desc">到期错题自动组队，答对逐级拉长间隔</span>
     </a>
-    <a class="card mode-card" href="practice.html?wrongbook=1">
+    <a class="card mode-card" href="practice.html?wrongbook=1&amp;app=1">
       <span class="mode-badge">重练</span>
       <span class="mode-title">刷错题本</span>
       <span class="mode-desc">错题本全部题目（含手动加入）一次重练</span>
@@ -165,9 +164,9 @@
     <div class="card entry-list">
       <a class="entry" href="#" data-sub="profile"><span>档案设置</span><span class="entry-arrow">›</span></a>
       <a class="entry" href="#" data-sub="inbox"><span>消息通知</span><span class="entry-badge" id="inboxBadge" hidden></span><span class="entry-arrow">›</span></a>
-      <a class="entry" href="#" data-sub="settings"><span>账号设置</span><span class="entry-arrow">›</span></a>
+      <a class="entry" href="#" data-sub="settings"><span>账号与版本</span><span class="entry-note" id="editionText"></span><span class="entry-arrow">›</span></a>
       <a class="entry" href="#" id="versionEntry" hidden><span>版本更新</span><span class="entry-note" id="versionText"></span><span class="entry-arrow">›</span></a>
-      <a class="entry" href="admin.html" id="adminEntry" hidden><span>管理控制台</span><span class="entry-arrow">›</span></a>
+      <a class="entry" href="#" data-sub="admin" id="adminEntry" hidden><span>运营管理台</span><span class="entry-arrow">›</span></a>
     </div>
     <button class="logout-btn" id="logoutBtn" type="button">退出登录</button>
     <p class="view-note center">考研科目大观 · App 结构与网页版独立，数据互通</p>
@@ -193,6 +192,23 @@
       <button type="button" class="modal-btn" id="modalCancel">取消</button>
       <button type="button" class="modal-btn primary" id="modalOk">确定</button>
     </div>
+  </div>
+</div>
+
+<!-- App 内看图灯箱：缩放、旋转、多页翻看，不跳转系统浏览器 -->
+<div class="lb-modal" id="appLightbox" hidden>
+  <div class="lb-bar">
+    <span class="lb-title" id="appLbTitle">预览</span>
+    <button type="button" id="appLbPrev" hidden>‹</button>
+    <button type="button" id="appLbNext" hidden>›</button>
+    <button type="button" id="appLbOut">－</button>
+    <span class="lb-zoom" id="appLbZoom">100%</span>
+    <button type="button" id="appLbIn">＋</button>
+    <button type="button" id="appLbRot">旋转</button>
+    <button type="button" id="appLbClose">关闭</button>
+  </div>
+  <div class="lb-stage" id="appLbStage">
+    <img id="appLbImg" alt="预览图">
   </div>
 </div>
 
@@ -273,13 +289,13 @@
 
 <div class="app-toast" id="appToast" hidden></div>
 
-<script src="assets/user-state.js?v=5"></script><script src="assets/grading-bg.js?v=3"></script><script src="assets/ai-config.js?v=1"></script>
+<script src="assets/user-state.js?v=5"></script><script src="assets/grading-bg.js?v=4"></script><script src="assets/ai-config.js?v=1"></script>
 <script src="assets/questions-loader.js?v=7"></script>
 <script src="assets/katex-loader.js?v=1"></script>
 <script src="assets/plain-text.js?v=1"></script>
 <script src="assets/marks.js?v=1"></script>
 <script src="assets/subject-analytics.js?v=1"></script>
 <script src="assets/assessment.js?v=10"></script>
-<script src="assets/app.js?v=36"></script>
+<script src="assets/app.js?v=37"></script>
 </body>
 </html>
