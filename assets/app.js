@@ -1232,67 +1232,199 @@ async function clearPaperRecordsApp(qids) {
     });
   }
 
-  /* ---------- 每日单词（App 内，规则与网页版一致） ---------- */
-  var vState = null, vWords = null, vQueue = [], vIdx = 0;
+  /* ---------- 每日单词（App 内，扇贝三段式：出词发音 → 提示释义语境 → 词卡片含真题例句） ---------- */
+  var vState = null, vWordList = [], vWordMap = {}, vTopicNotes = {}, vQueue = [], vIdx = 0;
+  var vStage = 1, vLastOutcome = '', vSessionStats = { known: 0, fuzzy: 0, unknown: 0 };
   subRenderers.vocab = { title: '每日单词', render: function (body) { renderVocabHome(body); } };
   function todayKey() { var t = new Date(); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
   function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function vocabAU() {
+    return window.AtlasVocabAudio || {
+      speakWord: function () {},
+      speakSentence: function () {},
+      stop: function () {},
+      highlightWord: function (s) { return esc(s); },
+      formatPosMeanings: function (dm, m) { return m ? [{ pos: '', text: m }] : []; },
+      formatForms: function () { return []; }
+    };
+  }
+  function buildVocabIndex() {
+    var list = (window.VOCAB && window.VOCAB.words) || [];
+    if (!Array.isArray(list)) {
+      list = Object.keys(list).map(function (k) { return list[k]; });
+    }
+    vWordList = list;
+    vWordMap = {};
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i];
+      if (it && it.w) vWordMap[String(it.w).toLowerCase()] = it;
+    }
+    vTopicNotes = {};
+    ((window.VOCAB && window.VOCAB.topics) || []).forEach(function (t) {
+      (t.groups || []).forEach(function (g) {
+        (g.words || []).forEach(function (tw) {
+          var k = String(tw.w || '').toLowerCase();
+          if (!k) return;
+          (vTopicNotes[k] = vTopicNotes[k] || []).push({ group: g.name, note: tw.note || tw.m || '' });
+        });
+      });
+    });
+  }
+  function mergeVocabEnrichment(body) {
+    var db = (window.DICTDB && window.DICTDB.w) || {};
+    var exdb = window.VOCAB_EX || {};
+    for (var i = 0; i < vWordList.length; i++) {
+      var w = vWordList[i];
+      if (!w || !w.w) continue;
+      var k = String(w.w).toLowerCase();
+      var d = db[k];
+      if (d) {
+        if (d[0] && !w.p) w.p = d[0];
+        if (d[1] && !w.dm) w.dm = d[1];
+        if (d[2] && !/^see\b/i.test(d[2]) && !w.en) w.en = d[2];
+        if (d[3] && !w.x) w.x = d[3];
+      }
+      if (exdb[k] && !w.moreEx) w.moreEx = exdb[k];
+    }
+    if (subCurrent === 'vocab' && vQueue.length && vIdx < vQueue.length && vStage >= 2 && body) {
+      paintVocabCard(body, false);
+    }
+  }
+  function vocabExamplesFor(entry) {
+    if (!entry || !entry.w) return [];
+    var full = vWordMap[String(entry.w).toLowerCase()] || entry;
+    var out = [], seen = {};
+    function push(en, cn, src, tok) {
+      if (!en) return;
+      var norm = String(en).toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!norm || seen[norm]) return;
+      seen[norm] = 1;
+      out.push({ en: en, cn: cn || '', src: src || '真题例句', tok: tok || '' });
+    }
+    if (full.ex) push(full.ex, full.exCn || '', full.exSrc || '考研真题例句', full.w);
+    var mined = (full.moreEx && full.moreEx.length) ? full.moreEx : ((window.VOCAB_EX || {})[String(full.w).toLowerCase()] || []);
+    for (var i = 0; i < mined.length; i++) {
+      var row = mined[i];
+      if (Array.isArray(row)) push(row[0], row[3] || '', row[1] || '考研真题', row[2] || '');
+    }
+    return out;
+  }
   function vocabDueCount() {
     if (!vState) return 0;
     var now = Date.now(), n = 0, rec = vState.rec || {};
-    Object.keys(rec).forEach(function (w) { var r = rec[w]; if (r && (r.d || 0) <= now && (r.l || 0) < 5) n++; });
+    Object.keys(rec).forEach(function (w) {
+      if (/^\d+$/.test(w)) return;
+      var r = rec[w];
+      if (r && (r.d || 0) <= now && (r.l || 0) < 5) n++;
+    });
     return n;
   }
   function renderVocabHome(body) {
+    vocabAU().stop();
     Promise.all([
-      AtlasUser.load('vocab', { rec: {}, star: {}, days: {} }),
-      vWords ? Promise.resolve() : loadScript('assets/vocab-data.js?v=2').then(function () { vWords = (window.VOCAB && window.VOCAB.words) || {}; })
+      AtlasUser.load('vocab', { rec: {}, star: {}, days: {}, notes: {}, tts: true, accent: 'us' }),
+      vWordList.length ? Promise.resolve() : loadScript('assets/vocab-data.js?v=2').then(buildVocabIndex)
     ]).then(function (res) {
       if (subCurrent !== 'vocab') return;
       vState = res[0] || { rec: {}, star: {}, days: {} };
       if (!vState.rec) vState.rec = {};
       if (!vState.star) vState.star = {};
       if (!vState.days) vState.days = {};
+      if (!vState.notes) vState.notes = {};
+      if (vState.tts === undefined) vState.tts = true;
+      if (!vState.accent) vState.accent = 'us';
       state.vocabState = vState;
-      var rec = vState.rec, keys = Object.keys(rec);
-      var mastered = keys.filter(function (w) { return (rec[w].l || 0) >= 5; }).length;
+
+      Promise.all([
+        window.DICTDB ? Promise.resolve() : loadScript('assets/dict-data.js?v=1').catch(function () {}),
+        window.VOCAB_EX ? Promise.resolve() : loadScript('assets/vocab-examples.js?v=1').catch(function () {})
+      ]).then(function () { mergeVocabEnrichment(body); });
+
+      var rec = vState.rec;
+      var learnedKeys = Object.keys(rec).filter(function (k) { return !/^\d+$/.test(k); });
+      var mastered = learnedKeys.filter(function (w) { return (rec[w].l || 0) >= 5; }).length;
       var quota = vState.dailyNew || 20;
       var log = (vState.dayLog && vState.dayLog[todayKey()]) || { new: 0, review: 0 };
       var dueN = vocabDueCount();
       var newDone = Math.min(log.new || 0, quota);
       var taskDone = dueN === 0 && (log.new || 0) >= quota;
+      var poolVal = vState.pool || 'exam';
+
       body.innerHTML =
-        '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px">' +
-        '<div class="row-title">每日学习任务</div><button type="button" class="btn-sub" id="vocabSetBtn">设置任务量</button></div>' +
+        '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+        '<div class="row-title">每日学习任务</div>' +
+        '<div style="display:flex;gap:6px">' +
+        '<button type="button" class="btn-sub" id="vocabTtsBtn">' + (vState.tts ? '发音 开' : '发音 关') + '</button>' +
+        '<button type="button" class="btn-sub" id="vocabAccentBtn">' + (vState.accent === 'uk' ? '英音' : '美音') + '</button>' +
+        '<button type="button" class="btn-sub" id="vocabSetBtn">任务量</button>' +
+        '</div></div>' +
         '<div class="row-meta" style="margin-top:6px">新词 ' + (log.new || 0) + ' / ' + quota + ' · 待复习 ' + dueN + ' 词' + (taskDone ? ' · 今日任务已完成 ✓' : '') + '</div>' +
         '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round(newDone / quota * 100) + '%"></div></div>' +
-        '<div class="row-meta">复习按遗忘曲线到期自动排入，先复习再学新词。</div></div>' +
+        '<div class="row-meta">出词自动发音 → 犹豫点「提示」看释义与例句 → 进详情卡查看真题原句；不会的词当组重现巩固。</div></div>' +
         '<div class="card stats-strip">' +
         '<div class="stat"><b>' + dueN + '</b><span>到期复习</span></div>' +
-        '<div class="stat"><b>' + (vState.days[todayKey()] || 0) + '</b><span>今日已学</span></div>' +
+        '<div class="stat"><b>' + (vState.days[todayKey()] || 0) + '</b><span>今日已背</span></div>' +
         '<div class="stat"><b>' + mastered + '</b><span>已掌握</span></div></div>' +
-        '<div class="card"><div class="row-title">大纲词汇共 ' + Object.keys(vWords || {}).length + ' 词 · 已学 ' + keys.length + ' · 收藏 ' + Object.keys(vState.star).length + '</div>' +
-        '<p class="view-note">点卡片看释义，再按掌握程度选择；进度与网页版实时同步。</p></div>' +
-        '<button class="btn-main" id="vocabStart" type="button">' + (taskDone ? '今日任务已完成 · 超额再学一组' : '开始今日任务') + '</button>';
+        '<div class="card"><div class="row-title">大纲词汇共 ' + vWordList.length + ' 词 · 已学 ' + learnedKeys.length + ' · 收藏 ' + Object.keys(vState.star).length + '</div>' +
+        '<label class="f-label" style="margin-top:8px">背词范围</label>' +
+        '<select class="f-select" id="vocabPoolSel">' +
+          '<option value="exam"' + (poolVal === 'exam' ? ' selected' : '') + '>真题高频词（优先 2009–2026 真题词）</option>' +
+          '<option value="high"' + (poolVal === 'high' ? ' selected' : '') + '>大纲高频词（词频 ≥ 40）</option>' +
+          '<option value="star"' + (poolVal === 'star' ? ' selected' : '') + '>我的生词本</option>' +
+          '<option value="wrong"' + (poolVal === 'wrong' ? ' selected' : '') + '>错词巩固</option>' +
+          '<option value="all"' + (poolVal === 'all' ? ' selected' : '') + '>全部大纲词</option>' +
+        '</select></div>' +
+        '<button class="btn-main" id="vocabStart" type="button">' + (taskDone ? '今日任务已完成 · 超额再背一组' : '开始今日背词') + '</button>';
+
+      document.getElementById('vocabPoolSel').addEventListener('change', function () {
+        vState.pool = this.value;
+        AtlasUser.save('vocab', vState).catch(function () {});
+      });
+      document.getElementById('vocabTtsBtn').addEventListener('click', function () {
+        vState.tts = !vState.tts;
+        this.textContent = vState.tts ? '发音 开' : '发音 关';
+        AtlasUser.save('vocab', vState).catch(function () {});
+        if (!vState.tts) vocabAU().stop();
+      });
+      document.getElementById('vocabAccentBtn').addEventListener('click', function () {
+        vState.accent = vState.accent === 'uk' ? 'us' : 'uk';
+        this.textContent = vState.accent === 'uk' ? '英音' : '美音';
+        AtlasUser.save('vocab', vState).catch(function () {});
+        toast('已切换为' + (vState.accent === 'uk' ? '英音' : '美音'));
+      });
       document.getElementById('vocabStart').addEventListener('click', function () { startVocabSession(body, taskDone); });
       document.getElementById('vocabSetBtn').addEventListener('click', function () { renderVocabSettings(body); });
     }).catch(function (e) {
       body.innerHTML = '<div class="sub-loading">单词加载失败：' + esc(e.message || '') + '</div>';
     });
   }
-  function buildVocabQueue(n) {
+  function vocabPoolList(pool) {
+    var rec = vState.rec || {}, star = vState.star || {};
+    if (pool === 'high') return vWordList.filter(function (x) { return x && x.f >= 40; });
+    if (pool === 'star') return vWordList.filter(function (x) { return x && star[String(x.w).toLowerCase()]; });
+    if (pool === 'wrong') return vWordList.filter(function (x) { var r = rec[String(x.w).toLowerCase()]; return r && (r.w || 0) > 0; });
+    if (pool === 'exam') {
+      return vWordList.filter(function (x) { return x && x.z > 0; }).slice().sort(function (a, b) { return (b.z || 0) - (a.z || 0) || (b.f || 0) - (a.f || 0); });
+    }
+    return vWordList.slice();
+  }
+  function buildVocabQueue(n, pool) {
     var now = Date.now(), rec = vState.rec, due = [], fresh = [], later = [];
-    Object.keys(vWords).forEach(function (w) {
+    vocabPoolList(pool).forEach(function (entry) {
+      var w = entry.w;
       var r = rec[w.toLowerCase()];
       if (r && (r.d || 0) <= now && (r.l || 0) < 5) due.push(w);
       else if (!r) fresh.push(w);
       else later.push(w);
     });
-    return shuffleArr(due).concat(shuffleArr(fresh), shuffleArr(later)).slice(0, n);
+    return shuffleArr(due).concat(pool === 'exam' ? fresh : shuffleArr(fresh), shuffleArr(later)).slice(0, n).map(function (w) {
+      return { w: w, relearn: false, hinted: false };
+    });
   }
-  function buildTaskQueue() {
+  function buildTaskQueue(pool) {
     var now = Date.now(), rec = vState.rec, due = [], fresh = [];
-    Object.keys(vWords).forEach(function (w) {
+    vocabPoolList(pool).forEach(function (entry) {
+      var w = entry.w;
       var r = rec[w.toLowerCase()];
       if (r && (r.d || 0) <= now && (r.l || 0) < 5) due.push(w);
       else if (!r) fresh.push(w);
@@ -1301,27 +1433,33 @@ async function clearPaperRecordsApp(qids) {
     var log = (vState.dayLog && vState.dayLog[todayKey()]) || { new: 0, review: 0 };
     var newLeft = Math.max(0, quota - (log.new || 0));
     var reviewCap = Math.max(20, quota * 3 + 10);
-    return shuffleArr(due).slice(0, reviewCap).concat(shuffleArr(fresh).slice(0, newLeft));
+    return shuffleArr(due).slice(0, reviewCap).concat((pool === 'exam' ? fresh : shuffleArr(fresh)).slice(0, newLeft)).map(function (w) {
+      return { w: w, relearn: false, hinted: false };
+    });
   }
   function startVocabSession(body, extra) {
-    vQueue = extra ? buildVocabQueue(20) : buildTaskQueue();
+    var pool = (vState && vState.pool) || 'exam';
+    vQueue = extra ? buildVocabQueue(20, pool) : buildTaskQueue(pool);
     vIdx = 0;
+    vStage = 1;
+    vLastOutcome = '';
+    vSessionStats = { known: 0, fuzzy: 0, unknown: 0 };
     if (!vQueue.length) {
-      body.innerHTML = '<div class="card" style="text-align:center;padding:28px 18px"><div class="row-title">今日任务已完成</div><p class="view-note" style="text-align:center">到期复习和今日新词都学完了。</p></div>' +
-        '<button class="btn-main" id="vocabExtra" type="button">超额再学一组</button>' +
+      body.innerHTML = '<div class="card" style="text-align:center;padding:28px 18px"><div class="row-title">当前范围没有可学单词</div><p class="view-note" style="text-align:center">可切换词库或点下方超额再背一组。</p></div>' +
+        '<button class="btn-main" id="vocabExtra" type="button">超额再背一组</button>' +
         '<button class="btn-sub" id="vocabBack" type="button" style="width:100%;height:46px;margin-top:10px">回单词首页</button>';
       document.getElementById('vocabExtra').addEventListener('click', function () { startVocabSession(body, true); });
       document.getElementById('vocabBack').addEventListener('click', function () { renderVocabHome(body); });
       return;
     }
-    paintVocabCard(body);
+    paintVocabCard(body, true);
   }
   /* 每日任务量设置（扇贝式）：每日新词量 + 按剩余词数算预计完成日期 */
   function renderVocabSettings(body) {
     subBackHook = function () { renderVocabHome(body); return true; };
     var cur = vState.dailyNew || 20;
-    var total = Object.keys(vWords || {}).length;
-    var learned = Object.keys(vState.rec || {}).length;
+    var total = vWordList.length || 5529;
+    var learned = Object.keys(vState.rec || {}).filter(function (k) { return !/^\d+$/.test(k); }).length;
     var presets = [10, 20, 30, 50, 80, 100, 150];
     function estimate(n) {
       var left = Math.max(0, total - learned);
@@ -1361,53 +1499,215 @@ async function clearPaperRecordsApp(qids) {
         .catch(function (e) { toast('保存失败：' + e.message); });
     });
   }
-  function paintVocabCard(body) {
+  function speakAppWord(word, forceAccent) {
+    vocabAU().speakWord(word, { enabled: vState.tts !== false, accent: forceAccent || vState.accent || 'us' });
+  }
+  function scheduleVocabRelearn(item) {
+    if (!item || item.relearn) return;
+    var at = Math.min(vQueue.length, vIdx + 4);
+    vQueue.splice(at, 0, { w: item.w, relearn: true, hinted: false });
+  }
+  function paintVocabCard(body, autoSpeak) {
+    subBackHook = function () { vocabAU().stop(); renderVocabHome(body); return true; };
     if (vIdx >= vQueue.length) {
-      body.innerHTML = '<div class="card" style="text-align:center;padding:28px 18px"><div class="row-title">这一组完成了</div><p class="view-note" style="text-align:center">共学了 ' + vQueue.length + ' 个词，进度已同步。</p></div>' +
+      vocabAU().stop();
+      body.innerHTML = '<div class="card" style="text-align:center;padding:28px 18px"><div class="row-title">这一组完成了</div><p class="view-note" style="text-align:center">共处理 ' + vQueue.length + ' 词 · 认识 ' + vSessionStats.known + ' · 提示后想起 ' + vSessionStats.fuzzy + ' · 需重记 ' + vSessionStats.unknown + '。</p></div>' +
         '<button class="btn-main" id="vocabAgain" type="button">再来一组</button>' +
         '<button class="btn-sub" id="vocabDone" type="button" style="width:100%;height:46px;margin-top:10px">回单词首页</button>';
       document.getElementById('vocabAgain').addEventListener('click', function () { startVocabSession(body, true); });
       document.getElementById('vocabDone').addEventListener('click', function () { renderVocabHome(body); });
       return;
     }
-    var w = vQueue[vIdx], entry = vWords[w] || {};
+    var item = vQueue[vIdx];
+    var w = item.w;
+    var entry = vWordMap[w.toLowerCase()] || { w: w, m: '' };
     var starred = !!vState.star[w.toLowerCase()];
-    body.innerHTML =
-      '<p class="view-note" style="margin:0 0 10px">第 ' + (vIdx + 1) + ' / ' + vQueue.length + ' 个</p>' +
-      '<div class="bar-track" style="margin:0 0 14px"><div class="bar-fill" style="width:' + Math.round(vIdx / vQueue.length * 100) + '%"></div></div>' +
-      '<div class="flash-card" id="flashCard">' +
-        '<button class="flash-star' + (starred ? ' on' : '') + '" id="flashStar" type="button">' + (starred ? '★' : '☆') + '</button>' +
-        '<div class="flash-word">' + esc(entry.w || w) + '</div>' +
-        '<div class="flash-meaning" id="flashMeaning" hidden>' + esc(entry.m || '') + '</div>' +
-        '<div class="flash-hint" id="flashHint">点卡片显示释义</div>' +
-      '</div>' +
-      '<div class="grade-btns">' +
-        '<button class="grade-btn bad" data-grade="unknown" type="button">不认识</button>' +
-        '<button class="grade-btn mid" data-grade="fuzzy" type="button">模糊</button>' +
-        '<button class="grade-btn good" data-grade="known" type="button">认识</button>' +
-      '</div>';
-    document.getElementById('flashCard').addEventListener('click', function (e) {
-      if (e.target.id === 'flashStar') return;
-      var m = document.getElementById('flashMeaning'), h = document.getElementById('flashHint');
-      if (m) m.hidden = false;
-      if (h) h.hidden = true;
-    });
-    document.getElementById('flashStar').addEventListener('click', function () {
-      var k = w.toLowerCase();
-      if (vState.star[k]) delete vState.star[k]; else vState.star[k] = 1;
-      AtlasUser.save('vocab', vState).catch(function () {});
-      paintVocabCard(body);
-    });
-    $$('.grade-btn', body).forEach(function (b) {
-      b.addEventListener('click', function () { gradeVocab(w, b.dataset.grade); vIdx++; paintVocabCard(body); });
-    });
+    var exs = vocabExamplesFor(entry);
+    var au = vocabAU();
+
+    if (vStage === 1 || vStage === 2) {
+      var firstEx = exs[0] || null;
+      var hintHtml = vStage === 2
+        ? '<div class="vapp-hint-box"><div class="vapp-hint-kicker">💡 释义与语境提示</div>' +
+          '<div class="vapp-hint-mean">' + esc(entry.m || '') + '</div>' +
+          (firstEx ? '<div class="vapp-hint-sent"><span>' + au.highlightWord(firstEx.en, entry.w || w, firstEx.tok) + ' <small style="color:var(--ink3)">[' + esc(firstEx.src) + ']</small></span><button type="button" class="vapp-mini-spk" id="vHintSentSpk">🔊</button></div>' : '') +
+          '</div>'
+        : '';
+
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px"><span class="view-note" style="margin:0">第 ' + (vIdx + 1) + ' / ' + vQueue.length + ' · ' + (item.relearn ? '当组巩固' : (vState.rec[w.toLowerCase()] ? '复习' : '新词')) + '</span>' +
+        '<span class="view-note" style="margin:0">认识 ' + vSessionStats.known + ' · 模糊 ' + vSessionStats.fuzzy + ' · 生词 ' + vSessionStats.unknown + '</span></div>' +
+        '<div class="bar-track" style="margin:0 0 12px"><div class="bar-fill" style="width:' + Math.round(vIdx / vQueue.length * 100) + '%"></div></div>' +
+        '<div class="flash-card vapp-prompt" id="flashCard">' +
+          '<div class="vapp-top-acts"><button type="button" class="vapp-easy-btn" id="vEasyBtn">斩词</button>' +
+          '<button class="flash-star' + (starred ? ' on' : '') + '" id="flashStar" type="button" style="position:static">' + (starred ? '★' : '☆') + '</button></div>' +
+          '<div class="flash-word" style="margin-top:8px">' + esc(entry.w || w) + '</div>' +
+          '<div class="vapp-phon-row">' +
+            '<button type="button" class="vapp-phon-btn" data-vspk="us">美' + (entry.p ? ' /' + esc(entry.p) + '/' : '') + ' 🔊</button>' +
+            '<button type="button" class="vapp-phon-btn" data-vspk="uk">英 🔊</button>' +
+            (entry.z ? '<span class="vapp-tag">真题 ' + entry.z + '</span>' : '') +
+          '</div>' +
+          hintHtml +
+        '</div>' +
+        (vStage === 1
+          ? '<div class="grade-btns">' +
+              '<button class="grade-btn good" data-vact="known" type="button">认识</button>' +
+              '<button class="grade-btn mid" data-vact="hint" type="button">提示一下</button>' +
+              '<button class="grade-btn bad" data-vact="unknown" type="button">不认识</button>' +
+            '</div>'
+          : '<div class="grade-btns" style="grid-template-columns:1fr 1fr">' +
+              '<button class="grade-btn good" data-vact="recalled" type="button">想起来了（看详情）</button>' +
+              '<button class="grade-btn bad" data-vact="unknown" type="button">还是不认识（看详情）</button>' +
+            '</div>');
+
+      $$('[data-vspk]', body).forEach(function (b) {
+        b.addEventListener('click', function (e) { e.stopPropagation(); speakAppWord(w, b.dataset.vspk); });
+      });
+      var hs = document.getElementById('vHintSentSpk');
+      if (hs && firstEx) hs.addEventListener('click', function () { au.speakSentence(firstEx.en, { enabled: vState.tts !== false, accent: vState.accent || 'us' }); });
+      document.getElementById('flashStar').addEventListener('click', function () {
+        var k = w.toLowerCase();
+        if (vState.star[k]) delete vState.star[k]; else vState.star[k] = 1;
+        AtlasUser.save('vocab', vState).catch(function () {});
+        paintVocabCard(body, false);
+      });
+      document.getElementById('vEasyBtn').addEventListener('click', function () {
+        gradeVocab(w, 'easy');
+        vSessionStats.known += 1;
+        toast('已斩词（5级掌握）');
+        vIdx++; vStage = 1;
+        paintVocabCard(body, true);
+      });
+      $$('[data-vact]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var act = b.dataset.vact;
+          if (act === 'hint') {
+            item.hinted = true;
+            vStage = 2;
+            paintVocabCard(body, false);
+          } else if (act === 'known') {
+            gradeVocab(w, 'known');
+            vSessionStats.known += 1;
+            vLastOutcome = 'known';
+            vStage = 3;
+            paintVocabCard(body, false);
+          } else if (act === 'recalled') {
+            gradeVocab(w, 'fuzzy');
+            vSessionStats.fuzzy += 1;
+            vLastOutcome = 'fuzzy';
+            vStage = 3;
+            paintVocabCard(body, false);
+          } else if (act === 'unknown') {
+            gradeVocab(w, 'unknown');
+            vSessionStats.unknown += 1;
+            vLastOutcome = 'unknown';
+            scheduleVocabRelearn(item);
+            vStage = 3;
+            paintVocabCard(body, false);
+          }
+        });
+      });
+      if (autoSpeak) speakAppWord(w);
+    } else {
+      var posList = au.formatPosMeanings(entry.dm, entry.m);
+      var forms = au.formatForms(entry.x);
+      var tnotes = vTopicNotes[w.toLowerCase()] || [];
+      var r = vState.rec[w.toLowerCase()];
+      var lvl = (r && r.l) || 0;
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 8px"><span class="view-note" style="margin:0">第 ' + (vIdx + 1) + ' / ' + vQueue.length + ' · 掌握度 ' + lvl + '/5</span>' +
+        '<button type="button" class="btn-sub" id="vDetailStar">' + (starred ? '★ 已收藏' : '☆ 生词本') + '</button></div>' +
+        '<div class="bar-track" style="margin:0 0 12px"><div class="bar-fill" style="width:' + Math.round(vIdx / vQueue.length * 100) + '%"></div></div>' +
+        '<div class="card vapp-det-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
+            '<div><div class="vapp-det-word">' + esc(entry.w || w) + '</div>' +
+            '<div class="vapp-phon-row" style="justify-content:flex-start;margin:4px 0 0">' +
+              '<button type="button" class="vapp-phon-btn" data-vspk="us">美' + (entry.p ? ' /' + esc(entry.p) + '/' : '') + ' 🔊</button>' +
+              '<button type="button" class="vapp-phon-btn" data-vspk="uk">英 🔊</button>' +
+            '</div></div>' +
+            '<div style="display:flex;gap:6px">' +
+              (vLastOutcome === 'known' ? '<button type="button" class="btn-sub" id="vUndoBtn">记错了</button>' : '') +
+              '<button type="button" class="btn-sub" id="vEasyDetBtn">斩词</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="vapp-sec"><div class="vapp-lbl">词义与词性</div>' +
+          posList.map(function (p) { return '<div class="vapp-pos-row">' + (p.pos ? '<span class="vapp-pos">' + esc(p.pos) + '</span>' : '') + '<span>' + esc(p.text) + '</span></div>'; }).join('') +
+          (entry.en ? '<div class="row-meta" style="margin-top:6px">EN: ' + esc(entry.en) + '</div>' : '') +
+          (forms.length ? '<div class="vapp-forms">' + forms.map(function (f) { return '<span>' + esc(f.label) + '：<b>' + esc(f.value) + '</b></span>'; }).join('') + '</div>' : '') +
+          '</div>' +
+          '<div class="vapp-sec"><div class="vapp-lbl">真题例句与语境 (' + exs.length + ')</div>' +
+          (exs.length
+            ? exs.map(function (ex, idx) {
+                return '<div class="vapp-ex-card"><div class="vapp-ex-top"><span>' + esc(ex.src) + '</span>' +
+                  '<button type="button" class="vapp-mini-spk" data-vsidx="' + idx + '">🔊 朗读</button></div>' +
+                  '<p class="vapp-ex-en">' + au.highlightWord(ex.en, entry.w || w, ex.tok) + '</p>' +
+                  (ex.cn ? '<p class="vapp-ex-cn">' + esc(ex.cn) + '</p>' : '') +
+                '</div>';
+              }).join('')
+            : '<div class="vapp-ex-card"><p class="vapp-ex-en">' + (entry.en ? esc(entry.en) : '大纲核心词汇，建议结合词根词缀及真题语境记忆。') + '</p><p class="vapp-ex-cn">' + esc(entry.m || '') + '</p></div>') +
+          '</div>' +
+          ((entry.n || tnotes.length)
+            ? '<div class="vapp-sec"><div class="vapp-lbl">考研专题要点</div><div class="vapp-topic-box">' +
+              (entry.n ? '<div><b>要点：</b>' + esc(entry.n) + '</div>' : '') +
+              tnotes.map(function (tn) { return '<div><b>' + esc(tn.group) + '：</b>' + esc(tn.note) + '</div>'; }).join('') +
+              '</div></div>'
+            : '') +
+          '<div class="vapp-sec"><div class="vapp-lbl">我的助记</div><div style="display:flex;gap:6px">' +
+            '<input class="f-input" id="vAppNoteInp" placeholder="记下联想或易混对比…" value="' + esc((vState.notes && vState.notes[w.toLowerCase()]) || '') + '" style="margin:0;flex:1">' +
+            '<button type="button" class="btn-sub" id="vAppNoteSave">保存</button>' +
+          '</div></div>' +
+        '</div>' +
+        '<button class="btn-main" id="vNextWordBtn" type="button" style="margin-top:12px">下一个 →</button>';
+
+      $$('[data-vspk]', body).forEach(function (b) { b.addEventListener('click', function () { speakAppWord(w, b.dataset.vspk); }); });
+      $$('[data-vsidx]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var ex = exs[Number(b.dataset.vsidx)];
+          if (ex) au.speakSentence(ex.en, { enabled: vState.tts !== false, accent: vState.accent || 'us' });
+        });
+      });
+      document.getElementById('vDetailStar').addEventListener('click', function () {
+        var k = w.toLowerCase();
+        if (vState.star[k]) delete vState.star[k]; else vState.star[k] = 1;
+        AtlasUser.save('vocab', vState).catch(function () {});
+        paintVocabCard(body, false);
+      });
+      var ub = document.getElementById('vUndoBtn');
+      if (ub) ub.addEventListener('click', function () {
+        var k = w.toLowerCase();
+        var rec = vState.rec[k];
+        if (rec) { rec.l = 0; rec.w = (rec.w || 0) + 1; rec.d = Date.now(); AtlasUser.save('vocab', vState).catch(function () {}); }
+        if (vSessionStats.known > 0) vSessionStats.known -= 1;
+        vSessionStats.unknown += 1;
+        scheduleVocabRelearn(item);
+        toast('已改为需巩固，本组稍后重现');
+        vIdx++; vStage = 1;
+        paintVocabCard(body, true);
+      });
+      document.getElementById('vEasyDetBtn').addEventListener('click', function () {
+        gradeVocab(w, 'easy');
+        toast('已斩词（5级掌握）');
+        vIdx++; vStage = 1;
+        paintVocabCard(body, true);
+      });
+      document.getElementById('vAppNoteSave').addEventListener('click', function () {
+        if (!vState.notes) vState.notes = {};
+        vState.notes[w.toLowerCase()] = document.getElementById('vAppNoteInp').value.trim();
+        AtlasUser.save('vocab', vState).then(function () { toast('笔记已保存'); }).catch(function () {});
+      });
+      document.getElementById('vNextWordBtn').addEventListener('click', function () {
+        vIdx++; vStage = 1;
+        paintVocabCard(body, true);
+      });
+    }
   }
   function gradeVocab(word, level) {
     var k = word.toLowerCase();
     var isNew = !vState.rec[k];
     var r = vState.rec[k] || { l: 0, d: 0, seen: 0, ok: 0, w: 0 };
     r.seen = (r.seen || 0) + 1;
-    if (level === 'known') { r.ok = (r.ok || 0) + 1; r.l = Math.min(5, (r.l || 0) + 1); }
+    if (level === 'easy') { r.ok = (r.ok || 0) + 1; r.l = 5; }
+    else if (level === 'known') { r.ok = (r.ok || 0) + 1; r.l = Math.min(5, (r.l || 0) + 1); }
     else if (level === 'fuzzy') { r.l = Math.max(1, r.l || 0); }
     else { r.l = 0; r.w = (r.w || 0) + 1; }
     var days = [0, 1, 2, 4, 7, 15][r.l] || 15;
@@ -3129,12 +3429,16 @@ async function clearPaperRecordsApp(qids) {
     $('#readerProgressBar').style.width = (max > 0 ? Math.min(100, Math.round(b.scrollTop / max * 100)) : 0) + '%';
   });
 
-  /* ---------- 政治史观时间轴（App 内） ---------- */
-  var tlState = { loaded: false, era: 'all', q: '' };
+  /* ---------- 政治史观时间轴（App 内，可收放手风琴卡片 + 会议/著作/名言/人物/专题对比 + 背诵遮挡） ---------- */
+  var tlState = { loaded: false, view: 'timeline', era: 'all', hotOnly: false, mask: false, expandAll: false, openMap: {}, q: '' };
   subRenderers.timeline = { title: '政治时间轴', render: function (body) { renderTimelineApp(body); } };
   function renderTimelineApp(body) {
     body.innerHTML = '<div class="sub-loading">正在加载政治时间轴…</div>';
-    Promise.all([loadScript('assets/timeline-data.js'), loadScript('assets/timeline-links.js')]).then(function () {
+    Promise.all([
+      loadScript('assets/timeline-data.js?v=2'),
+      loadScript('assets/timeline-links.js?v=2'),
+      loadScript('assets/timeline-compendium.js?v=1')
+    ]).then(function () {
       if (subCurrent !== 'timeline') return;
       tlState.loaded = true;
       paintTimelineApp(body);
@@ -3144,16 +3448,47 @@ async function clearPaperRecordsApp(qids) {
   }
   function paintTimelineApp(body) {
     var T = window.TIMELINE || { events: [], eras: [] };
+    var C = window.TIMELINE_COMPENDIUM || { meetings: [], works: [], quotes: [], figures: [], comparisons: [] };
     var events = (T.events || []).slice().sort(function (a, b) { return (a.year || 0) - (b.year || 0) || String(a.date || '').localeCompare(String(b.date || '')); });
     var eras = T.eras || [];
+    var eraColor = {};
+    eras.forEach(function (er) { eraColor[er.id] = er.color; });
     var relMap = {};
     (window.TIMELINE_LINKS || []).forEach(function (r) { (relMap[r.event] = relMap[r.event] || []).push(r); });
-    var relLabels = { work: '著作', meeting: '会议', thought: '思想' };
+    var relLabels = { work: '著作', meeting: '会议', thought: '思想', quote: '名言' };
+    var views = [
+      ['timeline', '时间轴'], ['meetings', '会议'], ['works', '著作'],
+      ['quotes', '名言'], ['figures', '人物'], ['comparisons', '专题对比']
+    ];
+    function mk(html) { return '<span class="tl-mask">' + html + '</span>'; }
+    function hit(txt) {
+      var q = tlState.q.trim().toLowerCase();
+      return !q || String(txt || '').toLowerCase().indexOf(q) >= 0;
+    }
+    function isOpen(cid) { return !!tlState.expandAll || !!tlState.openMap[cid]; }
+    function wrapTlCard(cid, borderCol, headHtml, bodyHtml) {
+      var open = isOpen(cid);
+      return '<div class="tl-card' + (open ? ' is-open' : '') + '" data-tl-cid="' + esc(cid) + '"' + (borderCol ? ' style="border-left:3px solid ' + esc(borderCol) + '"' : '') + '>' +
+        '<button type="button" class="tl-card-head" aria-expanded="' + open + '">' +
+          '<div class="tl-card-head-main">' + headHtml + '</div>' +
+          '<span class="tl-chev">' + (open ? '收起 ▴' : '展开 ▾') + '</span>' +
+        '</button>' +
+        '<div class="tl-card-body"' + (open ? '' : ' hidden') + '>' + bodyHtml + '</div>' +
+      '</div>';
+    }
 
     body.innerHTML =
-      '<div class="search-row"><input class="f-input" id="tlSearch" type="search" placeholder="搜索时间节点、事件、著作或会议…" value="' + esc(tlState.q) + '" style="margin:0"></div>' +
+      '<div class="search-row" style="display:flex;gap:6px;flex-wrap:wrap">' +
+        '<input class="f-input" id="tlSearch" type="search" placeholder="搜会议、著作、名言、人物、避坑…" value="' + esc(tlState.q) + '" style="margin:0;flex:1;min-width:160px">' +
+        '<button type="button" class="btn-sub' + (tlState.hotOnly ? ' on' : '') + '" id="tlHotBtn" style="white-space:nowrap">必考★</button>' +
+        '<button type="button" class="btn-sub' + (tlState.expandAll ? ' on' : '') + '" id="tlExpandBtn" style="white-space:nowrap">' + (tlState.expandAll ? '全收' : '全展') + '</button>' +
+        '<button type="button" class="btn-sub' + (tlState.mask ? ' on' : '') + '" id="tlMaskBtn" style="white-space:nowrap">' + (tlState.mask ? '遮挡 开' : '背诵遮挡') + '</button>' +
+      '</div>' +
+      '<div class="chips" id="tlViews">' + views.map(function (v) {
+        return '<button type="button" class="chip' + (tlState.view === v[0] ? ' on' : '') + '" data-tview="' + v[0] + '">' + v[1] + '</button>';
+      }).join('') + '</div>' +
       '<div class="chips" id="tlEras"></div>' +
-      '<div id="tlList"></div>';
+      '<div id="tlList" class="' + (tlState.mask ? 'tl-mask-on' : '') + '"></div>';
 
     var eraHost = document.getElementById('tlEras');
     eraHost.innerHTML = '<button type="button" class="chip' + (tlState.era === 'all' ? ' on' : '') + '" data-era="all">全部 (' + events.length + ')</button>' +
@@ -3162,47 +3497,137 @@ async function clearPaperRecordsApp(qids) {
       }).join('');
 
     function paintList() {
-      var q = tlState.q.trim().toLowerCase();
-      var list = events.filter(function (ev) {
-        if (tlState.era !== 'all' && ev.era !== tlState.era) return false;
-        if (!q) return true;
-        var relTxt = (relMap[ev.id] || []).map(function (r) { return (r.name || '') + ' ' + (r.note || ''); }).join(' ');
-        return ((ev.title || '') + ' ' + (ev.summary || '') + ' ' + (ev.date || '') + ' ' + relTxt).toLowerCase().indexOf(q) >= 0;
-      });
       var host = document.getElementById('tlList');
-      if (!list.length) {
-        host.innerHTML = '<div class="empty-note">没有匹配的时间节点。</div>';
-        return;
-      }
+      host.classList.toggle('tl-mask-on', !!tlState.mask);
       var html = '';
-      eras.forEach(function (er) {
-        var sub = list.filter(function (ev) { return ev.era === er.id; });
-        if (!sub.length) return;
-        html += '<div class="list-head">' + esc(er.name) + ' · ' + esc(er.range || '') + '</div>';
-        sub.forEach(function (ev) {
-          var firstLink = (ev.links && ev.links[0]) || {};
-          var rels = relMap[ev.id] || [];
-          html += '<div class="tl-card" style="border-left:3px solid ' + esc(er.color || 'var(--ver)') + '">' +
-            '<div class="tl-date">' + esc(ev.date || ev.year || '') + '</div>' +
-            '<div class="tl-title">' + esc(ev.title || '') + '</div>' +
-            '<div class="tl-summary">' + esc(ev.summary || '') + '</div>' +
-            '<div class="tl-actions">' +
-              (ev.links || []).map(function (lk) {
-                return '<button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (lk.chapter || '') + ':' + (lk.kp || '')) + '">' + esc(lk.label || '精读讲义') + '</button>';
-              }).join('') +
-              '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(firstLink.chapter || 'pol-05') + '&kp=' + encodeURIComponent(firstLink.kp || '') + '&app=1">刷对应章节</a>' +
-            '</div>' +
-            (rels.length
-              ? '<div class="tl-rels">' + rels.map(function (r) {
-                  return '<div class="tl-rel"><span class="tl-rel-tag">' + esc(relLabels[r.type] || '关联') + '</span> <strong>' + esc(r.name || '') + '</strong>' + (r.date ? ' (' + esc(r.date) + ')' : '') +
-                    (r.note ? '<div class="row-meta" style="margin-top:2px">' + esc(r.note) + '</div>' : '') +
-                    (r.chapter ? ' <button type="button" class="tl-link-inline" data-tl-read="' + esc('politics:' + r.chapter + ':' + (r.kp || '')) + '">' + esc(r.label || '查看考点') + '</button>' : '') +
-                  '</div>';
-                }).join('') + '</div>'
-              : '') +
-          '</div>';
+
+      if (tlState.view === 'meetings') {
+        var ms = (C.meetings || []).filter(function (m) {
+          if (tlState.era !== 'all' && m.era !== tlState.era) return false;
+          if (tlState.hotOnly && (m.hot || 0) < 3) return false;
+          return hit(m.name + ' ' + m.date + ' ' + m.place + ' ' + m.figures + ' ' + m.first + ' ' + m.core + ' ' + m.trap);
         });
-      });
+        html = ms.length ? ms.map(function (m, idx) {
+          var head = '<div class="tl-date">' + mk(esc(m.date)) + ' · ' + esc(m.place || '') + '</div>' +
+            '<div class="tl-title">' + esc(m.name) + '</div>' +
+            '<div class="tl-summary-line">' + esc(m.core || '') + '</div>';
+          var bHtml = '<div class="tl-summary"><b>人物：</b>' + esc(m.figures || '') + '<br><b>核心：</b>' + esc(m.core || '') + '</div>' +
+            '<div class="tl-box exam"><b>首次/标志：</b>' + mk(esc(m.first || '')) + '</div>' +
+            '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(m.trap || '')) + '</div>' +
+            '<div class="tl-actions"><button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (m.chapter || 'pol-05') + ':' + (m.kp || '')) + '">读讲义</button>' +
+            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(m.chapter || 'pol-05') + '&kp=' + encodeURIComponent(m.kp || '') + '&app=1">刷题</a></div>';
+          return wrapTlCard('m:' + (m.id || idx), eraColor[m.era] || 'var(--ver)', head, bHtml);
+        }).join('') : '<div class="empty-note">没有匹配的会议。</div>';
+      } else if (tlState.view === 'works') {
+        var ws = (C.works || []).filter(function (w) {
+          if (tlState.era !== 'all' && w.era !== tlState.era) return false;
+          if (tlState.hotOnly && (w.hot || 0) < 3) return false;
+          return hit(w.name + ' ' + w.author + ' ' + w.date + ' ' + w.stage + ' ' + w.core + ' ' + w.quote + ' ' + w.examKey + ' ' + w.trap);
+        });
+        html = ws.length ? ws.map(function (w, idx) {
+          var head = '<div class="tl-date">' + mk(esc(w.date)) + ' · ' + esc(w.author) + ' · ' + esc(w.stage || '') + '</div>' +
+            '<div class="tl-title">' + esc(w.name) + '</div>' +
+            '<div class="tl-summary-line">' + esc(w.core || '') + '</div>';
+          var bHtml = (w.quote ? '<div class="tl-box quote">“' + esc(w.quote) + '”</div>' : '') +
+            '<div class="tl-summary">' + esc(w.core) + '</div>' +
+            '<div class="tl-box exam"><b>考点定位：</b>' + mk(esc(w.examKey)) + '</div>' +
+            '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(w.trap)) + '</div>' +
+            '<div class="tl-actions"><button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (w.chapter || 'pol-03') + ':' + (w.kp || '')) + '">读讲义</button>' +
+            '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(w.chapter || 'pol-03') + '&kp=' + encodeURIComponent(w.kp || '') + '&app=1">刷题</a></div>';
+          return wrapTlCard('w:' + idx, eraColor[w.era] || 'var(--ver)', head, bHtml);
+        }).join('') : '<div class="empty-note">没有匹配的著作。</div>';
+      } else if (tlState.view === 'quotes') {
+        var qs = (C.quotes || []).filter(function (q) {
+          if (tlState.era !== 'all' && q.era !== tlState.era) return false;
+          return hit(q.text + ' ' + q.by + ' ' + q.source + ' ' + q.date + ' ' + q.examPoint + ' ' + q.trap);
+        });
+        html = qs.length ? qs.map(function (q, idx) {
+          var head = '<div class="tl-date">' + mk(esc(q.by)) + ' · ' + mk(esc(q.date)) + '</div>' +
+            '<div class="tl-title" style="font-family:Georgia,\'Noto Serif SC\',serif;font-size:14.5px">“' + esc(q.text) + '”</div>';
+          var bHtml = '<div class="tl-summary"><b>出处：</b>' + mk(esc(q.source)) + '</div>' +
+            '<div class="tl-box exam"><b>考点：</b>' + mk(esc(q.examPoint)) + '</div>' +
+            '<div class="tl-box trap"><b>易混：</b>' + mk(esc(q.trap)) + '</div>' +
+            '<div class="tl-actions"><a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(q.chapter || 'pol-05') + '&kp=' + encodeURIComponent(q.kp || '') + '&app=1">刷对应考点</a></div>';
+          return wrapTlCard('q:' + idx, eraColor[q.era] || 'var(--ver)', head, bHtml);
+        }).join('') : '<div class="empty-note">没有匹配的名言。</div>';
+      } else if (tlState.view === 'figures') {
+        var fs = (C.figures || []).filter(function (f) {
+          if (tlState.era !== 'all' && f.era !== tlState.era) return false;
+          return hit(f.name + ' ' + f.role + ' ' + f.camp + ' ' + (f.deeds || []).join(' ') + ' ' + (f.works || []).join(' '));
+        });
+        html = fs.length ? fs.map(function (f, idx) {
+          var head = '<div class="tl-date">' + esc(f.camp || '') + ' · ' + esc(f.role || '') + '</div>' +
+            '<div class="tl-title">' + esc(f.name) + '</div>' +
+            '<div class="tl-summary-line">' + esc(f.examPoint || (f.deeds && f.deeds[0]) || '') + '</div>';
+          var bHtml = '<div class="tl-summary">' + (f.deeds || []).map(function (d) { return '• ' + mk(esc(d)); }).join('<br>') + '</div>' +
+            ((f.works || []).length ? '<div class="tl-box"><b>著作：</b>' + mk(esc(f.works.join('、'))) + '</div>' : '') +
+            '<div class="tl-box trap"><b>避坑：</b>' + mk(esc(f.trap || '')) + '</div>';
+          return wrapTlCard('f:' + idx, eraColor[f.era] || 'var(--ver)', head, bHtml);
+        }).join('') : '<div class="empty-note">没有匹配的人物。</div>';
+      } else if (tlState.view === 'comparisons') {
+        var cmps = (C.comparisons || []).filter(function (c) {
+          return hit(c.title + ' ' + c.subtitle + ' ' + (c.rows || []).map(function (r) { return r.join(' '); }).join(' '));
+        });
+        html = cmps.length ? cmps.map(function (c, cidx) {
+          var head = '<div class="tl-title">' + esc(c.title) + '</div>' +
+            '<div class="tl-summary-line">' + esc(c.subtitle || '') + '</div>';
+          var bHtml = (c.rows || []).map(function (row) {
+            return '<div class="tl-rel" style="margin-top:8px"><strong>' + esc(row[0]) + '</strong><br>' +
+              row.slice(1).map(function (cell, idx) {
+                return '<div class="row-meta" style="margin-top:2px"><b>' + esc((c.columns || [])[idx + 1] || '') + '：</b>' + mk(esc(cell)) + '</div>';
+              }).join('') + '</div>';
+          }).join('');
+          return wrapTlCard('c:' + (c.id || cidx), 'var(--ver)', head, bHtml);
+        }).join('') : '<div class="empty-note">没有匹配的对比专题。</div>';
+      } else {
+        var list = events.filter(function (ev) {
+          if (tlState.era !== 'all' && ev.era !== tlState.era) return false;
+          if (tlState.hotOnly && (ev.hot || 0) < 3) return false;
+          var extra = (ev.figures || []).map(function (f) { return f.who + ' ' + f.did; }).join(' ') + ' ' +
+            (ev.quotes || []).map(function (q) { return q.by + ' ' + q.text; }).join(' ') + ' ' +
+            (ev.examPoints || []).join(' ') + ' ' + (ev.traps || []).join(' ') + ' ' +
+            (relMap[ev.id] || []).map(function (r) { return (r.name || '') + ' ' + (r.note || '') + ' ' + (r.quote || ''); }).join(' ');
+          return hit((ev.title || '') + ' ' + (ev.summary || '') + ' ' + (ev.date || '') + ' ' + extra);
+        });
+        if (!list.length) {
+          html = '<div class="empty-note">没有匹配的时间节点。</div>';
+        } else {
+          eras.forEach(function (er) {
+            var sub = list.filter(function (ev) { return ev.era === er.id; });
+            if (!sub.length) return;
+            html += '<div class="list-head">' + esc(er.name) + ' · ' + esc(er.range || '') + '</div>';
+            sub.forEach(function (ev) {
+              var firstLink = (ev.links && ev.links[0]) || {};
+              var rels = relMap[ev.id] || [];
+              var head = '<div class="tl-date">' + esc(ev.date || ev.year || '') + (ev.hot === 3 ? ' · ★★★' : '') + '</div>' +
+                '<div class="tl-title">' + esc(ev.title || '') + '</div>' +
+                '<div class="tl-summary-line">' + esc(ev.summary || '') + '</div>';
+              var bHtml = '<div class="tl-summary">' + esc(ev.summary || '') + '</div>' +
+                ((ev.figures || []).length ? '<div class="tl-box fig"><b>人物事迹：</b>' + ev.figures.map(function (f) { return mk(esc(f.who)) + '：' + esc(f.did); }).join('；') + '</div>' : '') +
+                ((ev.quotes || []).length ? '<div class="tl-box quote">' + ev.quotes.map(function (q) { return '“' + esc(q.text) + '” —— ' + mk(esc(q.by)); }).join('<br>') + '</div>' : '') +
+                ((ev.examPoints || []).length ? '<div class="tl-box exam"><b>得分点：</b>' + ev.examPoints.map(function (p) { return mk(esc(p)); }).join('；') + '</div>' : '') +
+                ((ev.traps || []).length ? '<div class="tl-box trap"><b>避坑：</b>' + ev.traps.map(function (t) { return mk(esc(t)); }).join('；') + '</div>' : '') +
+                '<div class="tl-actions">' +
+                  (ev.links || []).map(function (lk) {
+                    return '<button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (lk.chapter || '') + ':' + (lk.kp || '')) + '">' + esc(lk.label || '精读讲义') + '</button>';
+                  }).join('') +
+                  '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(firstLink.chapter || 'pol-05') + '&kp=' + encodeURIComponent(firstLink.kp || '') + '&app=1">刷对应章节</a>' +
+                '</div>' +
+                (rels.length
+                  ? '<div class="tl-rels">' + rels.map(function (r) {
+                      return '<div class="tl-rel"><span class="tl-rel-tag">' + esc(relLabels[r.type] || '关联') + '</span> <strong>' + esc(r.name || '') + '</strong>' + (r.date ? ' (' + esc(r.date) + ')' : '') +
+                        (r.quote ? '<div class="row-meta" style="color:#1F3A5F">“' + esc(r.quote) + '”</div>' : '') +
+                        (r.note ? '<div class="row-meta" style="margin-top:2px">' + esc(r.note) + '</div>' : '') +
+                        (r.chapter ? ' <button type="button" class="tl-link-inline" data-tl-read="' + esc('politics:' + r.chapter + ':' + (r.kp || '')) + '">' + esc(r.label || '查看考点') + '</button>' : '') +
+                      '</div>';
+                    }).join('') + '</div>'
+                  : '');
+              html += wrapTlCard('ev:' + ev.id, er.color || 'var(--ver)', head, bHtml);
+            });
+          });
+        }
+      }
+
       host.innerHTML = html;
       $$('[data-tl-read]', host).forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -3212,12 +3637,53 @@ async function clearPaperRecordsApp(qids) {
       });
     }
 
+    document.getElementById('tlList').addEventListener('click', function (e) {
+      var m = e.target.closest('.tl-mask');
+      if (m && tlState.mask) { e.stopPropagation(); m.classList.toggle('revealed'); return; }
+      var h = e.target.closest('.tl-card-head');
+      if (h) {
+        var card = h.closest('[data-tl-cid]');
+        if (!card) return;
+        var cid = card.dataset.tlCid;
+        var bodyEl = card.querySelector('.tl-card-body');
+        var open = card.classList.toggle('is-open');
+        if (bodyEl) bodyEl.hidden = !open;
+        h.setAttribute('aria-expanded', String(open));
+        var ch = h.querySelector('.tl-chev');
+        if (ch) ch.textContent = open ? '收起 ▴' : '展开 ▾';
+        tlState.openMap[cid] = open;
+      }
+    });
+    document.getElementById('tlViews').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tview]'); if (!b) return;
+      tlState.view = b.dataset.tview;
+      $$('#tlViews .chip', body).forEach(function (c) { c.classList.toggle('on', c === b); });
+      paintList();
+    });
     eraHost.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-era]');
       if (!btn) return;
       tlState.era = btn.dataset.era;
       $$('.chip', eraHost).forEach(function (c) { c.classList.toggle('on', c === btn); });
       paintList();
+    });
+    document.getElementById('tlHotBtn').addEventListener('click', function () {
+      tlState.hotOnly = !tlState.hotOnly;
+      this.classList.toggle('on', tlState.hotOnly);
+      paintList();
+    });
+    document.getElementById('tlExpandBtn').addEventListener('click', function () {
+      tlState.expandAll = !tlState.expandAll;
+      if (!tlState.expandAll) tlState.openMap = {};
+      this.classList.toggle('on', tlState.expandAll);
+      this.textContent = tlState.expandAll ? '全收' : '全展';
+      paintList();
+    });
+    document.getElementById('tlMaskBtn').addEventListener('click', function () {
+      tlState.mask = !tlState.mask;
+      this.classList.toggle('on', tlState.mask);
+      this.textContent = tlState.mask ? '遮挡 开' : '背诵遮挡';
+      document.getElementById('tlList').classList.toggle('tl-mask-on', tlState.mask);
     });
     document.getElementById('tlSearch').addEventListener('input', function (e) {
       tlState.q = e.target.value;

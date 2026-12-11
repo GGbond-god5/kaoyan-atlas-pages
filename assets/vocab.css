@@ -333,3 +333,103 @@ code { font-family: "Cascadia Code", Consolas, monospace; font-size: .92em;
 .vdl a:hover { background: #FAECE9; }
 
 .vhint{margin:12px auto;padding:7px 14px;border:1px solid #c6b993;background:#fffaf0;color:#755f35;border-radius:18px;cursor:pointer}.vhint-text{margin:8px auto;color:#755f35;font-weight:600}.vhint-text[hidden]{display:none}
+
+/* ---------- Shanbay-style Daily Learn & Rich Detail Card ---------- */
+.vl-dash{margin-top:22px;display:grid;gap:18px}
+.vl-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vl-stat{background:var(--card);border:1px solid var(--rule);border-radius:4px;padding:14px 12px;text-align:center}
+.vl-stat b{display:block;font-family:var(--serif);font-size:26px;line-height:1.2;color:var(--ink)}
+.vl-stat span{display:block;font-size:10.5px;color:var(--ink3);margin-top:4px;letter-spacing:.04em}
+.vl-setup{max-width:none}
+.vl-est{margin-top:10px;font-size:11.5px;color:var(--ink3)}
+.vl-cta-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.vl-cta-row .vprimary{margin-top:0;min-width:170px}
+.vrun-ops{display:flex;gap:6px;align-items:center}
+.vmini{font-size:10.5px;color:var(--ink3);border:1px solid var(--rule);padding:4px 9px;border-radius:2px;background:var(--card)}
+.vmini.on{border-color:var(--vermilion);color:var(--vermilion);background:#FAECE9}
+
+.vl-card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:28px 28px 24px;box-shadow:var(--shadow);position:relative}
+.vl-prompt{text-align:center;min-height:330px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.vl-top-corner{position:absolute;top:16px;right:18px;display:flex;gap:6px;align-items:center}
+.vl-star-btn,.vl-slash-btn{height:28px;padding:0 10px;border:1px solid var(--rule);border-radius:99px;font-size:11px;color:var(--ink3);background:var(--paper2)}
+.vl-star-btn.on{color:#C08A2E;border-color:#C08A2E;background:#FBF3E2}
+.vl-slash-btn:hover{border-color:#2F6B4F;color:#2F6B4F}
+.vl-queue-tag{position:absolute;top:18px;left:20px;font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:99px;border:1px solid var(--rule);color:var(--ink3);background:var(--paper2)}
+.vl-queue-tag.review{color:#2F6B4F;border-color:rgba(47,107,79,.35);background:#EDF5EF}
+.vl-queue-tag.relearn{color:var(--vermilion);border-color:rgba(168,52,42,.35);background:#FAECE9}
+.vl-word{font-family:var(--serif);font-size:48px;font-weight:700;line-height:1.18;letter-spacing:.01em;margin:14px 0 8px;word-break:break-word}
+.vl-phon-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:8px}
+.vl-phon-btn{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border:1px solid var(--rule);border-radius:99px;background:var(--paper2);font-size:12px;color:var(--ink2);transition:border-color .15s,background .15s}
+.vl-phon-btn:hover{border-color:var(--vermilion);color:var(--vermilion)}
+.vl-phon-btn em{font-style:normal;font-family:"Cascadia Code",Consolas,sans-serif;color:var(--ink3);font-size:11.5px}
+.vl-meta-tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.vl-tag{font-size:10px;padding:1px 7px;border:1px solid var(--rule);border-radius:2px;color:var(--ink3)}
+.vl-tag.exam{color:var(--vermilion);border-color:rgba(168,52,42,.35)}
+.vl-tag.rare{color:#8A5A12;border-color:rgba(184,135,46,.45);background:#FBF3E2}
+
+.vl-hint-box{margin-top:20px;width:100%;max-width:540px;text-align:left;background:#FBF5E8;border:1px solid rgba(184,135,46,.38);border-radius:4px;padding:14px 16px;animation:vFadeIn .18s ease}
+.vl-hint-kicker{font-size:10px;letter-spacing:.1em;color:#8A5A12;font-weight:600;margin-bottom:4px}
+.vl-hint-mean{font-size:17px;font-weight:600;color:var(--ink);line-height:1.55}
+.vl-hint-sent{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(184,135,46,.35);display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2);line-height:1.65}
+.vl-hint-sent p{margin:0;flex:1}
+
+.vl-actions{margin-top:14px;display:block}
+.vl-grade3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vl-grade2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.vl-gbtn{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid var(--rule);border-radius:4px;background:var(--card);font-size:14px;font-weight:600;color:var(--ink2);transition:transform .12s,background .15s}
+.vl-gbtn:hover{transform:translateY(-1px)}
+.vl-gbtn small{font-size:10px;font-weight:400;color:var(--ink3)}
+.vl-gbtn.known{border-color:#2F6B4F;color:#24523C}
+.vl-gbtn.known:hover{background:#EDF5EF}
+.vl-gbtn.hint{border-color:#B8872E;color:#7A5A1C}
+.vl-gbtn.hint:hover{background:#FBF3E2}
+.vl-gbtn.unknown{border-color:var(--vermilion);color:var(--vermilion)}
+.vl-gbtn.unknown:hover{background:#FAECE9}
+
+/* Rich Detail Card (Stage 3 & Modal) */
+.vdet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--rule2)}
+.vdet-word{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1.2}
+.vdet-ops{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vmaster-dots{display:inline-flex;gap:3px;align-items:center;margin-left:6px}
+.vmaster-dots i{width:6px;height:6px;border-radius:50%;background:var(--rule);display:inline-block}
+.vmaster-dots i.on{background:#2F6B4F}
+.vdet-sec{margin-top:16px}
+.vdet-label{font-size:10.5px;letter-spacing:.12em;color:var(--ink3);font-weight:600;margin-bottom:6px;text-transform:uppercase}
+.vpos-list{display:grid;gap:6px}
+.vpos-row{display:flex;gap:8px;align-items:baseline;font-size:14px;color:var(--ink);line-height:1.6}
+.vpos-badge{flex:none;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:2px;background:rgba(23,22,26,.07);color:var(--ink2);font-family:"Cascadia Code",Consolas,sans-serif}
+.vdet-en{margin-top:8px;font-size:12px;color:var(--ink3);line-height:1.6}
+.vdet-forms{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vdet-form{font-size:11px;padding:2px 8px;border:1px solid var(--rule);border-radius:2px;background:var(--paper2);color:var(--ink2)}
+.vdet-examples{display:grid;gap:10px}
+.vex-card{background:var(--paper2);border:1px solid var(--rule2);border-left:3px solid var(--vermilion);border-radius:3px;padding:10px 12px}
+.vex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.vex-src{font-size:10px;color:var(--vermilion);font-weight:600;letter-spacing:.03em}
+.vex-spk{font-size:11px;color:var(--ink3);display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid var(--rule);border-radius:99px;background:var(--card)}
+.vex-spk:hover{color:var(--vermilion);border-color:var(--vermilion)}
+.vex-en{margin:0;font-size:13.5px;color:var(--ink);line-height:1.68}
+.vex-cn{margin:4px 0 0;font-size:12px;color:var(--ink3);line-height:1.6}
+mark.vhl{background:#FCE5A2;color:var(--ink);padding:0 2px;border-radius:2px;font-weight:600}
+.vdet-topic{background:#FBF4E4;border:1px solid rgba(184,135,46,.35);border-radius:3px;padding:9px 12px;font-size:12px;color:var(--ink2);line-height:1.65}
+.vdet-topic b{color:#7A5A1C}
+.vdet-note-wrap{display:flex;gap:8px;margin-top:6px}
+.vdet-note-wrap input{flex:1;height:34px;border:1px solid var(--rule);border-radius:2px;background:var(--paper2);padding:0 10px;font-size:12px}
+.vdet-note-wrap button{height:34px;padding:0 12px;border:1px solid var(--rule);border-radius:2px;font-size:11.5px;background:var(--card)}
+.vl-next-bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.vl-next-bar .vprimary{margin-top:0;min-width:190px;height:44px;font-size:14px}
+
+.vlist-word-btn{text-align:left;padding:0;font-family:var(--serif);font-size:17px;font-weight:600;color:var(--ink)}
+.vlist-word-btn:hover{color:var(--vermilion);text-decoration:underline}
+.vword-modal{width:min(680px,94vw);max-height:86vh;overflow-y:auto}
+.vmodal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.vmodal-close{width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);font-size:13px;color:var(--ink3);display:grid;place-items:center}
+.vmodal-close:hover{color:var(--ink);border-color:var(--ink)}
+
+@keyframes vFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media (max-width:720px){
+  .vl-stat-grid{grid-template-columns:repeat(2,1fr)}
+  .vl-card{padding:22px 16px 18px}
+  .vl-word{font-size:38px}
+  .vl-grade3{grid-template-columns:1fr}
+  .vdet-head{flex-direction:column}
+}

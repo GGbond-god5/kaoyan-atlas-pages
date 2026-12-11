@@ -44,13 +44,16 @@
 .ss-last { margin-top: 10px; padding-top: 9px; border-top: 1px dashed rgba(120, 96, 40, .2); font-size: 12.5px; color: #6B6250; line-height: 1.55; }
 .ss-last b { color: #17161A; }
 .side-books { display: flex; flex-direction: column; gap: 8px; }
-.side-books a {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-  background: #fff; border: 1px solid rgba(120, 96, 40, .16); border-radius: 12px;
-  padding: 11px 14px; text-decoration: none; color: #17161A;
+.side-books-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.side-books-grid a, .side-books-grid button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left;
+  background: #fff; border: 1px solid rgba(120, 96, 40, .18); border-radius: 12px;
+  padding: 10px 12px; text-decoration: none; color: #17161A; font: inherit; cursor: pointer;
+  transition: border-color .15s, transform .15s;
 }
-.side-books a b { font-size: 14px; }
-.side-books a span { font-size: 12px; color: #8A7F68; }
+.side-books-grid a:hover, .side-books-grid button:hover { border-color: #A8342A; transform: translateY(-1px); }
+.side-books-grid b { font-size: 13.5px; font-weight: 700; color: #17161A; }
+.side-books-grid span { font-size: 11px; color: #8A7F68; line-height: 1.35; }
 .side-sec-title { font-size: 12px; letter-spacing: .14em; color: #A5852F; font-weight: 700; margin-top: 2px; }
 #listSlot .sheet { position: static !important; transform: none !important; max-height: none !important; width: auto !important; box-shadow: none !important; border: 0 !important; background: transparent !important; padding: 0 !important; }
 #listSlot .sheet-head { display: none !important; }
