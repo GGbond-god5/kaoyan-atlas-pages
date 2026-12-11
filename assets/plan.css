@@ -68,8 +68,8 @@
 
 /* 右侧底部悬浮毛玻璃学习舱：单选项卡统合「今日计划」与「每日一题」，收起/展开平滑丝滑、不突兀 */
 #atlasRail {
-  position: absolute; right: 20px; bottom: 70px; width: 372px; max-width: calc(100vw - 32px);
-  max-height: min(560px, calc(100vh - 156px)); z-index: 32;
+  position: absolute; right: 22px; bottom: 136px; width: 372px; max-width: calc(100vw - 32px);
+  max-height: min(520px, calc(100vh - 210px)); z-index: 32;
   display: flex; flex-direction: column;
   background: rgba(252, 250, 245, .92); backdrop-filter: saturate(160%) blur(16px);
   border: 1px solid rgba(218, 210, 195, .95); border-radius: 16px;
@@ -103,9 +103,9 @@
 
 /* 折叠后右下角纸墨风毛玻璃浮丸：与星图完美融合，不再用突兀蓝条 */
 #railTab {
-  position: absolute; right: 20px; bottom: 70px; z-index: 32;
+  position: absolute; right: 158px; bottom: 78px; z-index: 32;
   display: inline-flex; align-items: center; gap: 8px;
-  padding: 9px 15px; border-radius: 999px;
+  height: 48px; padding: 0 16px; border-radius: 999px;
   background: rgba(252, 250, 245, .92); backdrop-filter: saturate(160%) blur(12px);
   border: 1px solid rgba(218, 210, 195, .95); color: #17161A;
   box-shadow: 0 10px 26px -12px rgba(23, 22, 26, .28);

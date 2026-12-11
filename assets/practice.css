@@ -477,3 +477,11 @@ html.atlas-app #gradePill { bottom: 84px; }
   .subj-cards{grid-template-columns:1fr 1fr}
   .mode-tabs{grid-template-columns:1fr}
 }
+/* App 模式纯净沉浸：隐藏网页外部链接与冗余元素，适配移动端安全区 */
+html.in-app #bankLink,
+html.in-app .atlas-tools,
+html.in-app .hub-wrap,
+html.in-app .hub-btn { display: none !important; }
+html.in-app .etop { padding-top: env(safe-area-inset-top); }
+html.in-app .racts { display: flex; flex-wrap: wrap; gap: 10px; }
+html.in-app .racts button { flex: 1 1 130px; }

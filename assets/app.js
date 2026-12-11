@@ -4,9 +4,10 @@
  * 数据：AtlasUser（/api/state、/api/profile、/api/attempts）+ AtlasQuestions 分片。 */
 (function () {
   'use strict';
+  try { sessionStorage.setItem('atlas.inApp', '1'); } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  function linkify(s) { return String(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+  function linkify(s) { return String(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" rel="noopener">$1</a>'); }
   var esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -72,6 +73,8 @@
     var ch = nick.charAt(0) || '观';
     $('#topAvatarChar').textContent = ch;
     $('#meAvatarChar').textContent = ch;
+    var edEl = document.getElementById('editionText');
+    if (edEl) edEl.textContent = (user.edition === 'beta' || user.role === 'admin') ? '内测版' : '普通版';
     // 头像图片（失败则回退到文字）
     [['#topAvatarImg', '#topAvatarChar'], ['#meAvatarImg', '#meAvatarChar']].forEach(function (pair) {
       var img = $(pair[0]);
@@ -273,7 +276,7 @@
           '<span class="chapter-meta">' + esc(meta) + '</span>' +
           '<span class="chapter-chev">›</span></button>' +
           '<div class="chapter-kps"><div class="chapter-actions"><button type="button" class="kp-read-btn" data-read-chapter="' + esc(ch.id) + '" data-title="' + esc(ch.title) + '">阅读本章讲义</button>' +
-          '<a class="kp-practice-btn" href="practice.html?subject=' + esc(subjectId) + '&chapter=' + esc(ch.id) + '&autostart=1">刷本章题 →</a></div>' + kps + '</div></div>';
+          '<a class="kp-practice-btn" href="practice.html?subject=' + esc(subjectId) + '&chapter=' + esc(ch.id) + '&autostart=1&app=1">刷本章题 →</a></div>' + kps + '</div></div>';
       }).join('') || '<div class="today-empty">这一科暂无讲义章节。</div>';
       $$('.chapter-head', box).forEach(function (hd) {
         hd.addEventListener('click', function () { hd.parentElement.classList.toggle('open'); });
@@ -310,7 +313,7 @@
   /* ---------- 退出登录 ---------- */
   $('#logoutBtn').addEventListener('click', function () {
     AtlasUser.json('/api/auth/logout', 'POST').catch(function () {}).then(function () {
-      location.replace('login.html');
+      location.replace('login.html?next=%2Fapp.html&app=1');
     });
   });
 
@@ -566,16 +569,68 @@
     if (h) { try { if (h()) { reportLayer(); return; } } catch (e) { /* 钩子异常时直接关 */ } }
     closeSub();
   });
-  /* 浮层（子页面/阅读器/向导/弹窗）状态上报原生壳：系统返回键先关最上层浮层，而不是跳页 */
+  /* 浮层（子页面/阅读器/向导/弹窗/灯箱）状态上报原生壳：系统返回键先关最上层浮层，而不是跳页 */
   function anyLayerOpen() {
-    return !$('#modalScrim').hidden || !$('#historyView').hidden || !$('#guideView').hidden || !$('#readerView').hidden || !$('#subView').hidden;
+    var lb = document.getElementById('appLightbox');
+    return (lb && !lb.hidden) || !$('#modalScrim').hidden || !$('#historyView').hidden || !$('#guideView').hidden || !$('#readerView').hidden || !$('#subView').hidden;
   }
   function reportLayer() {
     if (window.AtlasApp && window.AtlasApp.setLayerOpen) { try { window.AtlasApp.setLayerOpen(anyLayerOpen()); } catch (e) {} }
   }
+  /* App 原生看图灯箱控制器 */
+  var appLb = { items: [], idx: 0, zoom: 1, rot: 0, wired: false };
+  function applyAppLbTf() {
+    var im = document.getElementById('appLbImg');
+    var zl = document.getElementById('appLbZoom');
+    if (im) im.style.transform = 'scale(' + appLb.zoom + ') rotate(' + appLb.rot + 'deg)';
+    if (zl) zl.textContent = Math.round(appLb.zoom * 100) + '%';
+  }
+  function showAppLbIdx(i) {
+    if (!appLb.items.length) return;
+    appLb.idx = (i + appLb.items.length) % appLb.items.length;
+    appLb.zoom = 1; appLb.rot = 0;
+    var it = appLb.items[appLb.idx];
+    var im = document.getElementById('appLbImg');
+    var tt = document.getElementById('appLbTitle');
+    if (im) im.src = it.src;
+    if (tt) tt.textContent = (it.title || '预览') + (appLb.items.length > 1 ? '（' + (appLb.idx + 1) + '/' + appLb.items.length + '）' : '');
+    var multi = appLb.items.length > 1;
+    var pb = document.getElementById('appLbPrev'), nb = document.getElementById('appLbNext');
+    if (pb) pb.hidden = !multi;
+    if (nb) nb.hidden = !multi;
+    applyAppLbTf();
+  }
+  function closeLightboxApp() {
+    var lb = document.getElementById('appLightbox');
+    if (lb) lb.hidden = true;
+    var im = document.getElementById('appLbImg');
+    if (im) im.removeAttribute('src');
+    reportLayer();
+  }
+  function openLightboxApp(items, idx) {
+    if (!items || !items.length) return;
+    var lb = document.getElementById('appLightbox');
+    if (!lb) return;
+    if (!appLb.wired) {
+      appLb.wired = true;
+      document.getElementById('appLbClose').addEventListener('click', closeLightboxApp);
+      document.getElementById('appLbIn').addEventListener('click', function () { appLb.zoom = Math.min(3.5, Math.round(appLb.zoom * 1.25 * 20) / 20); applyAppLbTf(); });
+      document.getElementById('appLbOut').addEventListener('click', function () { appLb.zoom = Math.max(0.5, Math.round(appLb.zoom * 0.8 * 20) / 20); applyAppLbTf(); });
+      document.getElementById('appLbRot').addEventListener('click', function () { appLb.rot = (appLb.rot + 90) % 360; applyAppLbTf(); });
+      document.getElementById('appLbPrev').addEventListener('click', function () { showAppLbIdx(appLb.idx - 1); });
+      document.getElementById('appLbNext').addEventListener('click', function () { showAppLbIdx(appLb.idx + 1); });
+      document.getElementById('appLbStage').addEventListener('click', function (e) { if (e.target === this) closeLightboxApp(); });
+    }
+    appLb.items = items;
+    lb.hidden = false;
+    showAppLbIdx(idx || 0);
+    reportLayer();
+  }
   window.__atlasBack = function () {
     try {
-      if (!$('#modalScrim').hidden) closeModal(null);
+      var lb = document.getElementById('appLightbox');
+      if (lb && !lb.hidden) closeLightboxApp();
+      else if (!$('#modalScrim').hidden) closeModal(null);
       else if (!$('#historyView').hidden) closeHistory();
       else if (!$('#guideView').hidden) closeGuide();
       else if (!$('#readerView').hidden) { $('#readerView').hidden = true; document.body.style.overflow = ''; }
@@ -587,7 +642,7 @@
   };
   if (window.MutationObserver) {
     var layerObserver = new MutationObserver(function () { reportLayer(); });
-    ['subView', 'readerView', 'guideView', 'modalScrim', 'historyView'].forEach(function (id) {
+    ['subView', 'readerView', 'guideView', 'modalScrim', 'historyView', 'appLightbox'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) layerObserver.observe(el, { attributes: true, attributeFilter: ['hidden'] });
     });
@@ -682,32 +737,178 @@ async function clearPaperRecordsApp(qids) {
     return t.length > n ? t.slice(0, n) + '…' : t;
   }
 
-  /* ---------- 学情分析（App 内） ---------- */
+  /* ---------- 学情分析（App 内：科目筛选 + SVG 趋势图/对比柱状图 + 目标差距 + 成绩明细） ---------- */
   subRenderers.analytics = { title: '学情分析', render: function (body) { renderAnalytics(body); } };
+  var anaSubject = 'all';
+  var MATH_SPAN_RE_APP = /(\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\))/g;
+  var BOLD_RE_APP = /\*\*([^\s*](?:[^*\n]*?[^\s*])?)\*\*/g;
+  function fmtTextApp(s, withBr) {
+    return String(s == null ? '' : s).split(MATH_SPAN_RE_APP).map(function (part, i) {
+      if (i % 2 === 1) return esc(part);
+      var b = esc(part).replace(BOLD_RE_APP, '<strong>$1</strong>');
+      return withBr ? b.replace(/\n/g, '<br>') : b;
+    }).join('');
+  }
+  function fmtApp(s) { return fmtTextApp(s, true); }
+  function inlineApp(s) { return fmtTextApp(s, false); }
+  function smartToTexApp(raw) {
+    var t = String(raw || '').trim();
+    if (!t) return '（未填）';
+    if (/^\\\([\s\S]*\\\)$/.test(t) || /^\\\[[\s\S]*\\\]$/.test(t)) return esc(t);
+    var map = [
+      [/∞/g, '\\infty'], [/±/g, '\\pm'], [/≤|<=/g, '\\le'], [/≥|>=/g, '\\ge'], [/≠|!=/g, '\\ne'],
+      [/≈/g, '\\approx'], [/→|->/g, '\\to'], [/°/g, '{}^{\\circ}'], [/π/g, '\\pi'],
+      [/×/g, '\\times'], [/·/g, '\\cdot'], [/α/g, '\\alpha'], [/β/g, '\\beta'], [/γ/g, '\\gamma'],
+      [/δ/g, '\\delta'], [/ε/g, '\\varepsilon'], [/θ/g, '\\theta'], [/λ/g, '\\lambda'], [/μ/g, '\\mu'],
+      [/ρ/g, '\\rho'], [/σ/g, '\\sigma'], [/τ/g, '\\tau'], [/φ/g, '\\varphi'], [/ω/g, '\\omega'],
+      [/Δ/g, '\\Delta'], [/Ω/g, '\\Omega']
+    ];
+    for (var i = 0; i < map.length; i++) t = t.replace(map[i][0], map[i][1]);
+    t = t.replace(/(?:sqrt|√)\s*\(([^)]+)\)/gi, '\\sqrt{$1}').replace(/√\s*([0-9a-zA-Z]+)/g, '\\sqrt{$1}');
+    if (!/\\d?frac\b/.test(t)) t = t.replace(/(^|[=+\-*\s,(])(-?[A-Za-z0-9\\]+)\s*\/\s*([A-Za-z0-9\\]+)/g, '$1\\dfrac{$2}{$3}');
+    if (!/\\/.test(t) && !/[\^_]/.test(t)) return esc(t);
+    return '\\(' + esc(t) + '\\)';
+  }
+  function parseQPartsApp(rawText) {
+    var stem = [], opts = [];
+    String(rawText || '').split('\n').forEach(function (ln) {
+      var m = /^(?:([A-H])[.．、]|[（(]\s*([A-H])\s*[）)])\s*(.*)$/.exec(ln.trim());
+      if (m) opts.push({ l: m[1] || m[2], t: m[3] });
+      else if (ln.trim()) stem.push(ln);
+    });
+    return { stem: stem, opts: opts };
+  }
+  function ansLettersApp(q) {
+    if (!q || ['pending', 'needs_review'].indexOf(q.reviewStatus) >= 0) return '';
+    var a = String(q.answer || '').trim();
+    if (/^[A-H]{1,4}$/.test(a)) return a;
+    if (['选择题', '单选题', '多选题', '阅读', '完形', '新题型'].indexOf(q.kind) >= 0) {
+      var m = a.match(/^(?:答案\s*[：:]\s*)?[（(\[【]\s*([A-H](?:[\s,，、]*[A-H])*)\s*[）)\]】]/i);
+      if (m) return m[1].toUpperCase().replace(/[^A-H]/g, '');
+    }
+    return '';
+  }
+  function passageAppHTML(text, isCloze, isEnglish) {
+    var paras = String(text || '').split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(function (p) { return p && !/^-\s*\d+\s*-$/.test(p); });
+    var pno = 0;
+    return paras.map(function (p, i) {
+      var h = inlineApp(p.replace(/\n/g, ' '));
+      if (isCloze) {
+        h = h.replace(/(^|[\s(（\[>])(\d{1,2})\s*[.．]?(?=$|[\s)）\]<,，;；:：])/g, function (m, pre, n) {
+          var v = Number(n);
+          return (v < 1 || v > 20) ? m : (pre + '<span class="cloze-blank"><span class="cloze-num">' + n + '</span></span>');
+        });
+      }
+      if (i === 0 && /^Text\s+\d+\s*$/i.test(p)) return '<p class="row-title">' + h + '</p>';
+      if (isEnglish && /^Directions?\s*[:：]/i.test(p)) return '<p class="row-title">' + h + '</p>';
+      if (isEnglish) return '<p class="eng-para"><span class="p-idx">' + (++pno) + '</span>' + h + '</p>';
+      return '<p>' + h + '</p>';
+    }).join('');
+  }
   function paperAttempts() {
-    return (state.attempts || []).filter(function (a) { return a.mode === 'paper' || a.mode === 'mock' || a.mode === 'ability' || a.mode === 'diagnostic'; })
-      .slice().sort(function (x, y) { return String(y.createdAt || '') > String(x.createdAt || '') ? 1 : -1; });
+    return (state.attempts || []).filter(function (a) {
+      return a.mode === 'paper' || a.mode === 'exampaper' || a.mode === 'mock' || a.mode === 'ability' || a.mode === 'diagnostic';
+    }).slice().sort(function (x, y) { return String(y.createdAt || '') > String(x.createdAt || '') ? 1 : -1; });
+  }
+  function buildAppLineChart(attemptsList) {
+    var COLORS = { math: '#B8860B', math2: '#8A6BA8', math3: '#9C6644', english: '#3E6598', english2: '#2F827E', mechanics: '#A8342A', politics: '#3E7A4E' };
+    var asc = attemptsList.slice().reverse().map(function (a) { return { a: a, sm: summarizeAttempt(a) }; }).filter(function (x) { return x.sm.graded > 0 && x.sm.rate != null; });
+    if (!asc.length) return '<div class="today-empty">完成并批改套卷后，这里将显示得分率趋势折线。</div>';
+    var bySub = {};
+    asc.forEach(function (x) { (bySub[x.a.subject] = bySub[x.a.subject] || []).push(x); });
+    var sids = Object.keys(bySub);
+    var maxN = Math.max.apply(null, sids.map(function (s) { return bySub[s].length; }));
+    var W = 420, H = 190, L = 38, R = 16, T = 18, B = 28, iw = W - L - R, ih = H - T - B;
+    var X = function (i) { return maxN === 1 ? L + iw / 2 : L + iw * i / (maxN - 1); };
+    var Y = function (v) { return T + ih * (1 - v); };
+    var legend = sids.map(function (s) {
+      var arr = bySub[s];
+      return '<span class="lg-item"><i style="background:' + (COLORS[s] || '#888') + '"></i>' + esc(SUBJECT_NAMES[s] || s) + ' ' + Math.round(arr[arr.length - 1].sm.rate * 100) + '%</span>';
+    }).join('');
+    var svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (g) {
+      svg += '<line x1="' + L + '" y1="' + Y(g) + '" x2="' + (W - R) + '" y2="' + Y(g) + '" stroke="#ECE4D2" stroke-width="1"' + (g > 0 && g < 1 ? ' stroke-dasharray="3 3"' : '') + '/>' +
+        '<text x="' + (L - 5) + '" y="' + (Y(g) + 3.5) + '" text-anchor="end" font-size="9.5" fill="#8A8172">' + Math.round(g * 100) + '%</text>';
+    });
+    for (var xi = 0; xi < maxN; xi++) svg += '<text x="' + X(xi) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="9.5" fill="#8A8172">#' + (xi + 1) + '</text>';
+    sids.forEach(function (sid) {
+      var arr = bySub[sid], col = COLORS[sid] || '#888';
+      var pts = arr.map(function (x, i) { return [X(i), Y(x.sm.rate)]; });
+      if (pts.length > 1) {
+        svg += '<polyline fill="none" stroke="' + col + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="' + pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>';
+      }
+      arr.forEach(function (x, i) {
+        svg += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="4.5" fill="' + col + '" stroke="#FFFDF7" stroke-width="1.6"/>' +
+          '<text x="' + pts[i][0].toFixed(1) + '" y="' + (pts[i][1] - 8).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4A4438">' + Math.round(x.sm.rate * 100) + '%</text>' +
+          '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="14" fill="transparent" data-att="' + esc(x.a.id) + '" style="cursor:pointer"/>';
+      });
+    });
+    svg += '</svg>';
+    return '<div class="chart-legend">' + legend + '</div><div class="chart-wrap">' + svg + '</div><p class="view-note" style="margin-top:4px">点击折线圆点可直达该套卷逐题复盘</p>';
+  }
+  function buildAppSubjectBars(attemptsList, targets) {
+    var bySub = {};
+    attemptsList.forEach(function (a) {
+      var sm = summarizeAttempt(a);
+      if (sm.graded > 0 && sm.rate != null) (bySub[a.subject] = bySub[a.subject] || []).push(sm);
+    });
+    var sids = Object.keys(bySub);
+    if (!sids.length) return '';
+    var rowH = 44, W = 400, L = 74, R = 48, iw = W - L - R, H = sids.length * rowH + 22;
+    var svg = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '">';
+    sids.forEach(function (sid, ri) {
+      var arr = bySub[sid], latest = arr[0], avg = arr.reduce(function (s, x) { return s + x.rate; }, 0) / arr.length;
+      var y = 6 + ri * rowH, full = FULL_SCORES[sid] || 100, tgt = targets && targets[sid];
+      var tgtX = (tgt != null && tgt !== '' && Number(tgt) > 0) ? (L + iw * Math.min(1, Number(tgt) / full)) : null;
+      svg += '<text x="' + (L - 6) + '" y="' + (y + 18) + '" text-anchor="end" font-size="11" font-weight="700" fill="#4A4438">' + esc(SUBJECT_NAMES[sid] || sid) + '</text>' +
+        '<rect x="' + L + '" y="' + (y + 4) + '" width="' + iw + '" height="9" rx="4.5" fill="#EFE9D8"/>' +
+        '<rect x="' + L + '" y="' + (y + 4) + '" width="' + Math.max(4, iw * latest.rate) + '" height="9" rx="4.5" fill="#A8342A"/>' +
+        '<text x="' + (W - 4) + '" y="' + (y + 12) + '" text-anchor="end" font-size="10" font-weight="700" fill="#A8342A">' + Math.round(latest.rate * 100) + '%</text>' +
+        '<rect x="' + L + '" y="' + (y + 17) + '" width="' + iw + '" height="9" rx="4.5" fill="#EFE9D8"/>' +
+        '<rect x="' + L + '" y="' + (y + 17) + '" width="' + Math.max(4, iw * avg) + '" height="9" rx="4.5" fill="#5E738D"/>' +
+        '<text x="' + (W - 4) + '" y="' + (y + 25) + '" text-anchor="end" font-size="10" fill="#5E738D">' + Math.round(avg * 100) + '%</text>' +
+        (tgtX ? '<line x1="' + tgtX.toFixed(1) + '" y1="' + (y + 1) + '" x2="' + tgtX.toFixed(1) + '" y2="' + (y + 29) + '" stroke="#17161A" stroke-width="1.5" stroke-dasharray="2.5 2"/>' : '');
+    });
+    svg += '</svg>';
+    return '<h2 class="sec-title">各科最近 vs 均分对比</h2><div class="card"><div class="chart-legend"><span class="lg-item"><i style="background:#A8342A"></i>最近一套</span><span class="lg-item"><i style="background:#5E738D"></i>历史均分</span></div><div class="chart-wrap">' + svg + '</div></div>';
   }
   function renderAnalytics(body) {
-    var list = paperAttempts();
+    var all = paperAttempts();
+    var subCounts = {};
+    all.forEach(function (a) { subCounts[a.subject] = (subCounts[a.subject] || 0) + 1; });
+    var subjects = Object.keys(subCounts);
+    if (anaSubject !== 'all' && !subCounts[anaSubject]) anaSubject = 'all';
+    var list = anaSubject === 'all' ? all : all.filter(function (a) { return a.subject === anaSubject; });
     var rates = list.map(function (a) { return summarizeAttempt(a).rate; }).filter(function (r) { return r != null; });
     var avg = rates.length ? Math.round(rates.reduce(function (a, b) { return a + b; }, 0) / rates.length * 100) : null;
     var gradedQ = 0;
     list.forEach(function (a) { gradedQ += summarizeAttempt(a).graded; });
-    var html = '<div class="card stats-strip">' +
+    var chips = '<div class="filter-chips">' +
+      '<button type="button" class="f-chip' + (anaSubject === 'all' ? ' on' : '') + '" data-ana-s="all">全部 ' + all.length + '</button>' +
+      subjects.map(function (s) {
+        return '<button type="button" class="f-chip' + (anaSubject === s ? ' on' : '') + '" data-ana-s="' + esc(s) + '">' + esc(SUBJECT_NAMES[s] || s) + ' ' + subCounts[s] + '</button>';
+      }).join('') + '</div>';
+    var html = chips + '<div class="card stats-strip">' +
       '<div class="stat"><b>' + list.length + '</b><span>套卷 / 模考</span></div>' +
       '<div class="stat"><b>' + (avg == null ? '--' : avg + '%') + '</b><span>平均得分率</span></div>' +
       '<div class="stat"><b>' + gradedQ + '</b><span>已批改题数</span></div></div>';
+    html += '<h2 class="sec-title">得分率走势</h2><div class="card">' + buildAppLineChart(list) + '</div>';
+    html += '<div id="anaBarMount"></div>';
     html += '<h2 class="sec-title">目标差距（最近一套折算）</h2><div class="card" id="gapCard"><div class="today-empty">正在加载目标…</div></div>';
-    html += '<h2 class="sec-title">成绩明细</h2><div class="card">' + (list.length ? list.map(function (a) {
+    html += '<h2 class="sec-title">成绩明细（点选进入做题页式复盘）</h2><div class="card">' + (list.length ? list.map(function (a) {
       var sm = summarizeAttempt(a);
       var rate = sm.rate == null ? '待批改' : Math.round(sm.rate * 100) + '%';
       var cls = sm.rate == null ? 'mid' : sm.rate >= 0.8 ? 'good' : sm.rate >= 0.5 ? 'mid' : 'low';
       return '<div class="recent-row"' + (a.id ? ' data-att="' + esc(a.id) + '"' : '') + '><span class="recent-title">' + esc(attemptTitle(a)) + '</span><span class="recent-rate ' + cls + '">' + rate + '</span><span class="recent-date">' + esc(attemptDate(a)) + '</span></div>';
     }).join('') : '<div class="today-empty">还没有套卷或模考成绩。</div>') + '</div>';
     body.innerHTML = html;
+    $$('[data-ana-s]', body).forEach(function (b) {
+      b.addEventListener('click', function () { anaSubject = b.dataset.anaS; renderAnalytics(body); });
+    });
     AtlasUser.load('goals', { targets: {} }).then(function (g) {
       var targets = (g && g.targets) || {};
+      var barMount = document.getElementById('anaBarMount');
+      if (barMount) barMount.innerHTML = buildAppSubjectBars(list, targets);
       var latest = {};
       list.forEach(function (a) { if (!latest[a.subject]) latest[a.subject] = a; });
       var sids = Object.keys(latest);
@@ -734,7 +935,7 @@ async function clearPaperRecordsApp(qids) {
     }).catch(function () { var c = document.getElementById('gapCard'); if (c) c.innerHTML = '<div class="today-empty">目标加载失败。</div>'; });
   }
 
-  /* ---------- 做题详情：点最近成绩/成绩明细进入 ---------- */
+  /* ---------- 做题详情（App 做题页式套卷复盘 + 看图灯箱 + 六维雷达） ---------- */
   var attemptDetailId = '';
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-att]');
@@ -742,13 +943,23 @@ async function clearPaperRecordsApp(qids) {
     attemptDetailId = t.dataset.att;
     openSub('attemptDetail');
   });
-  subRenderers.attemptDetail = { title: '做题详情', render: function (body) { renderAttemptDetail(body); } };
+  window.__atlasOpenAttempt = function (id) {
+    if (!id) { openSub('analytics'); return; }
+    attemptDetailId = id;
+    openSub('attemptDetail');
+  };
+  subRenderers.attemptDetail = { title: '套卷复盘', render: function (body) { renderAttemptDetail(body); } };
   function attemptFullTime(a) {
     var d = new Date(a.createdAt || a.time || 0);
     if (isNaN(d)) return '';
     return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   function cleanText(x) { var t = String(x == null ? '' : x); return window.AtlasPlain ? window.AtlasPlain.clean(t) : t; }
+  function figureUrlApp(f) {
+    var src = typeof f === 'string' ? f : (f && f.src) || '';
+    if (!src) return '';
+    return src.indexOf('.') >= 0 ? 'assets/figs/' + src : 'assets/figs/' + src + '.svg';
+  }
   function renderAttemptDetail(body) {
     var id = attemptDetailId;
     body.innerHTML = '<div class="sub-loading">正在加载详情…</div>';
@@ -759,152 +970,265 @@ async function clearPaperRecordsApp(qids) {
   }
   function paintAttemptDetail(body, a) {
     if (!a) { body.innerHTML = '<div class="sub-loading">这条成绩找不到了。</div>'; return; }
-    var sm = summarizeAttempt(a);
-    var qs = a.questions || [];
-    var score = 0, max = 0;
-    qs.forEach(function (q) {
-      var r = (a.results || {})[q.id];
-      if (r && r.status === 'graded' && Number(r.maxScore) > 0) { score += Number(r.score); max += Number(r.maxScore); }
-    });
-    var rate = sm.rate == null ? '待批改' : Math.round(sm.rate * 100) + '%';
-    var head = '<div class="card"><div class="row-title">' + esc(attemptTitle(a)) + '</div>' +
-      '<div class="row-meta">' + esc(attemptFullTime(a)) + ' · 共 ' + qs.length + ' 题 · 已批改 ' + sm.graded + ' 题</div>' +
-      '<div class="qd-score"><b>' + rate + '</b><span>' + (max > 0 ? '得分 ' + (Math.round(score * 10) / 10) + ' / ' + (Math.round(max * 10) / 10) + ' 分' : '等待 AI 批改') + '</span></div>' +
-      '<div class="row-actions"><button type="button" class="btn-sub" id="qdAnalysisBtn">AI 教学分析</button></div>' +
-      '<div class="qd-analysis" id="qdAnalysis" hidden></div></div>' +
-      '<div class="card"><div id="qdMastery"></div></div>';
-    body.innerHTML = head + '<div id="qdList">' + qs.map(function (q, idx) {
-      var r = (a.results || {})[q.id];
-      var graded = r && r.status === 'graded';
-      var chip = graded
-        ? '<span class="recent-rate ' + (Number(r.maxScore) > 0 && Number(r.score) >= Number(r.maxScore) ? 'good' : Number(r.score) > 0 ? 'mid' : 'low') + '">' + (Math.round(Number(r.score) * 10) / 10) + ' / ' + (Math.round(Number(r.maxScore) * 10) / 10) + '</span>'
-        : '<span class="recent-rate mid">待批改</span>';
-      return '<div class="card qd-card"><div class="qd-head" data-qd="' + idx + '"><b>第 ' + (idx + 1) + ' 题</b>' +
-        '<span class="qd-kp">' + esc(q.kind || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + '</span>' + chip + '<span class="qd-arrow">▾</span></div>' +
-        '<div class="qd-body" id="qdBody' + idx + '" hidden><div class="sub-loading">加载题目…</div></div></div>';
-    }).join('') + '</div>' +
-    '<div class="card"><div class="row-title">数据管理</div><p class="view-note">重置后这套卷的作答与批改记录会被删除，学情分析、错题统计同步更新，可以干净地二刷；按知识点练习的记录不受影响。删除后不能恢复。</p>' +
-    '<button type="button" class="btn-sub danger" id="qdReset">重置这套（删除记录）</button></div>';
-    if (window.AtlasAssessment) {
-      var mh = document.getElementById('qdMastery');
-      if (mh) { try { window.AtlasAssessment.renderMastery(mh, qs.map(function (q) { return q.subject ? q : Object.assign({}, q, { subject: a.subject }); }), a.results || {}, { subjectAnalytics: true, subject: a.subject }); } catch (e) {} }
-    }
-    var anaBtn = document.getElementById('qdAnalysisBtn');
-    if (anaBtn) anaBtn.addEventListener('click', function () {
-      var box = document.getElementById('qdAnalysis');
-      if (!box) return;
-      box.hidden = false;
-      box.innerHTML = '<div class="sub-loading">正在生成教学分析…</div>';
-      anaBtn.disabled = true;
-      var lines = ['科目：' + (SUBJECT_NAMES[a.subject] || a.subject || '') + '，共 ' + qs.length + ' 题，已批改 ' + sm.graded + ' 题，总得分率 ' + rate + '。'];
-      /* 学科定制：注入本科目侧重点与隔离守卫，服务端按 context.subject 再拼一份（双保险）。 */
-      if (window.AtlasSubjectAnalytics && AtlasSubjectAnalytics.config(a.subject)) { lines.push(AtlasSubjectAnalytics.aiFocus(a.subject)); lines.push(AtlasSubjectAnalytics.guardLine(a.subject)); }
-      qs.forEach(function (q, i) {
-        var r = (a.results || {})[q.id] || {};
-        lines.push('第' + (i + 1) + '题 考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
-      });
-      AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
-        box.innerHTML = '<div class="qd-sec"><span>AI 教学分析</span><p>' + esc(cleanText(r.reply || '')) + '</p></div>';
-        gMath(box);
-      }).catch(function (e) {
-        box.innerHTML = '<div class="sub-loading">分析生成失败：' + esc(e.message || '') + '</div>';
-      }).then(function () { anaBtn.disabled = false; });
-    });
-    var resetBtn = document.getElementById('qdReset');
-    if (resetBtn) resetBtn.addEventListener('click', function () {
-      showConfirm({ title: '重置这套卷', text: '确定删除这套卷的作答与批改记录吗？这套题目的做题记录（做过/错题次数、复盘排期）也会一并清除，可以干净二刷；收藏保留。删除后不能恢复。', okText: '删除重置' }).then(function (yes) {
-        if (!yes) return;
-        AtlasUser.json('/api/attempts', 'DELETE', { ids: [a.id] }).then(async function () {
-          await clearPaperRecordsApp((a.questions || []).map(function (q) { return q.id; }));
-          state.attempts = (state.attempts || []).filter(function (x) { return x.id !== a.id; });
-          toast('已重置，可以二刷了');
-          closeSub();
-        }).catch(function (e) { toast('重置失败：' + (e.message || '')); });
-      });
-    });
-    $$('[data-qd]', body).forEach(function (h) {
-      h.addEventListener('click', function () {
-        var box = document.getElementById('qdBody' + h.dataset.qd);
-        if (box) box.hidden = !box.hidden;
-      });
-    });
+    var rawQs = a.questions || [];
     var subjects = [];
-    qs.forEach(function (q) { if (q.subject && subjects.indexOf(q.subject) < 0) subjects.push(q.subject); });
+    rawQs.forEach(function (q) { if (q.subject && subjects.indexOf(q.subject) < 0) subjects.push(q.subject); });
+    if (a.subject && subjects.indexOf(a.subject) < 0) subjects.push(a.subject);
     Promise.all(subjects.map(function (sj) { return AtlasQuestions.load(sj).catch(function () {}); })).then(function () {
+      if (subCurrent !== 'attemptDetail') return;
       var byId = {};
       ((window.QUESTIONS && window.QUESTIONS.items) || []).forEach(function (it) { byId[it.id] = it; });
-      qs.forEach(function (q, idx) {
-        var box = document.getElementById('qdBody' + idx);
-        if (!box) return;
-        var r = (a.results || {})[q.id] || {};
+      var qs = rawQs.map(function (q) {
         var it = byId[q.id];
-        var isEnglish = ['english', 'english2'].indexOf(q.subject || a.subject || '') >= 0;
-        var html = '';
-        var stemText = (it && it.text) || q.text || '';
-        if (stemText) html += '<div class="qd-sec"><span>题干</span><p>' + esc(cleanText(stemText)) + '</p></div>';
-        var ans = (a.answers || {})[q.id] || {};
-        var sel = Array.isArray(ans.selected) ? ans.selected.filter(Boolean) : [];
-        if (sel.length) html += '<div class="qd-sec"><span>我的选择</span><p>' + esc(sel.join('、')) + '</p></div>';
-        var work = String(ans.work || '').trim();
-        if (work) {
-          var workLabel = '我的作答';
-          if (isEnglish && q.kind === '翻译') workLabel = '我的译文';
-          else if (isEnglish && /作文/.test(q.kind || '')) workLabel = '我的作文';
-          html += '<div class="qd-sec"><span>' + workLabel + '</span><p>' + esc(cleanText(work)) + '</p></div>';
-        }
-        var ansImgs = Array.isArray(ans.images) && ans.images.length ? ans.images : (ans.image ? [ans.image] : []);
-        if (ansImgs.length) html += '<div class="qd-sec"><span>作答照片' + (ansImgs.length > 1 ? '（共 ' + ansImgs.length + ' 页）' : '') + '</span>' + ansImgs.map(function (u, i) { return (ansImgs.length > 1 ? '<p class="qd-pagelabel">第 ' + (i + 1) + ' 页</p>' : '') + '<img class="qd-photo" loading="lazy" decoding="async" src="' + u + '" alt="作答照片第 ' + (i + 1) + ' 页">'; }).join('') + '</div>';
-        if (r.level) html += '<div class="qd-sec"><span>等级</span><p>' + esc(r.level) + '</p></div>';
-        if (r.comments) html += '<div class="qd-sec"><span>AI 总评</span><p>' + esc(cleanText(r.comments)) + '</p></div>';
-        if (Array.isArray(r.breakdown) && r.breakdown.length) {
-          html += '<div class="qd-sec"><span>得分点</span>' + r.breakdown.map(function (b) {
-            return '<div class="bd-row"><span>' + esc(b.point || '') + '</span><b>' +
-              (b.score == null ? '' : Math.round(Number(b.score) * 10) / 10) + (b.max == null ? '' : ' / ' + Math.round(Number(b.max) * 10) / 10) + '</b></div>' +
-              (b.comment ? '<p class="bd-comment">' + esc(cleanText(b.comment)) + '</p>' : '');
-          }).join('') + '</div>';
-        }
-        if (r.dimensions && Object.keys(r.dimensions).length) {
-          html += '<div class="qd-sec"><span>维度评分</span><p>' + Object.keys(r.dimensions).map(function (k) {
-            var v = r.dimensions[k];
-            return esc(k) + ' ' + (typeof v === 'object' ? esc(v.score != null ? v.score : JSON.stringify(v)) : esc(v));
-          }).join(' · ') + '</p></div>';
-        }
-        if (r.missing) html += '<div class="qd-sec"><span>缺失要点</span><p>' + esc(cleanText(r.missing)) + '</p></div>';
-        if (r.suggestions) html += '<div class="qd-sec"><span>改进建议</span><p>' + esc(cleanText(r.suggestions)) + '</p></div>';
-        if (isEnglish && Array.isArray(r.grammar) && r.grammar.length) html += '<div class="qd-sec"><span>语法与表达</span>' + r.grammar.map(function (g) {
-          if (typeof g === 'string') return '<p>' + esc(cleanText(g)) + '</p>';
-          return '<p>' + esc(cleanText((g.original || '') + (g.corrected ? ' → ' + g.corrected : '') + (g.reason ? '（' + g.reason + '）' : ''))) + '</p>';
-        }).join('') + '</div>';
-        if (isEnglish && Array.isArray(r.upgrades) && r.upgrades.length) html += '<div class="qd-sec"><span>句子升级</span>' + r.upgrades.map(function (u) {
-          if (typeof u === 'string') return '<p>' + esc(cleanText(u)) + '</p>';
-          return '<p>' + esc(cleanText((u.original || '') + (u.upgraded ? ' → ' + u.upgraded : '') + (u.note ? '（' + u.note + '）' : ''))) + '</p>';
-        }).join('') + '</div>';
-        if (r.revised) html += '<div class="qd-sec"><span>' + (isEnglish ? (q.kind === '翻译' ? '参考译文' : '修改稿') : '订正要点') + '</span><p>' + esc(cleanText(r.revised)) + '</p></div>';
-        var refAns = (it && it.answer) || q.answer || '';
-        if (refAns) html += '<div class="qd-sec"><span>参考答案</span><p>' + esc(cleanText(refAns)) + '</p></div>';
-        var steps = (it && it.steps && it.steps.length) ? it.steps : (Array.isArray(q.steps) ? q.steps : []);
-        if (steps.length) html += '<div class="qd-sec"><span>解析</span>' + steps.map(function (st) { return '<p>' + esc(cleanText(st)) + '</p>'; }).join('') + '</div>';
-        if (r.deepExplain) html += '<div class="qd-sec"><span>AI 深度解析（强模型）</span><p>' + esc(cleanText(r.deepExplain)) + '</p></div>';
-        html += '<div class="qd-actions"><button type="button" class="btn-sub" data-mark-fav="' + q.id + '">☆ 收藏</button><button type="button" class="btn-sub" data-mark-wb="' + q.id + '">＋ 加入错题本</button>' +
-          (r.status === 'graded' ? '<button type="button" class="btn-sub" data-explain="' + q.id + '" data-explain-idx="' + idx + '">' + (r.deepExplain ? '重新生成深度解析' : 'AI 深度解析') + '</button>' : '') + '</div>' +
-          '<div class="qd-deep" id="qdDeep' + idx + '" hidden></div>';
-        box.innerHTML = html || '<div class="sub-loading">这道题暂无更多详情。</div>';
-        $$('[data-explain]', box).forEach(function (b) {
-          b.addEventListener('click', function () {
-            var dbox = document.getElementById('qdDeep' + b.dataset.explainIdx);
-            if (!dbox) return;
-            dbox.hidden = false; dbox.innerHTML = '<div class="sub-loading">强模型正在生成深度解析，稍等…</div>';
-            b.disabled = true;
-            AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/explain', 'POST', { questionId: b.dataset.explain, force: true }).then(function (out) {
-              dbox.innerHTML = '<div class="qd-sec"><span>AI 深度解析（强模型）</span><p>' + esc(cleanText(out.deepExplain || '')) + '</p></div>';
-              gMath(dbox);
-              b.textContent = '重新生成深度解析';
-            }).catch(function (e) { dbox.innerHTML = '<div class="sub-loading">生成失败：' + esc(e.message || '') + '</div>'; }).then(function () { b.disabled = false; });
-          });
-        });
-        if (window.AtlasMarks) window.AtlasMarks.wire(document.getElementById('subBody'));
-        if (window.AtlasKatex) AtlasKatex.render(box);
+        return it ? Object.assign({}, it, q, {
+          subject: q.subject || it.subject || a.subject || '',
+          text: it.text || q.text || '',
+          passage: it.passage || q.passage || '',
+          figures: (it.figures && it.figures.length) ? it.figures : (q.figures || []),
+          answer: it.answer || q.answer || '',
+          steps: (it.steps && it.steps.length) ? it.steps : (q.steps || []),
+          pageImage: it.pageImage || q.pageImage || ''
+        }) : Object.assign({ subject: a.subject || '' }, q);
       });
+      var SA = window.AtlasSubjectAnalytics || null;
+      var colOk = function (col) { return !SA || SA.columnAllowed(a.subject, col); };
+      var sumScore = 0, sumMax = 0, sumGraded = 0, cFull = 0, cPart = 0, cZero = 0, cPend = 0;
+      function qRate(r) { return r && r.status === 'graded' && Number(r.maxScore) > 0 ? Number(r.score) / Number(r.maxScore) : null; }
+      function qCls(rt, status) {
+        if (status === 'failed') return 'sc-fail';
+        if (rt == null) return 'sc-none';
+        return rt >= 1 ? 'sc-full' : rt >= 0.8 ? 'sc-full' : rt > 0 ? 'sc-mid' : 'sc-low';
+      }
+      qs.forEach(function (q) {
+        var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
+        if (rr.status === 'graded' && Number(rr.maxScore) > 0) {
+          sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore);
+          if (rt >= 1) cFull++; else if (rt > 0) cPart++; else cZero++;
+        } else cPend++;
+      });
+      var sumRate = sumMax > 0 ? sumScore / sumMax : null;
+      var firstWrong = qs.findIndex(function (q) {
+        var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
+        return rr.status === 'failed' || (rt != null && rt < 1);
+      });
+      var rv = { view: 'focus', flt: 'all', idx: firstWrong >= 0 ? firstWrong : 0, analysisReply: null };
+      function matchFlt(i) {
+        var q = qs[i], rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
+        if (rv.flt === 'wrong') return rr.status === 'failed' || (rt != null && rt < 1);
+        if (rv.flt === 'full') return rt != null && rt >= 1;
+        if (rv.flt === 'pending') return rr.status === 'failed' || rt == null;
+        return true;
+      }
+      function fltIndices() {
+        var out = [];
+        for (var i = 0; i < qs.length; i++) if (matchFlt(i)) out.push(i);
+        return out;
+      }
+      function paintShell() {
+        var indices = fltIndices();
+        if (indices.length && indices.indexOf(rv.idx) < 0) rv.idx = indices[0];
+        var rVal = sumRate == null ? 0 : Math.max(0, Math.min(1, sumRate));
+        var circ = 2 * Math.PI * 32, dash = (circ * rVal).toFixed(1), tot = Math.max(1, qs.length);
+        var donut = '<svg class="pr-donut" viewBox="0 0 80 80" width="76" height="76">' +
+          '<circle cx="40" cy="40" r="32" fill="none" stroke="#EFE9D8" stroke-width="8"/>' +
+          '<circle cx="40" cy="40" r="32" fill="none" stroke="' + (rVal >= 0.8 ? '#3E7A4E' : rVal >= 0.5 ? '#B8860B' : '#A8342A') + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + dash + ' ' + circ.toFixed(1) + '" transform="rotate(-90 40 40)"/>' +
+          '<text x="40" y="44" text-anchor="middle" font-size="16" font-weight="700" fill="#17161A">' + (sumRate == null ? '待批' : Math.round(sumRate * 100) + '%') + '</text></svg>';
+        var topCard = '<div class="card"><div class="pr-ov-card">' + donut +
+          '<div style="flex:1;min-width:0"><div class="row-title">' + esc(attemptTitle(a)) + '</div>' +
+          '<div class="row-meta">' + esc(attemptFullTime(a)) + ' · ' + (sumMax > 0 ? (Math.round(sumScore * 10) / 10) + ' / ' + (Math.round(sumMax * 10) / 10) + ' 分' : '等待 AI 批改') + ' · 已批 ' + sumGraded + '/' + qs.length + ' 题</div>' +
+          '<div class="pr-dist-pillbar"><i style="width:' + (cFull / tot * 100).toFixed(1) + '%;background:#3E7A4E"></i><i style="width:' + (cPart / tot * 100).toFixed(1) + '%;background:#D9A62E"></i><i style="width:' + (cZero / tot * 100).toFixed(1) + '%;background:#C0453E"></i><i style="width:' + (cPend / tot * 100).toFixed(1) + '%;background:#D6CEBC"></i></div>' +
+          '<div class="pr-dist-legend"><span><i style="background:#3E7A4E"></i>满分 ' + cFull + '</span><span><i style="background:#D9A62E"></i>部分 ' + cPart + '</span><span><i style="background:#C0453E"></i>零分 ' + cZero + '</span><span><i style="background:#D6CEBC"></i>待批 ' + cPend + '</span></div></div></div></div>';
+        var modeTabs = '<div class="qd-mode-tabs">' +
+          '<button type="button" data-qdv="focus" class="' + (rv.view === 'focus' ? 'on' : '') + '">逐题精看</button>' +
+          '<button type="button" data-qdv="overview" class="' + (rv.view === 'overview' ? 'on' : '') + '">总览雷达与 AI 分析</button></div>';
+
+        if (rv.view === 'overview') {
+          body.innerHTML = topCard + modeTabs +
+            '<div id="qdMastery"></div>' +
+            '<div class="card"><div class="row-title">AI 教学分析</div>' +
+            '<div class="row-actions"><button type="button" class="btn-sub" id="qdAnalysisBtn">' + (rv.analysisReply ? '重新生成 AI 教学分析' : '生成 AI 教学分析') + '</button></div>' +
+            '<div class="qd-analysis" id="qdAnalysis"' + (rv.analysisReply ? '' : ' hidden') + '>' + (rv.analysisReply ? '<div class="qd-sec"><span>AI 教学分析</span><p>' + fmtApp(cleanText(rv.analysisReply)) + '</p></div>' : '') + '</div></div>' +
+            '<div class="card"><div class="row-title">数据管理</div><p class="view-note">重置后这套卷的作答与批改记录会被删除，学情分析、错题统计同步更新，可以干净地二刷；收藏保留。</p>' +
+            '<button type="button" class="btn-sub danger" id="qdReset">重置这套（删除记录）</button></div>';
+          if (window.AtlasAssessment) {
+            var mh = document.getElementById('qdMastery');
+            if (mh) {
+              try { window.AtlasAssessment.renderMastery(mh, qs.map(function (q) { return q.subject ? q : Object.assign({}, q, { subject: a.subject }); }), a.results || {}, { subjectAnalytics: true, subject: a.subject, inline: true }); } catch (e) {}
+              if (window.AtlasKatex) AtlasKatex.render(mh);
+            }
+          }
+          var anaBtn = document.getElementById('qdAnalysisBtn');
+          if (anaBtn) anaBtn.addEventListener('click', function () {
+            var box = document.getElementById('qdAnalysis');
+            if (!box) return;
+            box.hidden = false; box.innerHTML = '<div class="sub-loading">正在生成教学分析…</div>';
+            anaBtn.disabled = true;
+            var lines = ['科目：' + (SUBJECT_NAMES[a.subject] || a.subject || '') + '，共 ' + qs.length + ' 题，已批改 ' + sumGraded + ' 题。'];
+            if (SA && SA.config(a.subject)) { lines.push(SA.aiFocus(a.subject)); lines.push(SA.guardLine(a.subject)); }
+            qs.forEach(function (q, i) {
+              var r = (a.results || {})[q.id] || {};
+              lines.push('第' + (i + 1) + '题 考点：' + (q.kpName || q.kp || '未知') + '，题型：' + (q.kind || '') + '，' + (r.status === 'graded' ? ('得分 ' + r.score + '/' + r.maxScore + (r.level ? '，等级 ' + r.level : '') + (r.missing ? '，缺失要点：' + r.missing : '')) : '未批改'));
+            });
+            AtlasUser.json('/api/coach', 'POST', { context: { source: 'attempt-analysis', attemptId: a.id, subject: a.subject }, messages: [{ role: 'user', content: lines.join('\n') }] }).then(function (r) {
+              rv.analysisReply = r.reply || '';
+              box.innerHTML = '<div class="qd-sec"><span>AI 教学分析</span><p>' + fmtApp(cleanText(rv.analysisReply)) + '</p></div>';
+              gMath(box);
+              anaBtn.textContent = '重新生成 AI 教学分析';
+            }).catch(function (e) { box.innerHTML = '<div class="sub-loading">分析生成失败：' + esc(e.message || '') + '</div>'; })
+              .then(function () { anaBtn.disabled = false; });
+          });
+          var resetBtn = document.getElementById('qdReset');
+          if (resetBtn) resetBtn.addEventListener('click', function () {
+            showConfirm({ title: '重置这套卷', text: '确定删除这套卷的作答与批改记录吗？这套题目的做题记录与复盘排期也会一并清除，可以干净二刷；收藏保留。', okText: '删除重置', danger: true }).then(function (yes) {
+              if (!yes) return;
+              AtlasUser.json('/api/attempts', 'DELETE', { ids: [a.id] }).then(async function () {
+                await clearPaperRecordsApp((a.questions || []).map(function (q) { return q.id; }));
+                state.attempts = (state.attempts || []).filter(function (x) { return x.id !== a.id; });
+                toast('已重置，可以二刷了');
+                closeSub();
+              }).catch(function (e) { toast('重置失败：' + (e.message || '')); });
+            });
+          });
+        } else {
+          var fltChips = '<div class="filter-chips">' +
+            [['all', '全部 ' + qs.length], ['wrong', '丢分 ' + (cPart + cZero)], ['full', '满分 ' + cFull], ['pending', '待批 ' + cPend]].map(function (f) {
+              return '<button type="button" class="f-chip' + (rv.flt === f[0] ? ' on' : '') + '" data-qdf="' + f[0] + '">' + f[1] + '</button>';
+            }).join('') + '</div>';
+          var qstrip = '<div class="qd-qstrip">' + (indices.length ? indices.map(function (qi) {
+            var qq = qs[qi], rr = (a.results || {})[qq.id] || {}, qrt = qRate(rr), cls = qCls(qrt, rr.status);
+            return '<button type="button" class="qd-cell ' + cls + (qi === rv.idx ? ' cur' : '') + '" data-qdi="' + qi + '">' + (qi + 1) + '</button>';
+          }).join('') : '<span class="row-meta">当前筛选无题目</span>') + '</div>';
+
+          var cardHtml = '';
+          if (indices.length && qs[rv.idx]) {
+            var q = qs[rv.idx], r = (a.results || {})[q.id] || {}, ans = (a.answers || {})[q.id] || {};
+            var isEnglish = ['english', 'english2'].indexOf(q.subject || a.subject || '') >= 0;
+            var parts = parseQPartsApp(q.text), stdLetters = ansLettersApp(q);
+            var picked = Array.isArray(ans.selected) ? ans.selected.filter(Boolean).map(function (s) { return String(s).toUpperCase(); }) : [];
+            var figs = (q.figures || []).map(figureUrlApp).filter(Boolean);
+            var ansImgs = Array.isArray(ans.images) && ans.images.length ? ans.images : (ans.image ? [ans.image] : []);
+            var graded = r.status === 'graded', rt = qRate(r), scCls = qCls(rt, r.status);
+            var h = '<div class="card"><div class="qd-head" style="cursor:default"><b>第 ' + (rv.idx + 1) + ' / ' + qs.length + ' 题</b>' +
+              '<span class="qd-kp">' + esc(q.kind || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + '</span>' +
+              '<span class="ad-score ' + scCls + '">' + (graded ? (Math.round(Number(r.score) * 10) / 10) + '/' + (Math.round(Number(r.maxScore) * 10) / 10) : r.status === 'failed' ? '失败' : '待批') + '</span></div>';
+            if (q.pageImage) h += '<div class="row-actions" style="margin-bottom:8px"><button type="button" class="btn-sub" id="qdPageImg">原题整页图（放大看）</button></div>';
+            if (q.passage && q.passage.trim()) h += '<div class="qd-passage">' + passageAppHTML(q.passage, q.kind === '完形', isEnglish) + '</div>';
+            if (figs.length) h += '<div class="qd-figs">' + figs.map(function (u, fi) { return '<button type="button" class="qd-fig-btn" data-qd-fig="' + fi + '"><img src="' + esc(u) + '" alt="题图" onerror="this.parentElement.remove()"><span>放大配图</span></button>'; }).join('') + '</div>';
+            if (parts.stem.length) h += '<div class="qd-stem">' + parts.stem.map(function (ln) { return '<p>' + inlineApp(ln) + '</p>'; }).join('') + '</div>';
+            if (parts.opts.length) {
+              h += '<div class="qd-opts">' + parts.opts.map(function (o) {
+                var isStd = stdLetters.indexOf(o.l) >= 0, isMine = picked.indexOf(o.l) >= 0, cL = ['qd-opt'];
+                if (isMine && isStd) cL.push('opt-picked-ok');
+                else if (isMine && stdLetters && !isStd) cL.push('opt-wrong');
+                else if (isStd) cL.push('opt-correct');
+                var tags = (isStd ? '<span class="ot-tag ans">正确答案</span>' : '') + (isMine ? '<span class="ot-tag ' + (isStd || !stdLetters ? 'mine-ok' : 'mine-bad') + '">我的选择</span>' : '');
+                return '<div class="' + cL.join(' ') + '"><span class="ol">' + esc(o.l) + '</span><span class="ot">' + inlineApp(o.t) + tags + '</span></div>';
+              }).join('') + '</div>';
+            }
+            if (picked.length && !parts.opts.length) h += '<div class="qd-sec"><span>我的选择</span><p>' + esc(picked.join('、')) + '</p></div>';
+            var work = String(ans.work || '').trim();
+            if (work) {
+              var wl = (isEnglish && q.kind === '翻译') ? '我的译文' : (isEnglish && /作文/.test(q.kind || '')) ? '我的作文' : '我的作答';
+              h += '<div class="qd-sec"><span>' + wl + '</span><p>' + (q.kind === '填空题' ? work.split(/[；;]/).map(smartToTexApp).join('；') : esc(cleanText(work))) + '</p></div>';
+            }
+            if (ansImgs.length) {
+              h += '<div class="qd-sec"><span>作答照片（点击放大/旋转 · 共 ' + ansImgs.length + ' 页）</span><div class="qd-photos-grid">' +
+                ansImgs.map(function (u, pi) { return '<button type="button" class="qd-photo-btn" data-qd-photo="' + pi + '"><img loading="lazy" src="' + esc(u) + '" alt="第' + (pi + 1) + '页"><span>第 ' + (pi + 1) + ' 页</span></button>'; }).join('') + '</div></div>';
+            }
+            if (r.status === 'failed') h += '<div class="row-actions"><button type="button" class="btn-sub danger" id="qdRegradeBtn">批改失败 · 重新批改</button></div>';
+            if (r.level) h += '<div class="qd-sec"><span>等级</span><p>' + esc(r.level) + '</p></div>';
+            if (r.comments) h += '<div class="qd-sec"><span>AI 总评</span><p>' + fmtApp(cleanText(r.comments)) + '</p></div>';
+            if (Array.isArray(r.breakdown) && r.breakdown.length) {
+              h += '<div class="qd-sec"><span>得分点</span>' + r.breakdown.map(function (b) {
+                var bp = (b.max != null && Number(b.max) > 0 && b.score != null) ? Math.max(0, Math.min(100, Math.round(Number(b.score) / Number(b.max) * 100))) : 0;
+                return '<div class="bd-row"><span>' + esc(b.point || '') + '</span><span class="bd-track"><i style="width:' + bp + '%"></i></span><b>' +
+                  (b.score == null ? '' : Math.round(Number(b.score) * 10) / 10) + (b.max == null ? '' : ' / ' + Math.round(Number(b.max) * 10) / 10) + '</b></div>' +
+                  (b.comment ? '<p class="bd-comment">' + fmtApp(cleanText(b.comment)) + '</p>' : '');
+              }).join('') + '</div>';
+            }
+            if (r.dimensions && Object.keys(r.dimensions).length) {
+              h += '<div class="qd-sec"><span>维度评分</span><p>' + Object.keys(r.dimensions).map(function (k) {
+                var v = r.dimensions[k];
+                return esc(k) + ' ' + (typeof v === 'object' ? esc(v.score != null ? v.score : JSON.stringify(v)) : esc(v));
+              }).join(' · ') + '</p></div>';
+            }
+            if (r.missing) h += '<div class="qd-sec"><span>缺失要点</span><p>' + fmtApp(cleanText(r.missing)) + '</p></div>';
+            if (r.suggestions) h += '<div class="qd-sec"><span>改进建议</span><p>' + fmtApp(cleanText(r.suggestions)) + '</p></div>';
+            if (isEnglish && colOk('语法与表达') && Array.isArray(r.grammar) && r.grammar.length) h += '<div class="qd-sec"><span>语法与表达</span>' + r.grammar.map(function (g) {
+              if (typeof g === 'string') return '<p>' + esc(cleanText(g)) + '</p>';
+              return '<p>' + esc(cleanText((g.original || '') + (g.corrected ? ' → ' + g.corrected : '') + (g.reason ? '（' + g.reason + '）' : ''))) + '</p>';
+            }).join('') + '</div>';
+            if (isEnglish && colOk('句子升级') && Array.isArray(r.upgrades) && r.upgrades.length) h += '<div class="qd-sec"><span>句子升级</span>' + r.upgrades.map(function (u) {
+              if (typeof u === 'string') return '<p>' + esc(cleanText(u)) + '</p>';
+              return '<p>' + esc(cleanText((u.original || '') + (u.upgraded ? ' → ' + u.upgraded : '') + (u.note ? '（' + u.note + '）' : ''))) + '</p>';
+            }).join('') + '</div>';
+            if (r.revised) h += '<div class="qd-sec"><span>' + (isEnglish ? (q.kind === '翻译' ? '参考译文' : '修改稿') : '订正要点') + '</span><p>' + fmtApp(cleanText(r.revised)) + '</p></div>';
+            if (q.answer) h += '<div class="qd-sec"><span>参考答案</span><p>' + fmtApp(q.answer) + '</p></div>';
+            if (q.steps && q.steps.length) h += '<div class="qd-sec"><span>完整解析</span><ol style="padding-left:18px;margin:4px 0">' + q.steps.map(function (st) { return '<li style="margin:4px 0">' + fmtApp(st) + '</li>'; }).join('') + '</ol></div>';
+            if (r.deepExplain) h += '<div class="qd-sec"><span>AI 深度解析（强模型）</span><p>' + fmtApp(cleanText(r.deepExplain)) + '</p></div>';
+            h += '<div class="qd-actions"><button type="button" class="btn-sub" data-mark-fav="' + esc(q.id) + '">☆ 收藏</button><button type="button" class="btn-sub" data-mark-wb="' + esc(q.id) + '">＋ 加入错题本</button>' +
+              (graded ? '<button type="button" class="btn-sub" id="qdDeepBtn">' + (r.deepExplain ? '重新生成深度解析' : 'AI 深度解析') + '</button>' : '') + '</div>' +
+              '<div class="qd-deep" id="qdDeepBox" hidden></div>';
+            var pos = indices.indexOf(rv.idx);
+            h += '<div class="qd-nav"><button type="button" class="btn-sub" id="qdPrev"' + (pos > 0 ? '' : ' disabled') + '>← 上一题</button>' +
+              '<button type="button" class="btn-sub" id="qdNext"' + (pos >= 0 && pos < indices.length - 1 ? '' : ' disabled') + '>下一题 →</button></div></div>';
+            cardHtml = h;
+          }
+          body.innerHTML = topCard + modeTabs + fltChips + qstrip + cardHtml;
+
+          $$('[data-qdf]', body).forEach(function (b) { b.addEventListener('click', function () { rv.flt = b.dataset.qdf; paintShell(); }); });
+          $$('[data-qdi]', body).forEach(function (b) { b.addEventListener('click', function () { rv.idx = Number(b.dataset.qdi); paintShell(); }); });
+          var curQ = indices.length ? qs[rv.idx] : null;
+          if (curQ) {
+            var curFigs = (curQ.figures || []).map(figureUrlApp).filter(Boolean);
+            var curAns = (a.answers || {})[curQ.id] || {};
+            var curImgs = Array.isArray(curAns.images) && curAns.images.length ? curAns.images : (curAns.image ? [curAns.image] : []);
+            $$('[data-qd-fig]', body).forEach(function (b) {
+              b.addEventListener('click', function () {
+                openLightboxApp(curFigs.map(function (u, i) { return { src: u, title: '第 ' + (rv.idx + 1) + ' 题配图 ' + (i + 1) }; }), Number(b.dataset.qdFig));
+              });
+            });
+            $$('[data-qd-photo]', body).forEach(function (b) {
+              b.addEventListener('click', function () {
+                openLightboxApp(curImgs.map(function (u, i) { return { src: u, title: '第 ' + (rv.idx + 1) + ' 题作答第 ' + (i + 1) + ' 页' }; }), Number(b.dataset.qdPhoto));
+              });
+            });
+            var pImgBtn = document.getElementById('qdPageImg');
+            if (pImgBtn && curQ.pageImage) pImgBtn.addEventListener('click', function () { openLightboxApp([{ src: curQ.pageImage, title: '第 ' + (rv.idx + 1) + ' 题原题整页' }], 0); });
+            var rgBtn = document.getElementById('qdRegradeBtn');
+            if (rgBtn) rgBtn.addEventListener('click', function () {
+              rgBtn.disabled = true; rgBtn.textContent = '重批中…';
+              AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/grade', 'POST', { questionId: curQ.id }).then(function () { renderAttemptDetail(body); })
+                .catch(function (e) { toast('重批失败：' + e.message); rgBtn.disabled = false; rgBtn.textContent = '重新批改'; });
+            });
+            var dpBtn = document.getElementById('qdDeepBtn');
+            if (dpBtn) dpBtn.addEventListener('click', function () {
+              var dbox = document.getElementById('qdDeepBox');
+              if (!dbox) return;
+              dbox.hidden = false; dbox.innerHTML = '<div class="sub-loading">强模型正在生成深度解析…</div>';
+              dpBtn.disabled = true;
+              AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/explain', 'POST', { questionId: curQ.id, force: true }).then(function (out) {
+                a.results = a.results || {};
+                a.results[curQ.id] = Object.assign({}, a.results[curQ.id] || {}, { deepExplain: out.deepExplain || '' });
+                dbox.innerHTML = '<div class="qd-sec"><span>AI 深度解析（强模型）</span><p>' + fmtApp(cleanText(out.deepExplain || '')) + '</p></div>';
+                gMath(dbox);
+                dpBtn.textContent = '重新生成深度解析';
+              }).catch(function (e) { dbox.innerHTML = '<div class="sub-loading">生成失败：' + esc(e.message || '') + '</div>'; })
+                .then(function () { dpBtn.disabled = false; });
+            });
+            var posNow = indices.indexOf(rv.idx);
+            var prevB = document.getElementById('qdPrev'), nextB = document.getElementById('qdNext');
+            if (prevB && posNow > 0) prevB.addEventListener('click', function () { rv.idx = indices[posNow - 1]; paintShell(); body.scrollTop = 0; });
+            if (nextB && posNow >= 0 && posNow < indices.length - 1) nextB.addEventListener('click', function () { rv.idx = indices[posNow + 1]; paintShell(); body.scrollTop = 0; });
+            if (window.AtlasMarks) window.AtlasMarks.wire(body);
+            if (window.AtlasKatex) AtlasKatex.render(body);
+          }
+        }
+        $$('[data-qdv]', body).forEach(function (b) {
+          b.addEventListener('click', function () { rv.view = b.dataset.qdv; paintShell(); });
+        });
+      }
+      paintShell();
     });
   }
 
@@ -1167,16 +1491,15 @@ async function clearPaperRecordsApp(qids) {
           return '<button type="button" class="f-chip' + (filter === sid ? ' on' : '') + '" data-wf="' + esc(sid) + '">' + esc(SUBJECT_NAMES[sid] || sid) + ' ' + n + '</button>';
         }).join('') + '</div>';
       body.innerHTML = chips +
-        '<a class="btn-main" href="practice.html?review=1" style="margin-bottom:10px">开始今日复盘（到期错题）</a>' +
-        '<a class="btn-main" href="practice.html?wrongbook=1" style="margin-bottom:10px">刷错题本（全部重练）</a>' +
-        '<a class="btn-sub" href="wrongbook.html" style="display:block;text-align:center;margin-bottom:12px">错题本打印版（可存 PDF）</a>' +
+        '<a class="btn-main" href="practice.html?review=1&amp;app=1" style="margin-bottom:10px">开始今日复盘（到期错题）</a>' +
+        '<a class="btn-main" href="practice.html?wrongbook=1&amp;app=1" style="margin-bottom:12px">刷错题本（全部重练）</a>' +
         '<div class="card">' + (shown.length ? shown.map(function (x, i) {
           var q = x.q;
           return '<div class="list-row"><div class="row-title">' + esc(snippet(q.text, 110)) + '</div>' +
             '<div class="row-meta">' + esc(SUBJECT_NAMES[q.subject] || q.subject || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + (x.r.manual ? ' · 手动加入错题本' : ' · 错 ' + x.r.wrong + ' 次 · 做过 ' + (x.r.seen || 0) + ' 次') + '</div>' +
             '<div class="row-actions"><button type="button" class="btn-sub" data-wrong-toggle="' + i + '">看答案与解析</button> <button type="button" class="btn-sub" data-wrong-remove="' + esc(q.id) + '">移出错题本</button></div>' +
-            '<div class="wrong-detail" id="wd-' + i + '" hidden><b>参考答案：</b>' + esc(q.answer || '暂无') +
-            ((q.steps && q.steps.length) ? '<ol>' + q.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>';
+            '<div class="wrong-detail" id="wd-' + i + '" hidden><b>参考答案：</b>' + fmtApp(q.answer || '暂无') +
+            ((q.steps && q.steps.length) ? '<ol>' + q.steps.map(function (st) { return '<li>' + fmtApp(st) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>';
         }).join('') : '<div class="today-empty">这个分类下暂无错题。</div>') + '</div>';
       $$('[data-wf]', body).forEach(function (b) { b.addEventListener('click', function () { renderWrongbook(body, b.dataset.wf); }); });
       $$('[data-wrong-toggle]', body).forEach(function (b) {
@@ -1205,8 +1528,8 @@ async function clearPaperRecordsApp(qids) {
           return '<div class="list-row"><div class="row-title">' + esc(snippet(q.text, 110)) + '</div>' +
             '<div class="row-meta">' + esc(SUBJECT_NAMES[q.subject] || q.subject || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + '</div>' +
             '<div class="row-actions"><button type="button" class="btn-sub" data-fav-toggle="' + i + '">看答案与解析</button> <button type="button" class="btn-sub" data-mark-fav="' + q.id + '">★ 已收藏</button></div>' +
-            '<div class="wrong-detail" id="fd-' + i + '" hidden><b>参考答案：</b>' + esc(q.answer || '暂无') +
-            ((q.steps && q.steps.length) ? '<ol>' + q.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>';
+            '<div class="wrong-detail" id="fd-' + i + '" hidden><b>参考答案：</b>' + fmtApp(q.answer || '暂无') +
+            ((q.steps && q.steps.length) ? '<ol>' + q.steps.map(function (st) { return '<li>' + fmtApp(st) + '</li>'; }).join('') + '</ol>' : '') + '</div></div>';
         }).join('');
         body.appendChild(favCard);
         $$('[data-fav-toggle]', favCard).forEach(function (b) {
@@ -1248,12 +1571,12 @@ async function clearPaperRecordsApp(qids) {
         '<button class="btn-sub" id="libAddSubject" type="button" style="margin-top:8px">＋ 新增科目</button>' +
         '<label class="f-label">分类（可选，如「真题」「讲义」）</label><input class="f-input" id="libCat" maxlength="30" placeholder="可不填">' +
         '<button class="btn-main" id="libUpload" type="button" style="margin-top:14px">上传</button>' +
-        '<p class="view-note">上传后可在网页版资料库对文件抽题导入个人题库；抽出的题目会自动出现在刷题里。</p></div>';
+        '<p class="view-note">上传后可直接在 App 内预览原文件、AI 抽题并导入个人题库；抽出的题目会自动同步到网页版与刷题里。</p></div>';
       html += '<h2 class="sec-title">我的资料（' + files.length + '）</h2><div class="card">' + (files.length ? files.map(function (f) {
         var meta = [subjectLabelOf(f.subject, customs), f.category || '', (f.size / 1048576).toFixed(2) + ' MiB', f.status || ''].filter(Boolean).join(' · ');
         return '<div class="list-row"><div class="row-title">' + esc(f.name) + '</div><div class="row-meta">' + esc(meta) + '</div>' +
-          '<div class="row-actions"><a class="btn-sub" href="/api/library/' + encodeURIComponent(f.id) + '" target="_blank" rel="noopener">查看原文件</a>' +
-          '<a class="btn-sub" href="library.html">抽题导入</a>' +
+          '<div class="row-actions"><button type="button" class="btn-sub" data-lib-view="' + esc(f.id) + '" data-lib-name="' + esc(f.name) + '">App 内查看</button>' +
+          '<button type="button" class="btn-sub" data-lib-extract="' + esc(f.id) + '" data-lib-name="' + esc(f.name) + '">AI 抽题导入</button>' +
           '<button type="button" class="btn-sub danger" data-lib-del="' + esc(f.id) + '" data-lib-name="' + esc(f.name) + '">删除</button></div></div>';
       }).join('') : '<div class="today-empty">还没有资料，上传第一份吧。</div>') + '</div>';
       html += '<h2 class="sec-title">个人题库（' + questions.length + ' 道）</h2><div class="card">' + (questions.length ? questions.slice(0, 60).map(function (q) {
@@ -1296,6 +1619,39 @@ async function clearPaperRecordsApp(qids) {
           renderLibrary(body);
         }).catch(function (e) { toast(e instanceof TypeError ? '上传中断，没有连上服务器：换个稳定的网络重试，扫描版 PDF 较大时先压到 10 MiB 以内' : '上传失败：' + e.message); btn.disabled = false; btn.textContent = '上传'; });
       });
+      $$('[data-lib-view]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var fid = b.dataset.libView, fname = b.dataset.libName || '原文件';
+          var url = '/api/library/' + encodeURIComponent(fid);
+          if (/\.(png|jpe?g|webp|gif)$/i.test(fname)) {
+            openLightboxApp([{ src: url, title: fname }], 0);
+            return;
+          }
+          subBackHook = function () { renderLibrary(body); return true; };
+          body.innerHTML = '<div class="sub-loading">正在加载原文件…</div>';
+          fetch(url, { credentials: 'include' }).then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            var ct = (r.headers.get('Content-Type') || '').toLowerCase();
+            if (ct.indexOf('image/') >= 0) {
+              return r.blob().then(function (blob) {
+                var objUrl = URL.createObjectURL(blob);
+                renderLibrary(body);
+                openLightboxApp([{ src: objUrl, title: fname }], 0);
+              });
+            }
+            if (ct.indexOf('pdf') >= 0 || /\.pdf$/i.test(fname)) {
+              body.innerHTML = '<div class="card"><div class="row-title">' + esc(fname) + '</div></div><iframe class="lib-frame" src="' + esc(url) + '"></iframe>';
+              return;
+            }
+            return r.text().then(function (txt) {
+              body.innerHTML = '<div class="card"><div class="row-title">' + esc(fname) + '</div></div><pre class="lib-pre">' + esc(txt) + '</pre>';
+            });
+          }).catch(function (e) { body.innerHTML = '<div class="sub-loading">原文件加载失败：' + esc(e.message || '') + '</div>'; });
+        });
+      });
+      $$('[data-lib-extract]', body).forEach(function (b) {
+        b.addEventListener('click', function () { openAppExtract(body, b.dataset.libExtract, b.dataset.libName || '资料'); });
+      });
       $$('[data-lib-del]', body).forEach(function (b) {
         b.addEventListener('click', function () {
           showConfirm({ title: '删除资料？', text: '删除「' + b.dataset.libName + '」？它抽出的草稿和已导入的题目会一并删除，无法恢复。', okText: '删除', danger: true }).then(function (ok) {
@@ -1321,6 +1677,130 @@ async function clearPaperRecordsApp(qids) {
         });
       });
     }).catch(function (e) { body.innerHTML = '<div class="sub-loading">资料库加载失败：' + esc(e.message || '') + '</div>'; });
+  }
+  function openAppExtract(body, fileId, fileName) {
+    subBackHook = function () { renderLibrary(body); return true; };
+    body.innerHTML = '<div class="card"><div class="row-title">AI 抽题导入 · ' + esc(fileName) + '</div>' +
+      '<p class="view-note" style="margin:6px 0 8px">支持图片、文本和 PDF；抽出后可在下方勾选直接导入个人题库。</p>' +
+      '<label class="f-label">页码范围（PDF 可填如 1-4 或留空抽前 4 页）</label>' +
+      '<input class="f-input" id="libExPages" placeholder="1-4">' +
+      '<button type="button" class="btn-main" id="libExRun" style="margin-top:12px">开始 AI 抽题</button>' +
+      '<p class="view-note" id="libExStatus"></p></div>' +
+      '<h2 class="sec-title">待导入草稿</h2><div id="libDrafts"><div class="sub-loading">正在读取草稿…</div></div>';
+    function paintDrafts() {
+      var box = document.getElementById('libDrafts');
+      if (!box) return;
+      AtlasUser.json('/api/drafts').then(function (out) {
+        var list = (out && out.items) || [];
+        var fresh = list.filter(function (d) { return !d.imported; });
+        if (!list.length) { box.innerHTML = '<div class="card"><div class="today-empty">还没有草稿，点击上方「开始 AI 抽题」即可提取。</div></div>'; return; }
+        box.innerHTML = (fresh.length ? '<button type="button" class="btn-main" id="libImportAll" style="margin-bottom:10px">一键导入全部未入库草稿（' + fresh.length + ' 道）</button>' : '') +
+          '<div class="card">' + list.slice(0, 50).map(function (d) {
+            return '<div class="list-row"><div class="row-title">' + esc(snippet(d.text, 90)) + '</div>' +
+              '<div class="row-meta">' + esc(d.kind || '未分类') + (d.kpName ? ' · ' + esc(d.kpName) : '') + (d.imported ? ' · 已入库' : ' · 待导入') + '</div>' +
+              '<div class="row-actions">' +
+                (!d.imported ? '<button type="button" class="btn-sub" data-dr-imp="' + esc(d.draftId) + '" data-dr-file="' + esc(d.fileId) + '">导入题库</button>' : '') +
+                '<button type="button" class="btn-sub danger" data-dr-del="' + esc(d.draftId) + '" data-dr-file="' + esc(d.fileId) + '">删草稿</button></div></div>';
+          }).join('') + '</div>';
+        var impAll = document.getElementById('libImportAll');
+        if (impAll) impAll.addEventListener('click', async function () {
+          impAll.disabled = true; impAll.textContent = '导入中…';
+          var byFile = {};
+          fresh.forEach(function (d) { (byFile[d.fileId] = byFile[d.fileId] || []).push(d); });
+          var imported = 0;
+          for (var fid in byFile) {
+            try {
+              var out2 = await AtlasUser.json('/api/library/' + encodeURIComponent(fid) + '/import', 'POST', { items: byFile[fid] });
+              imported += out2.imported || 0;
+            } catch (e) {}
+          }
+          toast('已导入 ' + imported + ' 道题目');
+          wbCache = null;
+          paintDrafts();
+        });
+        $$('[data-dr-imp]', box).forEach(function (b) {
+          b.addEventListener('click', function () {
+            var item = list.filter(function (x) { return x.draftId === b.dataset.drImp; })[0];
+            if (!item) return;
+            b.disabled = true; b.textContent = '导入中…';
+            AtlasUser.json('/api/library/' + encodeURIComponent(b.dataset.drFile) + '/import', 'POST', { items: [item] }).then(function (out2) {
+              toast('已导入 ' + (out2.imported || 0) + ' 道');
+              wbCache = null;
+              paintDrafts();
+            }).catch(function (e) { toast('导入失败：' + e.message); b.disabled = false; b.textContent = '导入题库'; });
+          });
+        });
+        $$('[data-dr-del]', box).forEach(function (b) {
+          b.addEventListener('click', function () {
+            AtlasUser.json('/api/library/' + encodeURIComponent(b.dataset.drFile) + '/extract', 'DELETE', { draftId: b.dataset.drDel }).then(function () {
+              toast('已删草稿'); paintDrafts();
+            }).catch(function (e) { toast('删除失败：' + e.message); });
+          });
+        });
+      }).catch(function (e) { box.innerHTML = '<div class="sub-loading">草稿加载失败：' + esc(e.message || '') + '</div>'; });
+    }
+    paintDrafts();
+    document.getElementById('libExRun').addEventListener('click', async function () {
+      var btn = this, st = document.getElementById('libExStatus');
+      btn.disabled = true; btn.textContent = '准备文件中…';
+      if (st) st.textContent = '正在读取原文件…';
+      try {
+        var r = await fetch('/api/library/' + encodeURIComponent(fileId), { credentials: 'include' });
+        if (!r.ok) throw new Error('原文件读取失败（HTTP ' + r.status + '）');
+        var blob = await r.blob();
+        var nameLow = String(fileName || '').toLowerCase();
+        var payloads = [];
+        if (blob.type.indexOf('image/') >= 0 || /\.(png|jpe?g|webp)$/i.test(nameLow)) {
+          var bmp = await createImageBitmap(blob);
+          var sc = Math.min(1, 2200 / Math.max(bmp.width, bmp.height));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(bmp.width * sc)); cv.height = Math.max(1, Math.round(bmp.height * sc));
+          cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+          bmp.close();
+          payloads.push({ page: 1, text: '', image: cv.toDataURL('image/jpeg', 0.8) });
+        } else if (blob.type === 'application/pdf' || /\.pdf$/i.test(nameLow)) {
+          var pdfjs = await import('./assets/pdfjs/pdf.mjs');
+          pdfjs.GlobalWorkerOptions.workerSrc = './assets/pdfjs/pdf.worker.mjs';
+          var pdf = await pdfjs.getDocument({ data: await blob.arrayBuffer(), cMapUrl: './assets/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: './assets/pdfjs/standard_fonts/' }).promise;
+          var rawRng = (document.getElementById('libExPages').value || '1-4').trim();
+          var m = rawRng.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+          var a = m ? Math.max(1, Number(m[1])) : 1;
+          var b = m ? Math.min(pdf.numPages, Number(m[2] || m[1])) : Math.min(pdf.numPages, 4);
+          for (var n = a; n <= b; n++) {
+            if (st) st.textContent = '正在准备 PDF 第 ' + n + ' / ' + b + ' 页…';
+            var page = await pdf.getPage(n), content = await page.getTextContent();
+            var txt = content.items.map(function (x) { return x.str || ''; }).join(' ').trim();
+            if (txt.length >= 20) payloads.push({ page: n, text: txt });
+            else {
+              var vp = page.getViewport({ scale: 1.4 }), cv2 = document.createElement('canvas');
+              cv2.width = Math.ceil(vp.width); cv2.height = Math.ceil(vp.height);
+              await page.render({ canvasContext: cv2.getContext('2d'), viewport: vp }).promise;
+              payloads.push({ page: n, text: txt, image: cv2.toDataURL('image/jpeg', 0.8) });
+            }
+          }
+        } else {
+          var t = await blob.text();
+          (t.length > 100000 ? t.match(/[\s\S]{1,100000}/g) : [t]).forEach(function (chunk, idx) {
+            payloads.push({ page: idx + 1, text: chunk });
+          });
+        }
+        var got = 0;
+        for (var i = 0; i < payloads.length; i += 4) {
+          var slice = payloads.slice(i, i + 4);
+          if (st) st.textContent = 'AI 正在识别第 ' + slice[0].page + '–' + slice[slice.length - 1].page + ' 页…';
+          var res = await AtlasUser.json('/api/library/' + encodeURIComponent(fileId) + '/extract', 'POST', { pages: slice });
+          got += (res.items || []).length;
+        }
+        if (st) st.textContent = '提取完成，新增 ' + got + ' 道草稿。';
+        toast('提取完成：' + got + ' 道草稿');
+        paintDrafts();
+      } catch (e) {
+        if (st) st.textContent = '提取中断：' + (e.message || '');
+        toast('提取失败：' + (e.message || ''));
+      } finally {
+        btn.disabled = false; btn.textContent = '开始 AI 抽题';
+      }
+    });
   }
 
   /* ---------- 社区（App 内） ---------- */
@@ -1653,45 +2133,75 @@ async function clearPaperRecordsApp(qids) {
   /* ---------- 学习计划（App 内） ---------- */
   subRenderers.plan = { title: '学习计划', render: function (body) { renderPlan(body); } };
 
-  /* ---------- 刷题直达：App 内先选科目/章节/难度/套卷，进作答页自动开始 ---------- */
-  var startSel = { mode: 'knowledge', subject: '', chapter: 'all', kp: '', diff: 'all', paper: '' };
+  /* ---------- 刷题直达（精简 3 模式 + 学科差异化卡片 + 题型筛选，传 &app=1 进纯净刷题页） ---------- */
+  var SUBJECT_META_APP = {
+    math: { accent: '#B8860B', tag: '150分 · 高数/线代/概率', desc: '选择10×5 + 填空6×5 + 解答6（70分），三标签公式键盘 + 竖式叠式解析', kinds: [['all', '全部题型'], ['选择题', '选择题'], ['填空题', '填空题'], ['解答题', '解答题']] },
+    math2: { accent: '#8A6BA8', tag: '150分 · 高数/线代', desc: '高数约80% + 线代约20%，三标签公式键盘 + 拍照批改', kinds: [['all', '全部题型'], ['选择题', '选择题'], ['填空题', '填空题'], ['解答题', '解答题']] },
+    math3: { accent: '#9C6644', tag: '150分 · 微积分/线代/概率', desc: '侧重经济应用与数理统计，三标签公式键盘 + 竖式叠式解析', kinds: [['all', '全部题型'], ['选择题', '选择题'], ['填空题', '填空题'], ['解答题', '解答题']] },
+    english: { accent: '#3E6598', tag: '100分 · 读/译/写', desc: '自然段微标阅读 + 查词段位（青铜/黄金/王者）+ 作文精批', kinds: [['all', '全部题型'], ['完形', '完形'], ['阅读', '阅读'], ['新题型', '新题型'], ['翻译', '翻译'], ['作文', '大小作文']] },
+    english2: { accent: '#2F827E', tag: '100分 · 读/译/写', desc: '英二阅读自然段 + 整段翻译 + 图表大作文评分口径', kinds: [['all', '全部题型'], ['完形', '完形'], ['阅读', '阅读'], ['新题型', '新题型'], ['翻译', '翻译'], ['作文', '大小作文']] },
+    mechanics: { accent: '#A8342A', tag: '150分 · 807 材料力学', desc: '希腊·力学专用符号键盘（EI / GI_p / σ / τ）+ 力学批改维度', kinds: [['all', '全部题型'], ['选择题', '选择题'], ['填空题', '填空题'], ['计算题', '计算题'], ['简答题', '简答题']] },
+    politics: { accent: '#3E7A4E', tag: '100分 · 五板块+背题', desc: '支持专项一键「背题模式」直看考点解析（不计入统计与错题回流）', kinds: [['all', '全部题型'], ['单选题', '单选题'], ['多选题', '多选题'], ['分析题', '分析题']] }
+  };
+  var startSel = { mode: 'knowledge', paperRule: 'paper', subject: '', kind: 'all', chapter: 'all', kp: '', diff: 'all', source: 'all', peek: false, paper: '' };
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-start-mode]');
     if (!t) return;
     e.preventDefault();
-    startSel = { mode: t.dataset.startMode, subject: '', chapter: 'all', kp: '', diff: 'all', paper: '' };
+    var m = t.dataset.startMode;
+    startSel = {
+      mode: m === 'exampaper' ? 'paper' : m,
+      paperRule: m === 'exampaper' ? 'exampaper' : 'paper',
+      subject: '', kind: 'all', chapter: 'all', kp: '', diff: 'all', source: 'all', peek: false, paper: ''
+    };
     var subs = ((state.profile || {}).subjects || []).filter(function (x) { return SUBJECT_NAMES[x]; });
     if (subs.length) startSel.subject = subs[0];
     openSub('start');
   });
-  subRenderers.start = { title: '开始刷题', render: function (body) { renderStartPicker(body); } };
+  subRenderers.start = { title: '选科定向 · 开始测试', render: function (body) { renderStartPicker(body); } };
   function startUrl() {
-    var q = ['mode=' + startSel.mode, 'subject=' + encodeURIComponent(startSel.subject), 'autostart=1'];
+    var effectiveMode = startSel.mode === 'paper' ? startSel.paperRule : startSel.mode;
+    var q = ['mode=' + effectiveMode, 'subject=' + encodeURIComponent(startSel.subject), 'autostart=1', 'app=1'];
     if (startSel.mode === 'knowledge') {
+      if (startSel.kind && startSel.kind !== 'all') q.push('kind=' + encodeURIComponent(startSel.kind));
       if (startSel.chapter && startSel.chapter !== 'all') q.push('chapter=' + encodeURIComponent(startSel.chapter));
       if (startSel.kp) q.push('kp=' + encodeURIComponent(startSel.kp));
       if (startSel.diff && startSel.diff !== 'all') q.push('difficulty=' + encodeURIComponent(startSel.diff));
+      if (startSel.source && startSel.source !== 'all') q.push('source=' + encodeURIComponent(startSel.source));
+      if (startSel.subject === 'politics' && startSel.peek) q.push('peek=1');
     }
-    if (startSel.mode === 'paper' || startSel.mode === 'exampaper') q.push('paper=' + encodeURIComponent(startSel.paper));
+    if (startSel.mode === 'paper') q.push('paper=' + encodeURIComponent(startSel.paper));
     return 'practice.html?' + q.join('&');
   }
   function renderStartPicker(body) {
-    var modes = [['knowledge', '按知识点'], ['paper', '按套卷'], ['exampaper', '真题模拟'], ['ability', '能力测试']];
+    var modes = [['knowledge', '专项突破'], ['paper', '套卷演练'], ['ability', '智能模考']];
     var profSubs = ((state.profile || {}).subjects || []).filter(function (x) { return SUBJECT_NAMES[x]; });
     var ordered = profSubs.concat(Object.keys(SUBJECT_NAMES).filter(function (x) { return profSubs.indexOf(x) < 0; }));
     if (!startSel.subject || !SUBJECT_NAMES[startSel.subject]) startSel.subject = ordered[0];
+    var smeta = SUBJECT_META_APP[startSel.subject] || SUBJECT_META_APP.math;
+    var ruleHtml = startSel.mode === 'paper'
+      ? '<label class="f-label">规则</label><div class="filter-chips">' +
+        '<button type="button" class="f-chip' + (startSel.paperRule === 'paper' ? ' on' : '') + '" data-pr="paper">自由练习（可看解析）</button>' +
+        '<button type="button" class="f-chip' + (startSel.paperRule === 'exampaper' ? ' on' : '') + '" data-pr="exampaper">全真考场模拟（180 分钟封卷）</button></div>'
+      : '';
+    var startBtnText = startSel.mode === 'ability' ? '开始智能模考' : (startSel.mode === 'paper' && startSel.paperRule === 'exampaper') ? '开始真题模拟' : '开始答题';
     body.innerHTML =
       '<div class="filter-chips" style="padding-top:2px">' + modes.map(function (m) {
         return '<button type="button" class="f-chip' + (startSel.mode === m[0] ? ' on' : '') + '" data-sm="' + m[0] + '">' + m[1] + '</button>';
       }).join('') + '</div>' +
-      '<label class="f-label">科目</label><div class="filter-chips">' + ordered.map(function (x) {
-        return '<button type="button" class="f-chip' + (startSel.subject === x ? ' on' : '') + '" data-ss="' + x + '">' + SUBJECT_NAMES[x] + '</button>';
+      ruleHtml +
+      '<label class="f-label">选择科目</label><div class="subj-pills-app">' + ordered.map(function (x) {
+        var mt = SUBJECT_META_APP[x] || { accent: '#A8342A', tag: '' };
+        return '<button type="button" class="subj-pill-card' + (startSel.subject === x ? ' on' : '') + '" data-ss="' + x + '" style="--accent:' + mt.accent + '">' +
+          '<b>' + SUBJECT_NAMES[x] + '</b><small>' + esc(mt.tag) + '</small></button>';
       }).join('') + '</div>' +
+      '<div class="subj-banner-app" style="--accent:' + smeta.accent + '"><b>' + SUBJECT_NAMES[startSel.subject] + ' · ' + esc(smeta.tag) + '</b><span>' + esc(smeta.desc) + '</span></div>' +
       '<div id="startExtra"><div class="sub-loading">正在加载题库…</div></div>' +
-      '<button class="btn-main" id="startGo" type="button" disabled>' + (startSel.mode === 'ability' ? '开始能力测试' : startSel.mode === 'exampaper' ? '开始真题模拟' : '开始测试') + '</button>' +
-      '<p class="view-note">在 App 里选好，进作答页自动开始，不用再到网页里二次选择。</p>';
+      '<button class="btn-main" id="startGo" type="button" disabled style="margin-top:8px">' + startBtnText + '</button>' +
+      '<p class="view-note">在 App 里选好后直进纯净作答页，无需再到网页版二次选择。</p>';
     $$('[data-sm]', body).forEach(function (b) { b.addEventListener('click', function () { startSel.mode = b.dataset.sm; startSel.paper = ''; renderStartPicker(body); }); });
-    $$('[data-ss]', body).forEach(function (b) { b.addEventListener('click', function () { startSel.subject = b.dataset.ss; startSel.chapter = 'all'; startSel.kp = ''; startSel.paper = ''; renderStartPicker(body); }); });
+    $$('[data-pr]', body).forEach(function (b) { b.addEventListener('click', function () { startSel.paperRule = b.dataset.pr; startSel.paper = ''; renderStartPicker(body); }); });
+    $$('[data-ss]', body).forEach(function (b) { b.addEventListener('click', function () { startSel.subject = b.dataset.ss; startSel.kind = 'all'; startSel.chapter = 'all'; startSel.kp = ''; startSel.paper = ''; startSel.peek = false; renderStartPicker(body); }); });
     document.getElementById('startGo').addEventListener('click', function () { location.href = startUrl(); });
     var wantSubject = startSel.subject;
     AtlasQuestions.load(wantSubject).then(function () {
@@ -1707,35 +2217,13 @@ async function clearPaperRecordsApp(qids) {
     var go = document.getElementById('startGo');
     if (!ex || !go) return;
     if (startSel.mode === 'ability') {
-      ex.innerHTML = '<div class="card"><div class="row-title">' + esc(SUBJECT_NAMES[startSel.subject]) + ' · 能力测试</div>' +
-        '<div class="row-meta">从全题库按正式考试结构与难度梯度组卷 · 限时 180 分钟 · 到时自动交卷批改。点开始后先确认考试须知。</div></div>';
+      ex.innerHTML = '<div class="card"><div class="row-title">' + esc(SUBJECT_NAMES[startSel.subject]) + ' · 智能模考</div>' +
+        '<div class="row-meta">从全题库按正式考试结构与难度梯度抽卷组卷 · 限时 180 分钟 · 到时自动交卷批改。</div></div>';
       go.disabled = false;
       return;
     }
-    if (startSel.mode === 'exampaper') {
-      var exByChapter = {};
-      items.forEach(function (i) {
-        var c = exByChapter[i.chapter] || (exByChapter[i.chapter] = { id: i.chapter, title: i.chapterTitle || i.chapter, count: 0, year: 0, mock: false });
-        c.count++; if (i.isMock) c.mock = true;
-        var y = Number(i.year) || (String(c.title).match(/(19|20)\d{2}/) || [0])[0];
-        c.year = Math.max(c.year, Number(y) || 0);
-      });
-      var exPapers = Object.keys(exByChapter).map(function (k) { return exByChapter[k]; })
-        .filter(function (p) { return !p.mock; })
-        .sort(function (a, b) { return b.year - a.year || b.count - a.count; });
-      if (!exPapers.length) { ex.innerHTML = '<div class="sub-loading">这个科目暂时没有已录入的真题套卷。</div>'; go.disabled = true; return; }
-      ex.innerHTML = '<div class="row-meta" style="margin-bottom:6px">整套真题 · 限时 180 分钟 · 到时自动交卷，考场规矩抗压训练。</div><label class="f-label">选择真题套卷</label>' + exPapers.map(function (p) {
-        return '<div class="hist-row" data-paper="' + esc(p.id) + '"><div class="hist-main"><div class="hist-title">' + esc(p.title) + '</div>' +
-          '<div class="hist-meta">' + p.count + ' 题 · 真题</div></div>' +
-          (startSel.paper === p.id ? '<span class="tag-chip">已选</span>' : '') + '</div>';
-      }).join('');
-      $$('[data-paper]', ex).forEach(function (row) {
-        row.addEventListener('click', function () { startSel.paper = row.dataset.paper; paintStartExtra(body, items); });
-      });
-      go.disabled = !startSel.paper;
-      return;
-    }
     if (startSel.mode === 'paper') {
+      var examOnly = startSel.paperRule === 'exampaper';
       var byChapter = {};
       items.forEach(function (i) {
         var c = byChapter[i.chapter] || (byChapter[i.chapter] = { id: i.chapter, title: i.chapterTitle || i.chapter, count: 0, year: 0, mock: false });
@@ -1744,9 +2232,11 @@ async function clearPaperRecordsApp(qids) {
         c.year = Math.max(c.year, Number(y) || 0);
       });
       var papers = Object.keys(byChapter).map(function (k) { return byChapter[k]; })
+        .filter(function (p) { return !examOnly || !p.mock; })
         .sort(function (a, b) { return b.year - a.year || b.count - a.count; });
-      if (!papers.length) { ex.innerHTML = '<div class="sub-loading">这个科目暂时没有成套卷。</div>'; go.disabled = true; return; }
-      ex.innerHTML = '<label class="f-label">选择套卷</label>' + papers.map(function (p) {
+      if (!papers.length) { ex.innerHTML = '<div class="sub-loading">这个科目暂时没有符合该规则的套卷。</div>'; go.disabled = true; return; }
+      ex.innerHTML = (examOnly ? '<div class="row-meta" style="margin-bottom:6px">全真考场模拟：限时 180 分钟，交卷前关闭解析与查词。</div>' : '') +
+        '<label class="f-label">' + (examOnly ? '选择真题套卷' : '选择套卷') + '</label>' + papers.map(function (p) {
         return '<div class="hist-row" data-paper="' + esc(p.id) + '"><div class="hist-main"><div class="hist-title">' + esc(p.title) + '</div>' +
           '<div class="hist-meta">' + p.count + ' 题' + (p.mock ? ' · 模拟卷' : ' · 真题') + '</div></div>' +
           (startSel.paper === p.id ? '<span class="tag-chip">已选</span>' : '') + '</div>';
@@ -1757,7 +2247,14 @@ async function clearPaperRecordsApp(qids) {
       go.disabled = !startSel.paper;
       return;
     }
-    /* knowledge：章节 → 知识点 → 难度 */
+    /* knowledge：题型 → 章节 → 知识点 → 来源 → 难度 → 政治背题 */
+    var smeta = SUBJECT_META_APP[startSel.subject] || SUBJECT_META_APP.math;
+    var kinds = smeta.kinds || [['all', '全部题型']];
+    if (!kinds.some(function (k) { return k[0] === startSel.kind; })) startSel.kind = 'all';
+    var html = '<label class="f-label">题型</label><div class="filter-chips">' + kinds.map(function (k) {
+      return '<button type="button" class="f-chip' + (startSel.kind === k[0] ? ' on' : '') + '" data-skind="' + esc(k[0]) + '">' + esc(k[1]) + '</button>';
+    }).join('') + '</div>';
+
     var byTopic = {};
     items.forEach(function (i) {
       var key = i.topicChapter || i.chapter;
@@ -1765,7 +2262,7 @@ async function clearPaperRecordsApp(qids) {
       c.count++;
     });
     var chapters = Object.keys(byTopic).map(function (k) { return byTopic[k]; });
-    var html = '<label class="f-label">章节</label><div class="filter-chips">' +
+    html += '<label class="f-label">章节</label><div class="filter-chips">' +
       '<button type="button" class="f-chip' + (startSel.chapter === 'all' ? ' on' : '') + '" data-sc="all">全部章节</button>' +
       chapters.map(function (c) {
         return '<button type="button" class="f-chip' + (startSel.chapter === c.id ? ' on' : '') + '" data-sc="' + esc(c.id) + '">' + esc(c.title) + ' · ' + c.count + '</button>';
@@ -1786,14 +2283,25 @@ async function clearPaperRecordsApp(qids) {
           }).join('') + '</div>';
       }
     }
+    html += '<label class="f-label">来源</label><div class="filter-chips">' +
+      [['all', '全部来源'], ['real', '真题'], ['same', '同型题'], ['mock', '模拟卷']].map(function (s) {
+        return '<button type="button" class="f-chip' + (startSel.source === s[0] ? ' on' : '') + '" data-ssrc="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</div>';
     html += '<label class="f-label">难度</label><div class="filter-chips">' +
       [['all', '全部难度'], ['易', '易'], ['中', '中'], ['难', '难']].map(function (d) {
         return '<button type="button" class="f-chip' + (startSel.diff === d[0] ? ' on' : '') + '" data-sd="' + d[0] + '">' + d[1] + '</button>';
       }).join('') + '</div>';
+    if (startSel.subject === 'politics') {
+      html += '<label class="peek-opt-row"><input type="checkbox" id="appOptPeek"' + (startSel.peek ? ' checked' : '') + '><span>进入政治专项后默认开启「背题模式」（直看解析，不记错题）</span></label>';
+    }
     ex.innerHTML = html;
+    $$('[data-skind]', ex).forEach(function (b) { b.addEventListener('click', function () { startSel.kind = b.dataset.skind; paintStartExtra(body, items); }); });
     $$('[data-sc]', ex).forEach(function (b) { b.addEventListener('click', function () { startSel.chapter = b.dataset.sc; startSel.kp = ''; paintStartExtra(body, items); }); });
     $$('[data-sk]', ex).forEach(function (b) { b.addEventListener('click', function () { startSel.kp = b.dataset.sk; paintStartExtra(body, items); }); });
+    $$('[data-ssrc]', ex).forEach(function (b) { b.addEventListener('click', function () { startSel.source = b.dataset.ssrc; paintStartExtra(body, items); }); });
     $$('[data-sd]', ex).forEach(function (b) { b.addEventListener('click', function () { startSel.diff = b.dataset.sd; paintStartExtra(body, items); }); });
+    var pk = document.getElementById('appOptPeek');
+    if (pk) pk.addEventListener('change', function () { startSel.peek = !!pk.checked; });
     go.disabled = false;
   }
   function dayKeyOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -1834,10 +2342,12 @@ async function clearPaperRecordsApp(qids) {
       '<div class="bar-track"><div class="bar-fill" style="width:' + (day.tasks.length ? Math.round(doneN / day.tasks.length * 100) : 0) + '%"></div></div></div>' +
       '<div class="card">' + day.tasks.map(function (t) {
         var done = !!(day.done && day.done[t.id]);
+        var thref = t.href || '';
+        if (thref && /^practice\.html\?/.test(thref) && !/[?&]app=1/.test(thref)) thref += '&app=1';
         return '<div class="plan-task' + (done ? ' done' : '') + '"><button type="button" class="plan-check' + (done ? ' done' : '') + '" data-plan-toggle="' + esc(t.id) + '">' + (done ? '✓' : '') + '</button>' +
           '<div class="plan-task-main"><div class="row-title">' + esc(t.label) + (t.mins ? ' <span class="tag-chip">' + t.mins + ' 分钟</span>' : '') + '</div>' +
           '<div class="row-meta">' + esc(t.detail || '') + '</div>' +
-          '<div class="row-actions">' + (t.kind === 'vocab' ? '<button type="button" class="btn-sub" data-sub="vocab">去完成</button>' : (t.href ? '<a class="btn-sub" href="' + esc(t.href) + '">去完成</a>' : '')) + '</div></div></div>';
+          '<div class="row-actions">' + (t.kind === 'vocab' || /^vocab\.html/.test(thref) ? '<button type="button" class="btn-sub" data-sub="vocab">去完成</button>' : (thref ? '<a class="btn-sub" href="' + esc(thref) + '">去完成</a>' : '')) + '</div></div></div>';
       }).join('') + '</div>' +
       (tDay && tDay.tasks ? '<p class="view-note">明日预告：' + tDay.tasks.slice(0, 3).map(function (t) { return esc(t.label); }).join(' · ') + '</p>' : '') +
       '<div style="display:flex;gap:10px"><button class="btn-sub" id="planSettings" type="button" style="flex:1">计划设置</button>' +
@@ -1918,18 +2428,18 @@ async function clearPaperRecordsApp(qids) {
         continue;
       }
       var tasks = [];
-      if (st.includeReview) tasks.push({ id: 'review', kind: 'review', label: '错题复习', detail: i === 0 && reviewDue ? reviewDue + ' 道到期错题（艾宾浩斯回流）' : '清掉当天到期的错题，没有到期就跳过', href: 'practice.html?review=1' });
+      if (st.includeReview) tasks.push({ id: 'review', kind: 'review', label: '错题复习', detail: i === 0 && reviewDue ? reviewDue + ' 道到期错题（艾宾浩斯回流）' : '清掉当天到期的错题，没有到期就跳过', href: 'practice.html?review=1&app=1' });
       var paperSubject = (paperEvery !== 99 && i % paperEvery === paperEvery - 1) ? subjects[Math.floor(i / paperEvery) % subjects.length] : null;
       subjects.forEach(function (x, si) {
         if (paperSubject === x) {
-          tasks.push({ id: 'paper-' + x, kind: 'paper', subject: x, label: SUBJECT_NAMES[x] + ' · 套卷日', detail: '做一整套卷，限时完成，交卷后看学情分析', mins: Math.round(daily * 0.45), href: 'practice.html?subject=' + x });
+          tasks.push({ id: 'paper-' + x, kind: 'paper', subject: x, label: SUBJECT_NAMES[x] + ' · 套卷日', detail: '做一整套卷，限时完成，交卷后看学情分析', mins: Math.round(daily * 0.45), href: 'practice.html?subject=' + x + '&app=1' });
         } else {
           var mins = Math.round(daily * newShare * weights[si] / wsum / 5) * 5;
-          if (mins >= 20) tasks.push({ id: 'new-' + x, kind: 'new', subject: x, label: SUBJECT_NAMES[x] + ' · 新题推进', detail: '优先练薄弱章节与高频考点', mins: mins, href: 'practice.html?subject=' + x });
+          if (mins >= 20) tasks.push({ id: 'new-' + x, kind: 'new', subject: x, label: SUBJECT_NAMES[x] + ' · 新题推进', detail: '优先练薄弱章节与高频考点', mins: mins, href: 'practice.html?subject=' + x + '&app=1' });
         }
       });
       if (st.includeVocab && (subjects.indexOf('english') >= 0 || subjects.indexOf('english2') >= 0)) {
-        tasks.push({ id: 'vocab', kind: 'vocab', label: '单词复习', detail: i === 0 && vocabDue ? vocabDue + ' 个单词到期' : '按遗忘曲线复习到期单词', mins: 20, href: 'vocab.html' });
+        tasks.push({ id: 'vocab', kind: 'vocab', label: '单词复习', detail: i === 0 && vocabDue ? vocabDue + ' 个单词到期' : '按遗忘曲线复习到期单词', mins: 20 });
       }
       days[key] = { tasks: tasks, done: {} };
     }
@@ -2004,7 +2514,8 @@ async function clearPaperRecordsApp(qids) {
       if (subCurrent !== 'profile') return;
       var p = r.profile || {};
       state.profile = p;
-      var target = [p.school || p.university, p.code || p.programCode, p.major || p.majorName].filter(Boolean).join(' · ');
+      var curSubs = Array.isArray(p.subjects) && p.subjects.length ? p.subjects.slice() : ['math', 'english', 'politics', 'mechanics'];
+      var variants = p.variants || { math: 'math1', english: 'english1' };
       var avatarHtml = p.avatarAt
         ? '<img src="/api/profile/avatar?v=' + p.avatarAt + '" alt="">'
         : '<span class="profile-avatar-fb">' + esc((p.nickname || '观').charAt(0)) + '</span>';
@@ -2018,10 +2529,21 @@ async function clearPaperRecordsApp(qids) {
           '<label class="f-label">座右铭（60 字内）</label><input class="f-input" id="pfMotto" maxlength="60" value="' + esc(p.motto || '') + '">' +
           '<label class="f-label">初试日期</label><input class="f-input" id="pfExam" type="date" value="' + esc(p.examDate || '') + '">' +
           '<label class="f-label">每日学习时长（小时）</label><input class="f-input" id="pfDaily" type="number" min="0.5" max="24" step="0.5" value="' + esc(Math.round(((p.dailyMinutes || 240) / 60) * 10) / 10) + '">' +
-          '<label class="f-label">目标院校专业</label><div class="row-title" style="font-weight:500">' + esc(target || '尚未选择') + '</div>' +
-          '<p class="view-note">院校专业（全国 2027 目录）选择在网页版档案里完成：<a href="index.html#profile" style="color:var(--gold);font-weight:700">打开网页版档案</a></p>' +
+          '<label class="f-label">目标院校</label><input class="f-input" id="pfSchool" maxlength="40" placeholder="例如：华南理工大学" value="' + esc(p.school || p.university || '') + '">' +
+          '<label class="f-label">专业代码</label><input class="f-input" id="pfCode" maxlength="12" placeholder="085500" value="' + esc(p.majorCode || p.code || p.programCode || '') + '">' +
+          '<label class="f-label">专业名称</label><input class="f-input" id="pfMajor" maxlength="30" placeholder="机械" value="' + esc(p.majorName || p.major || '') + '">' +
+          '<label class="f-label">考试科目</label><div class="filter-chips">' +
+          [['math', '数学'], ['english', '英语'], ['politics', '政治'], ['mechanics', '807 材料力学']].map(function (s) {
+            return '<button type="button" class="f-chip pf-sub-chip' + (curSubs.indexOf(s[0]) >= 0 ? ' on' : '') + '" data-pf-sub="' + s[0] + '">' + s[1] + '</button>';
+          }).join('') + '</div>' +
+          '<label class="f-label">数学卷别</label><select class="f-select" id="pfVarMath">' +
+          [['math1', '数学一'], ['math2', '数学二'], ['math3', '数学三']].map(function (v) { return '<option value="' + v[0] + '"' + (variants.math === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>' +
+          '<label class="f-label">英语卷别</label><select class="f-select" id="pfVarEng">' +
+          [['english1', '英语一'], ['english2', '英语二']].map(function (v) { return '<option value="' + v[0] + '"' + (variants.english === v[0] ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</select>' +
+          '<p class="view-note">App 内可直接修改目标院校与报考科目，保存后自动与网页版同步。</p>' +
         '</div>' +
         '<button class="btn-main" id="pfSave" type="button">保存档案</button>';
+      $$('.pf-sub-chip', body).forEach(function (b) { b.addEventListener('click', function () { b.classList.toggle('on'); }); });
       document.getElementById('pfAvatarBtn').addEventListener('click', function () { document.getElementById('pfAvatarFile').click(); });
       document.getElementById('pfAvatarFile').addEventListener('change', function () {
         var f = this.files && this.files[0];
@@ -2038,17 +2560,24 @@ async function clearPaperRecordsApp(qids) {
       });
       document.getElementById('pfSave').addEventListener('click', function () {
         var btn = this;
+        var pickedSubs = $$('.pf-sub-chip.on', body).map(function (b) { return b.dataset.pfSub; });
+        if (!pickedSubs.length) { toast('至少选择一门考试科目'); return; }
         var merged = Object.assign({}, p, {
           nickname: document.getElementById('pfNick').value.trim(),
           motto: document.getElementById('pfMotto').value.trim(),
           examDate: document.getElementById('pfExam').value || p.examDate,
-          dailyMinutes: Math.max(30, Math.min(1440, Math.round((Number(document.getElementById('pfDaily').value) || 4) * 60)))
+          dailyMinutes: Math.max(30, Math.min(1440, Math.round((Number(document.getElementById('pfDaily').value) || 4) * 60))),
+          school: document.getElementById('pfSchool').value.trim(),
+          majorCode: document.getElementById('pfCode').value.trim(),
+          majorName: document.getElementById('pfMajor').value.trim(),
+          subjects: pickedSubs,
+          variants: { math: document.getElementById('pfVarMath').value, english: document.getElementById('pfVarEng').value }
         });
         btn.disabled = true;
         AtlasUser.json('/api/profile', 'PUT', merged).then(function () {
           state.profile = merged;
           renderHero();
-          toast('档案已保存');
+          toast('档案已保存并同步');
           btn.disabled = false;
         }).catch(function (e) { toast('保存失败：' + e.message); btn.disabled = false; });
       });
@@ -2056,24 +2585,73 @@ async function clearPaperRecordsApp(qids) {
   }
 
   /* ---------- 账号设置（App 内） ---------- */
-  subRenderers.settings = { title: '账号设置', render: function (body) { renderSettings(body); } };
+  subRenderers.settings = { title: '账号与版本', render: function (body) { renderSettings(body); } };
   function renderSettings(body) {
     var u = state.user || {};
+    var isBeta = u.edition === 'beta' || u.role === 'admin';
+    var edText = u.role === 'admin' ? '内测版（管理员）' : (u.edition === 'beta' ? '内测版' : '标准版');
     body.innerHTML =
       '<div class="card"><div class="row-title">我的账号</div>' +
-      '<div class="row-meta">昵称：' + esc(u.nickname || '—') + '<br>手机号：' + esc(u.phone || '—') + (u.createdAt ? '<br>注册时间：' + esc(String(u.createdAt).slice(0, 10)) : '') + '</div></div>' +
+      '<div class="row-meta">昵称：' + esc(u.nickname || '—') + '<br>手机号：' + esc(u.phone || '—') + '<br>当前版本：<strong style="color:var(--ink)">' + esc(edText) + '</strong>' + (u.createdAt ? '<br>注册时间：' + esc(String(u.createdAt).slice(0, 10)) : '') + '</div></div>' +
+      '<div class="card"><div class="row-title">版本与内测码兑换</div>' +
+      (isBeta
+        ? '<p class="view-note" style="margin:6px 0 0">你已解锁内测版全部功能，网页端与 App 权益自动同步。</p>'
+        : '<p class="view-note" style="margin:6px 0 8px">输入内测码立即升级内测版（与网页端账号实时同步）。</p>' +
+          '<div style="display:flex;gap:8px;align-items:center">' +
+          '<input class="f-input" id="stBetaCode" maxlength="32" placeholder="输入内测码（如 ATLAS-XXXX）" style="margin:0;flex:1">' +
+          '<button class="btn-main" id="stBetaBtn" type="button" style="width:auto;padding:0 16px;white-space:nowrap">立即兑换</button></div>') +
+      '</div>' +
       '<div class="card"><div class="row-title">修改密码</div>' +
       '<label class="f-label">旧密码</label><input class="f-input" id="stOld" type="password" maxlength="32" autocomplete="current-password">' +
       '<label class="f-label">新密码（8–32 位，需含字母和数字）</label><input class="f-input" id="stNew" type="password" maxlength="32" autocomplete="new-password">' +
       '<label class="f-label">确认新密码</label><input class="f-input" id="stNew2" type="password" maxlength="32" autocomplete="new-password">' +
       '<button class="btn-main" id="stPwBtn" type="button" style="margin-top:14px">保存新密码</button></div>' +
       '<div class="card"><div class="row-title">我的数据</div><p class="view-note" style="margin:6px 0 12px">导出账号全部个人数据（档案、刷题与批改记录、个人题库、笔记、教练对话）为 JSON 文件。资料库原文件请在资料库中单独下载。</p>' +
-      '<a class="btn-sub" href="/api/auth/export" style="display:block;text-align:center;height:44px;line-height:44px;padding:0">导出我的数据</a></div>' +
+      '<button class="btn-sub" id="stExportBtn" type="button" style="width:100%;height:44px">导出我的数据</button></div>' +
       '<div class="card"><div class="row-title" style="color:var(--ver)">注销账号</div><p class="view-note" style="margin:6px 0 0">注销将永久删除账号及全部个人数据，不可恢复。如只是暂时不用，无需注销。</p>' +
       '<label class="f-label">输入密码确认</label><input class="f-input" id="stDelPw" type="password" maxlength="32" autocomplete="current-password">' +
       '<button class="btn-main" id="stDelBtn" type="button" style="margin-top:12px;background:var(--ver)">永久注销账号</button></div>' +
       '<div id="aiCfgMount"></div>';
     if (window.AtlasAiCfg) window.AtlasAiCfg.renderSettings(document.getElementById('aiCfgMount'));
+    var betaBtn = document.getElementById('stBetaBtn');
+    if (betaBtn) {
+      betaBtn.addEventListener('click', function () {
+        var inp = document.getElementById('stBetaCode');
+        var code = (inp ? inp.value : '').trim();
+        if (!code) { toast('请输入内测码'); return; }
+        betaBtn.disabled = true;
+        AtlasUser.json('/api/auth/beta', 'POST', { code: code }).then(function (d) {
+          state.user.edition = (d && d.edition) || 'beta';
+          renderHero();
+          toast('兑换成功！已升级为内测版');
+          renderSettings(body);
+        }).catch(function (e) {
+          toast('兑换失败：' + (e.message || '内测码无效'));
+          betaBtn.disabled = false;
+        });
+      });
+    }
+    document.getElementById('stExportBtn').addEventListener('click', function () {
+      var btn = this;
+      btn.disabled = true;
+      fetch('/api/auth/export', { credentials: 'include' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      }).then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'kaoyan-atlas-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 1500);
+        toast('已开始导出 JSON 数据');
+        btn.disabled = false;
+      }).catch(function (e) {
+        toast('导出失败：' + (e.message || '请稍后再试'));
+        btn.disabled = false;
+      });
+    });
     document.getElementById('stPwBtn').addEventListener('click', function () {
       var btn = this;
       var oldPw = document.getElementById('stOld').value, nw = document.getElementById('stNew').value, nw2 = document.getElementById('stNew2').value;
@@ -2093,7 +2671,7 @@ async function clearPaperRecordsApp(qids) {
       if (!pw) { toast('请输入密码确认'); return; }
       showConfirm({ title: '永久注销账号？', text: '账号及全部个人数据将被永久删除，不可恢复。', okText: '确认注销', danger: true }).then(function (ok) {
         if (!ok) return;
-        AtlasUser.json('/api/auth/delete', 'POST', { password: pw }).then(function () { location.replace('login.html'); })
+        AtlasUser.json('/api/auth/delete', 'POST', { password: pw }).then(function () { location.replace('login.html?next=%2Fapp.html&app=1'); })
           .catch(function (e) { toast('注销失败：' + e.message); });
       });
     });
@@ -2339,7 +2917,7 @@ async function clearPaperRecordsApp(qids) {
       t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       t = t.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
       t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2">');
-      t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" rel="noopener">$1</a>');
       return t;
     }
     var out = [], inUl = false, inOl = false, inCode = false, codeBuf = [];
@@ -2490,7 +3068,7 @@ async function clearPaperRecordsApp(qids) {
     var pr = $('#readerPractice');
     var pSub = (reader.subject && reader.subject.id) || ch.subject || '';
     var pCh = (meta && meta.id) || ch.id || '';
-    if (pSub && pCh) { pr.href = 'practice.html?subject=' + encodeURIComponent(pSub) + '&chapter=' + encodeURIComponent(pCh); pr.hidden = false; }
+    if (pSub && pCh) { pr.href = 'practice.html?subject=' + encodeURIComponent(pSub) + '&chapter=' + encodeURIComponent(pCh) + '&app=1'; pr.hidden = false; }
     else pr.hidden = true;
     $('#readerBody').scrollTop = 0;
     $('#readerProgressBar').style.width = '0%';
@@ -2551,17 +3129,276 @@ async function clearPaperRecordsApp(qids) {
     $('#readerProgressBar').style.width = (max > 0 ? Math.min(100, Math.round(b.scrollTop / max * 100)) : 0) + '%';
   });
 
-  /* ---------- 启动 ---------- */
+  /* ---------- 政治史观时间轴（App 内） ---------- */
+  var tlState = { loaded: false, era: 'all', q: '' };
+  subRenderers.timeline = { title: '政治时间轴', render: function (body) { renderTimelineApp(body); } };
+  function renderTimelineApp(body) {
+    body.innerHTML = '<div class="sub-loading">正在加载政治时间轴…</div>';
+    Promise.all([loadScript('assets/timeline-data.js'), loadScript('assets/timeline-links.js')]).then(function () {
+      if (subCurrent !== 'timeline') return;
+      tlState.loaded = true;
+      paintTimelineApp(body);
+    }).catch(function (e) {
+      body.innerHTML = '<div class="sub-loading">时间轴加载失败：' + esc(e && e.message || '请稍后再试') + '</div>';
+    });
+  }
+  function paintTimelineApp(body) {
+    var T = window.TIMELINE || { events: [], eras: [] };
+    var events = (T.events || []).slice().sort(function (a, b) { return (a.year || 0) - (b.year || 0) || String(a.date || '').localeCompare(String(b.date || '')); });
+    var eras = T.eras || [];
+    var relMap = {};
+    (window.TIMELINE_LINKS || []).forEach(function (r) { (relMap[r.event] = relMap[r.event] || []).push(r); });
+    var relLabels = { work: '著作', meeting: '会议', thought: '思想' };
+
+    body.innerHTML =
+      '<div class="search-row"><input class="f-input" id="tlSearch" type="search" placeholder="搜索时间节点、事件、著作或会议…" value="' + esc(tlState.q) + '" style="margin:0"></div>' +
+      '<div class="chips" id="tlEras"></div>' +
+      '<div id="tlList"></div>';
+
+    var eraHost = document.getElementById('tlEras');
+    eraHost.innerHTML = '<button type="button" class="chip' + (tlState.era === 'all' ? ' on' : '') + '" data-era="all">全部 (' + events.length + ')</button>' +
+      eras.map(function (er) {
+        return '<button type="button" class="chip' + (tlState.era === er.id ? ' on' : '') + '" data-era="' + esc(er.id) + '">' + esc(er.name) + '</button>';
+      }).join('');
+
+    function paintList() {
+      var q = tlState.q.trim().toLowerCase();
+      var list = events.filter(function (ev) {
+        if (tlState.era !== 'all' && ev.era !== tlState.era) return false;
+        if (!q) return true;
+        var relTxt = (relMap[ev.id] || []).map(function (r) { return (r.name || '') + ' ' + (r.note || ''); }).join(' ');
+        return ((ev.title || '') + ' ' + (ev.summary || '') + ' ' + (ev.date || '') + ' ' + relTxt).toLowerCase().indexOf(q) >= 0;
+      });
+      var host = document.getElementById('tlList');
+      if (!list.length) {
+        host.innerHTML = '<div class="empty-note">没有匹配的时间节点。</div>';
+        return;
+      }
+      var html = '';
+      eras.forEach(function (er) {
+        var sub = list.filter(function (ev) { return ev.era === er.id; });
+        if (!sub.length) return;
+        html += '<div class="list-head">' + esc(er.name) + ' · ' + esc(er.range || '') + '</div>';
+        sub.forEach(function (ev) {
+          var firstLink = (ev.links && ev.links[0]) || {};
+          var rels = relMap[ev.id] || [];
+          html += '<div class="tl-card" style="border-left:3px solid ' + esc(er.color || 'var(--ver)') + '">' +
+            '<div class="tl-date">' + esc(ev.date || ev.year || '') + '</div>' +
+            '<div class="tl-title">' + esc(ev.title || '') + '</div>' +
+            '<div class="tl-summary">' + esc(ev.summary || '') + '</div>' +
+            '<div class="tl-actions">' +
+              (ev.links || []).map(function (lk) {
+                return '<button type="button" class="tl-btn" data-tl-read="' + esc('politics:' + (lk.chapter || '') + ':' + (lk.kp || '')) + '">' + esc(lk.label || '精读讲义') + '</button>';
+              }).join('') +
+              '<a class="tl-btn" href="practice.html?subject=politics&chapter=' + encodeURIComponent(firstLink.chapter || 'pol-05') + '&kp=' + encodeURIComponent(firstLink.kp || '') + '&app=1">刷对应章节</a>' +
+            '</div>' +
+            (rels.length
+              ? '<div class="tl-rels">' + rels.map(function (r) {
+                  return '<div class="tl-rel"><span class="tl-rel-tag">' + esc(relLabels[r.type] || '关联') + '</span> <strong>' + esc(r.name || '') + '</strong>' + (r.date ? ' (' + esc(r.date) + ')' : '') +
+                    (r.note ? '<div class="row-meta" style="margin-top:2px">' + esc(r.note) + '</div>' : '') +
+                    (r.chapter ? ' <button type="button" class="tl-link-inline" data-tl-read="' + esc('politics:' + r.chapter + ':' + (r.kp || '')) + '">' + esc(r.label || '查看考点') + '</button>' : '') +
+                  '</div>';
+                }).join('') + '</div>'
+              : '') +
+          '</div>';
+        });
+      });
+      host.innerHTML = html;
+      $$('[data-tl-read]', host).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = (btn.dataset.tlRead || '').split(':');
+          openReader(parts[0] || 'politics', parts[1] || '', '', parts[2] || '');
+        });
+      });
+    }
+
+    eraHost.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-era]');
+      if (!btn) return;
+      tlState.era = btn.dataset.era;
+      $$('.chip', eraHost).forEach(function (c) { c.classList.toggle('on', c === btn); });
+      paintList();
+    });
+    document.getElementById('tlSearch').addEventListener('input', function (e) {
+      tlState.q = e.target.value;
+      paintList();
+    });
+    paintList();
+  }
+
+  /* ---------- 管理控制台（App 内，仅管理员可见） ---------- */
+  subRenderers.admin = { title: '管理控制台', render: function (body) { renderAdminApp(body); } };
+  function renderAdminApp(body) {
+    body.innerHTML = '<div class="sub-loading">正在加载管理数据…</div>';
+    var admState = { betaFilter: 'all', userQuery: '' };
+    function refreshAll() {
+      return Promise.all([
+        AtlasUser.json('/api/health').catch(function () { return {}; }),
+        AtlasUser.json('/api/admin?action=stats'),
+        AtlasUser.json('/api/admin?action=betaCodes&filter=' + encodeURIComponent(admState.betaFilter)),
+        AtlasUser.json('/api/admin?action=users&limit=30' + (admState.userQuery ? '&q=' + encodeURIComponent(admState.userQuery) : ''))
+      ]).then(function (arr) {
+        if (subCurrent !== 'admin') return;
+        paintAdminApp(arr[0], arr[1], arr[2], arr[3]);
+      }).catch(function (e) {
+        body.innerHTML = '<div class="card"><div class="row-title">无管理员权限或加载失败</div><p class="view-note">' + esc(e && e.message || '') + '</p></div>';
+      });
+    }
+    function paintAdminApp(health, stats, beta, usersData) {
+      var st = (stats && stats.stats) || stats || {};
+      var codes = (beta && beta.codes) || [];
+      var users = (usersData && usersData.users) || [];
+      body.innerHTML =
+        '<div class="card"><div class="row-title">系统概览与健康</div>' +
+        '<div class="adm-pills">' +
+          '<span class="adm-pill">数据库 ' + esc((health && health.d1) ? '正常' : '未知') + '</span>' +
+          '<span class="adm-pill">AI 批改 ' + esc((health && health.ai) ? '就绪' : '待检测') + '</span>' +
+          '<span class="adm-pill">总用户 ' + esc(st.totalUsers != null ? st.totalUsers : (st.users != null ? st.users : '—')) + '</span>' +
+          '<span class="adm-pill">内测用户 ' + esc(st.betaUsers != null ? st.betaUsers : '—') + '</span>' +
+        '</div></div>' +
+        '<div class="card"><div class="row-title">内测码管理</div>' +
+        '<div class="adm-row">' +
+          '<select class="f-select" id="admBetaN" style="margin:0;width:auto"><option value="1">1 个</option><option value="5" selected>5 个</option><option value="10">10 个</option><option value="20">20 个</option><option value="50">50 个</option></select>' +
+          '<button class="btn-main" id="admBetaGen" type="button" style="width:auto;padding:0 16px">生成内测码</button>' +
+          '<button class="btn-sub danger" id="admBetaPurge" type="button" style="width:auto;padding:0 12px">清未使用</button>' +
+        '</div>' +
+        '<div id="admCodeList" class="adm-code-list">' +
+        (codes.length
+          ? codes.slice(0, 30).map(function (c) {
+              var used = !!c.usedBy;
+              return '<div class="adm-code-item">' +
+                '<div><code>' + esc(c.code) + '</code><div class="row-meta">' + (used ? '已兑换：' + esc(c.usedByNickname || c.usedBy) : '未使用') + '</div></div>' +
+                '<div class="adm-code-ops">' +
+                  '<button type="button" class="btn-sub" data-copy-code="' + esc(c.code) + '">复制</button>' +
+                  (!used ? '<button type="button" class="btn-sub danger" data-del-code="' + esc(c.code) + '">删</button>' : '') +
+                '</div></div>';
+            }).join('')
+          : '<div class="empty-note">暂无内测码</div>') +
+        '</div></div>' +
+        '<div class="card"><div class="row-title">用户管理</div>' +
+        '<div class="adm-row"><input class="f-input" id="admUserQ" placeholder="搜昵称或手机号…" value="' + esc(admState.userQuery) + '" style="margin:0;flex:1"><button class="btn-sub" id="admUserGo" type="button" style="width:auto;padding:0 14px">筛选</button></div>' +
+        '<div id="admUserList">' +
+        (users.length
+          ? users.map(function (u) {
+              var isBeta = u.edition === 'beta' || u.role === 'admin';
+              return '<div class="adm-user-item">' +
+                '<div><strong>' + esc(u.nickname || '未命名') + '</strong> <span class="row-meta">' + esc(u.phone || '') + ' · ' + esc(u.edition || 'standard') + (u.banned ? ' · 已封禁' : '') + '</span></div>' +
+                '<div class="adm-code-ops">' +
+                  (u.role !== 'admin'
+                    ? '<button type="button" class="btn-sub" data-set-ed="' + esc(u.id) + '" data-ed="' + (isBeta ? 'standard' : 'beta') + '">' + (isBeta ? '降标准' : '升内测') + '</button>' +
+                      '<button type="button" class="btn-sub danger" data-ban-u="' + esc(u.id) + '" data-ban="' + (u.banned ? '0' : '1') + '">' + (u.banned ? '解封' : '封禁') + '</button>'
+                    : '<span class="row-meta">管理员</span>') +
+                '</div></div>';
+            }).join('')
+          : '<div class="empty-note">暂无匹配用户</div>') +
+        '</div></div>';
+
+      document.getElementById('admBetaGen').addEventListener('click', function () {
+        var n = parseInt(document.getElementById('admBetaN').value, 10) || 5;
+        AtlasUser.json('/api/admin', 'POST', { action: 'betaCodes.create', count: n }).then(function (r) {
+          var created = (r && r.codes) || [];
+          toast('已生成 ' + created.length + ' 个内测码');
+          refreshAll();
+        }).catch(function (e) { toast('生成失败：' + e.message); });
+      });
+      document.getElementById('admBetaPurge').addEventListener('click', function () {
+        showConfirm({ title: '清理全部未使用内测码？', text: '仅删除未兑换的内测码。', okText: '确认清理', danger: true }).then(function (ok) {
+          if (!ok) return;
+          AtlasUser.json('/api/admin', 'POST', { action: 'betaCodes.deleteMany', scope: 'unused' }).then(function () {
+            toast('已清理未使用内测码');
+            refreshAll();
+          }).catch(function (e) { toast('清理失败：' + e.message); });
+        });
+      });
+      $$('[data-copy-code]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var txt = b.dataset.copyCode;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () { toast('已复制 ' + txt); }).catch(function () { toast(txt); });
+          } else toast(txt);
+        });
+      });
+      $$('[data-del-code]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          AtlasUser.json('/api/admin', 'POST', { action: 'betaCodes.delete', code: b.dataset.delCode }).then(function () {
+            toast('已删除');
+            refreshAll();
+          }).catch(function (e) { toast('删除失败：' + e.message); });
+        });
+      });
+      document.getElementById('admUserGo').addEventListener('click', function () {
+        admState.userQuery = document.getElementById('admUserQ').value.trim();
+        refreshAll();
+      });
+      $$('[data-set-ed]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          AtlasUser.json('/api/admin', 'POST', { action: 'user.setEdition', userId: b.dataset.setEd, edition: b.dataset.ed }).then(function () {
+            toast('版本已更新');
+            refreshAll();
+          }).catch(function (e) { toast('操作失败：' + e.message); });
+        });
+      });
+      $$('[data-ban-u]', body).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var act = b.dataset.ban === '1' ? 'ban' : 'unban';
+          AtlasUser.json('/api/admin', 'POST', { action: act, userId: b.dataset.banU }).then(function () {
+            toast(act === 'ban' ? '已封禁' : '已解封');
+            refreshAll();
+          }).catch(function (e) { toast('操作失败：' + e.message); });
+        });
+      });
+    }
+    refreshAll();
+  }
+
+  /* ---------- 启动与 Hash 路由 ---------- */
+  function applyAppHash() {
+    var h = (location.hash || '#home').slice(1);
+    if (!h) { switchView('home'); return; }
+    if (h.indexOf('attempt=') === 0) {
+      var aid = decodeURIComponent(h.slice(8));
+      switchView('me');
+      if (aid) window.__atlasOpenAttempt(aid);
+      else openSub('analytics');
+      return;
+    }
+    if (h.indexOf('read=') === 0) {
+      var parts = decodeURIComponent(h.slice(5)).split(':');
+      openReader(parts[0] || '', parts[1] || '', '', parts[2] || '');
+      return;
+    }
+    if (subRenderers[h]) {
+      openSub(h);
+      return;
+    }
+    switchView(h);
+  }
+
   function boot() {
     AtlasUser.ready.then(function (user) {
       state.user = user;
-      switchView((location.hash || '#home').slice(1));
-      AtlasUser.json('/api/profile').then(function (r) {
-        state.profile = r.profile || {};
-        renderHero();
-        // 管理员入口
-        AtlasUser.json('/api/admin').then(function () { $('#adminEntry').hidden = false; }).catch(function () {});
+      applyAppHash();
+      window.addEventListener('hashchange', applyAppHash);
+
+      var bootPromise = window.__atlasBoot || Promise.resolve(null);
+      bootPromise.then(function (bd) {
+        if (bd && bd.profile) {
+          state.profile = bd.profile;
+          renderHero();
+          return;
+        }
+        return AtlasUser.json('/api/profile').then(function (r) {
+          state.profile = r.profile || {};
+          renderHero();
+        });
       }).catch(function () { renderHero(); });
+
+      if (user && user.role === 'admin') {
+        $('#adminEntry').hidden = false;
+      } else {
+        AtlasUser.json('/api/admin').then(function () { $('#adminEntry').hidden = false; }).catch(function () {});
+      }
+
       AtlasUser.load('practice', { rec: {} }).then(function (d) {
         state.practiceRec = (d && d.rec) || {};
         renderToday();
@@ -2570,14 +3407,18 @@ async function clearPaperRecordsApp(qids) {
       AtlasUser.load('vocab', { rec: {} }).then(function (d) { state.vocabState = d || {}; renderToday(); }).catch(function () {});
       AtlasUser.load('review', {}).then(function (d) { state.reviewState = d || {}; renderToday(); }).catch(function () {});
       AtlasUser.load('plan', {}).then(function (d) { state.planState = d || {}; renderToday(); }).catch(function () {});
-      AtlasUser.json('/api/attempts').then(function (r) {
-        state.attempts = r.attempts || r || [];
+
+      var attReq = AtlasUser.attemptsSummary
+        ? AtlasUser.attemptsSummary()
+        : AtlasUser.json('/api/attempts?summary=1').catch(function () { return AtlasUser.json('/api/attempts'); });
+      attReq.then(function (r) {
+        state.attempts = (r && r.attempts) || r || [];
         renderRecent(state.attempts);
       }).catch(function () {
         $('#recentEmpty').textContent = '成绩加载失败，稍后重试。';
       });
     }).catch(function () {
-      location.replace('login.html');
+      location.replace('login.html?next=%2Fapp.html&app=1');
     });
   }
   boot();

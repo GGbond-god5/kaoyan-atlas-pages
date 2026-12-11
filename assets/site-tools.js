@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+  const IS_APP = !!(window.AtlasApp || /[?&]app=1(?:&|$)/.test(location.search) || (() => { try { return sessionStorage.getItem('atlas.inApp') === '1'; } catch (e) { return false; } })());
+  if (IS_APP) return;
   const FEEDBACK_EMAIL = '15398831795@163.com';
   const header = document.querySelector('header');
   if (!header) return;

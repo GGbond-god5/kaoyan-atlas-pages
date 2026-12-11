@@ -92,6 +92,9 @@
     document.body.appendChild(p);
     els = { panel: p, msgs: p.querySelector('.gd-msgs'), input: p.querySelector('textarea'), send: p.querySelector('.gd-send'), preview: p.querySelector('.gd-preview'), file: p.querySelector('input[type=file]') };
     fab.addEventListener('click', function () {
+      var railEl = document.getElementById('atlasRail');
+      var railHide = document.getElementById('railHide');
+      if (railEl && !railEl.classList.contains('is-collapsed') && railHide) railHide.click();
       p.style.display = 'flex'; fab.style.display = 'none';
       if (!msgs.length) addMsg('assistant', '你好，我是小观。可以问我站内功能怎么用（比如上传资料、看学情分析），也可以直接发题目——打字或点「图片」拍照，我按步骤给你讲。');
       els.input.focus();

@@ -91,12 +91,28 @@
   </footer>
 </div>
 
+<script>
+var __atlasIsApp = !!(window.AtlasApp || /[?&]app=1(?:&|$)/.test(location.search) || /app\.html/.test(new URLSearchParams(location.search).get('next') || '') || (function () { try { return sessionStorage.getItem('atlas.inApp') === '1'; } catch (e) { return false; } })());
+if (__atlasIsApp) {
+  document.documentElement.classList.add('in-app');
+  try { sessionStorage.setItem('atlas.inApp', '1'); } catch (e) {}
+}
+</script>
 <script src="assets/config.js?v=2027-11-12"></script>
 <script src="assets/auth.js?v=4"></script>
 <script>
 (function () {
   'use strict';
   var A = window.AtlasAuth;
+  var IS_APP = !!window.__atlasIsApp;
+
+  if (IS_APP) {
+    var ab = document.querySelector('.abrand');
+    if (ab) { ab.removeAttribute('href'); ab.style.cursor = 'default'; }
+    document.querySelectorAll('a[href^="login.html"]').forEach(function (a) {
+      a.href = 'login.html?next=%2Fapp.html&app=1';
+    });
+  }
 
   document.getElementById('examDays').textContent = A.examDays();
 
@@ -210,9 +226,9 @@
       try {
         if (registration.user && registration.user.id) localStorage.setItem('atlas.welcome.pending', registration.user.id);
       } catch (e) { /* 不影响注册 */ }
-      A.alertBox(alertEl, '注册成功，正在进入图谱…', 'ok');
+      A.alertBox(alertEl, IS_APP ? '注册成功，正在进入 App…' : '注册成功，正在进入图谱…', 'ok');
       setTimeout(function () {
-        location.href = 'index.html';
+        location.href = IS_APP ? 'app.html' : 'index.html';
       }, 600);
     } catch (err) {
       A.alertBox(alertEl, err.message);
