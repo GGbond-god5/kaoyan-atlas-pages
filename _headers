@@ -5,6 +5,12 @@
 /assets/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
+/assets/questions/manifest.json
+  Cache-Control: no-cache
+
+/assets/questions-guest/manifest.json
+  Cache-Control: no-cache
+
 /content/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 

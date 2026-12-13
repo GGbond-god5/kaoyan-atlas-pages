@@ -33,14 +33,26 @@
     loaded[subject] = true;
     if (window.AtlasQuestions._sink) window.AtlasQuestions._sink(fresh);
   }
+  var manifestPromise = null;
+  function getManifest() {
+    if (manifestPromise) return manifestPromise;
+    manifestPromise = shardDir().then(function (dir) {
+      return fetch(dir + 'manifest.json', { credentials: 'include', cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    });
+    return manifestPromise;
+  }
   function load(subject) {
     if (!subject || subject === 'all') return Promise.all(SUBJECTS.map(load));
     if (loaded[subject]) return Promise.resolve();
     if (loading[subject]) return loading[subject];
-    loading[subject] = shardDir().then(function (dir) {
+    loading[subject] = Promise.all([shardDir(), getManifest()]).then(function (res) {
+      var dir = res[0], m = res[1];
+      var ver = (m && m.versions && m.versions[subject]) || '4';
       return new Promise(function (resolve, reject) {
         var sc = document.createElement('script');
-        sc.src = dir + encodeURIComponent(subject) + '.js?v=3';
+        sc.src = dir + encodeURIComponent(subject) + '.js?v=' + encodeURIComponent(ver);
         sc.onload = function () { loaded[subject] = true; resolve(); };
         sc.onerror = function () { delete loading[subject]; reject(new Error('题库分片加载失败：' + subject)); };
         document.head.appendChild(sc);
@@ -92,10 +104,6 @@
     _add: add,
     _sink: null,
     isLoaded: function (s) { return !!loaded[s]; },
-    manifest: shardDir().then(function (dir) {
-      return fetch(dir + 'manifest.json', { credentials: 'include' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
-    }),
+    manifest: getManifest(),
   };
 })();

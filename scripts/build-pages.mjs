@@ -1,4 +1,5 @@
 // 只把线上需要的静态文件复制到 dist/，避免把 server/、docs/、src/ 暴露出去
+import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import "./build-import-skill.mjs";
 import "./build-lazy-notes.mjs";
@@ -127,19 +128,22 @@ for (const q of qData.items || []) {
   if (!bySubject.has(s)) bySubject.set(s, []);
   bySubject.get(s).push(q);
 }
-const manifest = { total: 0, subjects: {} };
+const manifest = { total: 0, subjects: {}, versions: {} };
+const shardHash = (txt) => createHash("sha256").update(txt).digest("hex").slice(0, 8);
 if (!CONTEST) { // 参赛版不带全量分片（含肖1000/模拟卷数据），只发游客分片
   mkdirSync(`${OUT}/assets/questions`, { recursive: true });
   for (const [subj, list] of bySubject) {
-    writeFileSync(`${OUT}/assets/questions/${subj}.js`, `AtlasQuestions._add(${JSON.stringify(subj)}, ${JSON.stringify(list)});\n`);
+    const body = `AtlasQuestions._add(${JSON.stringify(subj)}, ${JSON.stringify(list)});\n`;
+    writeFileSync(`${OUT}/assets/questions/${subj}.js`, body);
     manifest.subjects[subj] = list.length;
+    manifest.versions[subj] = shardHash(body);
     manifest.total += list.length;
   }
   writeFileSync(`${OUT}/assets/questions/manifest.json`, JSON.stringify(manifest));
 }
 // 游客分片（2026-11-22）：只含真题（isReal），供未登录游客与参赛版使用；全量分片由中间件对游客屏蔽。
 mkdirSync(`${OUT}/assets/questions-guest`, { recursive: true });
-const gManifest = { total: 0, subjects: {} };
+const gManifest = { total: 0, subjects: {}, versions: {} };
 for (const [subj, list] of bySubject) {
   if (CONTEST && subj === "mechanics") continue; // 参赛版只放公共课：无 807
   const real = list.filter((q) => q.isReal === true);
@@ -150,6 +154,7 @@ for (const [subj, list] of bySubject) {
     .replaceAll("（如李永乐《复习全书》", "（如通行解析");
   writeFileSync(`${OUT}/assets/questions-guest/${subj}.js`, guestShard);
   gManifest.subjects[subj] = real.length;
+  gManifest.versions[subj] = shardHash(guestShard);
   gManifest.total += real.length;
 }
 writeFileSync(`${OUT}/assets/questions-guest/manifest.json`, JSON.stringify(gManifest));
