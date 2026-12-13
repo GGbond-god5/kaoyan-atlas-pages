@@ -763,6 +763,12 @@
     var isEssay = isEnglish && /作文/.test(q.kind || '');
     var hasGuide = isEssay && graded && colOk('作文提升指导') && !!(r.comments || (Array.isArray(r.grammar) && r.grammar.length) || (Array.isArray(r.upgrades) && r.upgrades.length));
 
+    if (r.manualReview) {
+      html += '<div class="pr-manual-badge"><b>已人工复核</b>' +
+        (r.aiOriginalScore != null ? '<span>原 AI 评分 ' + round1(r.aiOriginalScore) + ' 分 → 复核为 ' + round1(r.score) + ' 分</span>' : '<span>复核评分 ' + round1(r.score) + ' 分</span>') +
+        (r.manualReview.note ? '<span class="pr-manual-note">复核说明：' + esc(r.manualReview.note) + '</span>' : '') +
+      '</div>';
+    }
     if (failed) {
       html += '<div class="ad-warn"><span>本次批改未成功</span>' + esc(r.error || '服务波动导致批改中断') + ' <button type="button" class="mark-btn" data-regrade="' + esc(q.id) + '">重新批改</button></div>';
     }
@@ -882,19 +888,31 @@
       var anaCfg = SA ? SA.config(a.subject) : null;
       var colOk = function (col) { return !SA || SA.columnAllowed(a.subject, col); };
 
-      var sumGraded = 0, sumScore = 0, sumMax = 0;
+      var sumGraded = 0, sumScore = 0, sumMax = 0, sumRate = null;
       var cFull = 0, cPart = 0, cZero = 0, cPend = 0;
-      qs.forEach(function (q) {
-        var rr = (a.results || {})[q.id] || {};
-        var rt = rate(rr);
-        if (rr.status === 'graded' && Number(rr.maxScore) > 0) {
-          sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore);
-          if (rt >= 1) cFull++;
-          else if (rt > 0) cPart++;
-          else cZero++;
-        } else cPend++;
-      });
-      var sumRate = sumMax > 0 ? sumScore / sumMax : null;
+      function recomputeStats() {
+        sumGraded = 0; sumScore = 0; sumMax = 0;
+        cFull = 0; cPart = 0; cZero = 0; cPend = 0;
+        qs.forEach(function (q) {
+          var rr = (a.results || {})[q.id] || {};
+          var rt = rate(rr);
+          if (rr.status === 'graded' && Number(rr.maxScore) > 0) {
+            sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore);
+            if (rt >= 1) cFull++;
+            else if (rt > 0) cPart++;
+            else cZero++;
+          } else cPend++;
+        });
+        sumRate = sumMax > 0 ? sumScore / sumMax : null;
+        var stAtt = (state.attempts || []).filter(function (x) { return x.id === a.id; })[0];
+        if (stAtt) {
+          stAtt.results = Object.assign({}, a.results || {});
+          stAtt.score = sumScore;
+          stAtt.knownMaxScore = sumMax;
+          stAtt.status = sumGraded === qs.length ? 'graded' : 'pending';
+        }
+      }
+      recomputeStats();
 
       var firstWrongIdx = qs.findIndex(function (q) {
         var rr = (a.results || {})[q.id] || {};
@@ -908,6 +926,7 @@
         coachData: (a.coachAnalysis && (a.coachAnalysis.structured || a.coachAnalysis.reply)) ? a.coachAnalysis : null,
         analysisReply: (a.coachAnalysis && a.coachAnalysis.reply) || null,
         sheetOpen: false,
+        qaMap: {},
       };
 
       function matchesFilter(idx) {
@@ -1066,6 +1085,52 @@
           '</div>';
         }
 
+        var curMaxScore = round1(Number(r.maxScore || q.maxScore || 5));
+        var curScoreVal = r.score != null && Number.isFinite(Number(r.score)) ? round1(r.score) : '';
+        var revNoteVal = (r.manualReview && r.manualReview.note) ? r.manualReview.note : '';
+        var reviewBoxHtml =
+          '<div class="pr-review-box" id="prReviewBox" hidden>' +
+            '<div class="pr-review-head"><b>人工复核修改评分</b><span>满分 ' + curMaxScore + ' 分</span></div>' +
+            '<div class="pr-review-row">' +
+              '<label>复核得分：<input type="number" id="prReviewScore" min="0" max="' + curMaxScore + '" step="0.5" value="' + esc(curScoreVal) + '"> / ' + curMaxScore + ' 分</label>' +
+              '<div class="pr-review-presets">' +
+                '<button type="button" data-rev-preset="0">0 分</button>' +
+                '<button type="button" data-rev-preset="half">半分</button>' +
+                '<button type="button" data-rev-preset="full">满分</button>' +
+              '</div>' +
+            '</div>' +
+            '<input type="text" class="pr-review-note-in" id="prReviewNote" maxlength="300" placeholder="复核说明（选填，例如：步骤等价应给过程分 / 错判纠正）" value="' + esc(revNoteVal) + '">' +
+            '<div class="pr-review-acts">' +
+              '<button type="button" class="btn" id="prReviewSave">保存复核评分</button>' +
+              (r.manualReview && r.aiOriginalScore != null ? '<button type="button" class="btn ghost" id="prReviewReset">恢复 AI 原分（' + round1(r.aiOriginalScore) + '）</button>' : '') +
+              '<span class="pr-review-msg" id="prReviewMsg"></span>' +
+            '</div>' +
+          '</div>';
+
+        var qaState = rvState.qaMap[q.id] || { conversationId: '', turns: [] };
+        rvState.qaMap[q.id] = qaState;
+        var qaPanelHtml =
+          '<div class="pr-qa-panel" id="prQaPanel">' +
+            '<div class="pr-qa-head"><b>答案看不懂？向 AI 追问本题</b><span>紧扣本题题干、解析步骤与你的作答即时答疑</span></div>' +
+            '<div class="pr-qa-chips">' +
+              '<button type="button" class="pr-qa-chip" data-qa-chip="解析里的关键步骤没看懂，请拆细一步一步讲清楚。">关键步骤拆细讲</button>' +
+              '<button type="button" class="pr-qa-chip" data-qa-chip="能不能换一种更直观的方法或思路讲解这道题？">换一种方法讲</button>' +
+              '<button type="button" class="pr-qa-chip" data-qa-chip="这道题最容易踩的坑和前提条件是什么？">常见易错点</button>' +
+            '</div>' +
+            '<div class="pr-qa-thread" id="prQaThread"' + (qaState.turns.length ? '' : ' hidden') + '>' +
+              qaState.turns.map(function (t) {
+                return '<div class="pr-qa-msg ' + (t.role === 'user' ? 'user' : 'ai') + '">' +
+                  '<span class="pr-qa-role">' + (t.role === 'user' ? '我' : 'AI') + '</span>' +
+                  '<div class="pr-qa-bubble">' + (t.role === 'user' ? esc(t.content) : fmt(cleanAI(t.content))) + '</div>' +
+                '</div>';
+              }).join('') +
+            '</div>' +
+            '<div class="pr-qa-compose">' +
+              '<input type="text" id="prQaInput" maxlength="600" placeholder="哪里没看懂？比如：第二步积分换限为什么变成那样？">' +
+              '<button type="button" class="btn" id="prQaSend">提问</button>' +
+            '</div>' +
+          '</div>';
+
         var questionSideHtml =
           figsHtml + stemHtml + optsHtml +
           '<div class="pr-block">' + myAnswerHtml + renderDiagnosisHTML(q, r, isEnglish, colOk, idx) + '</div>' +
@@ -1073,8 +1138,11 @@
           '<div class="ad-actions">' +
             '<button type="button" class="mark-btn" data-mark-fav="' + esc(q.id) + '">☆ 收藏</button>' +
             '<button type="button" class="mark-btn" data-mark-wb="' + esc(q.id) + '">＋ 加入错题本</button>' +
+            '<button type="button" class="mark-btn" id="prReviewToggle">✎ 人工复核改分</button>' +
             (graded ? '<button type="button" class="mark-btn" data-explain="' + esc(q.id) + '" data-explain-idx="' + idx + '">' + (r.deepExplain ? '重新生成深度解析' : 'AI 深度解析') + '</button>' : '') +
-          '</div>';
+          '</div>' +
+          reviewBoxHtml +
+          qaPanelHtml;
 
         var bodyInner = hasPassage
           ? '<div class="pr-split"><aside class="pr-passage"><div class="pr-passage-title">' + (isEnglish ? 'READING PASSAGE' : '材料正文') + '</div>' + passageHTML(q.passage, q.kind === '完形', isEnglish) + '</aside><div class="pr-qmain">' + questionSideHtml + '</div></div>'
@@ -1158,7 +1226,7 @@
           });
         }
 
-        wireQuestionActions(host, idx);
+        wireQuestionActions(host, idx, q, r, ans);
         var actBox = host.querySelector('.ad-actions');
         if (window.AtlasMarks && actBox) window.AtlasMarks.wire(actBox);
         if (window.AtlasKatex) window.AtlasKatex.render(document.getElementById('prPaperCard'));
@@ -1363,7 +1431,7 @@
         });
       }
 
-      function wireQuestionActions(host, idx) {
+      function wireQuestionActions(host, idx, curQ, curRes, curAns) {
         host.querySelectorAll('[data-explain]').forEach(function (b) {
           b.addEventListener('click', async function () {
             var box = document.getElementById('adDeep' + b.dataset.explainIdx);
@@ -1395,6 +1463,166 @@
             }
           });
         });
+
+        /* 人工复核改分 */
+        var revToggle = host.querySelector('#prReviewToggle');
+        var revBox = host.querySelector('#prReviewBox');
+        if (revToggle && revBox && curQ) {
+          var maxSc = round1(Number((curRes && curRes.maxScore) || curQ.maxScore || 5));
+          var scInput = host.querySelector('#prReviewScore');
+          var noteInput = host.querySelector('#prReviewNote');
+          var saveRevBtn = host.querySelector('#prReviewSave');
+          var resetRevBtn = host.querySelector('#prReviewReset');
+          var msgEl = host.querySelector('#prReviewMsg');
+          revToggle.addEventListener('click', function () {
+            revBox.hidden = !revBox.hidden;
+            revToggle.classList.toggle('on', !revBox.hidden);
+            if (!revBox.hidden && scInput) scInput.focus();
+          });
+          host.querySelectorAll('[data-rev-preset]').forEach(function (pb) {
+            pb.addEventListener('click', function () {
+              if (!scInput) return;
+              var p = pb.dataset.revPreset;
+              scInput.value = p === '0' ? '0' : p === 'full' ? String(maxSc) : String(Math.round(maxSc * 5) / 10);
+            });
+          });
+          if (saveRevBtn) saveRevBtn.addEventListener('click', async function () {
+            var val = Number(scInput && scInput.value);
+            if (!Number.isFinite(val) || val < 0 || val > maxSc) {
+              if (msgEl) msgEl.textContent = '请输入 0–' + maxSc + ' 之间的分数';
+              return;
+            }
+            saveRevBtn.disabled = true;
+            if (msgEl) msgEl.textContent = '保存中…';
+            try {
+              var out = await window.AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/review', 'POST', {
+                questionId: curQ.id,
+                score: val,
+                note: noteInput ? noteInput.value : ''
+              });
+              a.results = a.results || {};
+              a.results[curQ.id] = out.result || Object.assign({}, curRes || {}, { score: val, status: 'graded' });
+              recomputeStats();
+              render();
+              renderDetailShell();
+            } catch (e) {
+              saveRevBtn.disabled = false;
+              if (msgEl) msgEl.textContent = '保存失败：' + e.message;
+            }
+          });
+          if (resetRevBtn) resetRevBtn.addEventListener('click', async function () {
+            resetRevBtn.disabled = true;
+            if (msgEl) msgEl.textContent = '恢复中…';
+            try {
+              var out = await window.AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/review', 'POST', {
+                questionId: curQ.id,
+                reset: true
+              });
+              a.results = a.results || {};
+              a.results[curQ.id] = out.result;
+              recomputeStats();
+              render();
+              renderDetailShell();
+            } catch (e) {
+              resetRevBtn.disabled = false;
+              if (msgEl) msgEl.textContent = '恢复失败：' + e.message;
+            }
+          });
+        }
+
+        /* 单题 AI 提问对话栏 */
+        var qaPanel = host.querySelector('#prQaPanel');
+        if (qaPanel && curQ) {
+          var qaState = rvState.qaMap[curQ.id] || (rvState.qaMap[curQ.id] = { conversationId: '', turns: [] });
+          var qaThread = host.querySelector('#prQaThread');
+          var qaInput = host.querySelector('#prQaInput');
+          var qaSend = host.querySelector('#prQaSend');
+          var qaBusy = false;
+
+          function appendQaTurn(role, text) {
+            if (!qaThread) return null;
+            qaThread.hidden = false;
+            var d = document.createElement('div');
+            d.className = 'pr-qa-msg ' + (role === 'user' ? 'user' : 'ai');
+            d.innerHTML = '<span class="pr-qa-role">' + (role === 'user' ? '我' : 'AI') + '</span>' +
+              '<div class="pr-qa-bubble">' + (text === null ? '<span class="pr-qa-wait">AI 思考中…</span>' : (role === 'user' ? esc(text) : fmt(cleanAI(text)))) + '</div>';
+            qaThread.appendChild(d);
+            if (text !== null && role === 'ai' && window.AtlasKatex) window.AtlasKatex.render(d);
+            qaThread.scrollTop = qaThread.scrollHeight;
+            return d;
+          }
+
+          function buildQuestionContext(userQ) {
+            var pieces = [
+              '当前题目（第 ' + (idx + 1) + ' 题 · ' + subjectName(curQ.subject || a.subject, [a]) + ' · ' + (curQ.kind || '') + (curQ.kpName ? ' · ' + curQ.kpName : '') + '）：',
+              curQ.passage ? '【材料/原文】\n' + String(curQ.passage).slice(0, 1500) : '',
+              '【题干】\n' + String(curQ.text || '').slice(0, 1800),
+              curQ.answer ? '【参考答案】' + String(curQ.answer).slice(0, 800) : '',
+              (curQ.steps && curQ.steps.length) ? '【参考解析】\n' + curQ.steps.join('\n').slice(0, 2200) : '',
+              (curAns && (curAns.work || (curAns.selected && curAns.selected.length)))
+                ? '【我的作答】' + (curAns.work || curAns.selected.join(''))
+                : '',
+              (curRes && curRes.status === 'graded')
+                ? '【批改情况】得分 ' + curRes.score + '/' + curRes.maxScore + (curRes.comments ? '；评语：' + String(curRes.comments).slice(0, 300) : '')
+                : '',
+              '\n我的问题：' + userQ
+            ];
+            return pieces.filter(Boolean).join('\n');
+          }
+
+          async function sendQa(presetText) {
+            var qTxt = String(presetText != null ? presetText : (qaInput && qaInput.value) || '').trim();
+            if (!qTxt || qaBusy) return;
+            if (presetText == null && qaInput) qaInput.value = '';
+            qaBusy = true;
+            if (qaSend) qaSend.disabled = true;
+            if (qaInput) qaInput.disabled = true;
+            appendQaTurn('user', qTxt);
+            var waitRow = appendQaTurn('ai', null);
+            var isFirst = qaState.turns.length === 0;
+            qaState.turns.push({ role: 'user', content: qTxt });
+            try {
+              var msgContent = isFirst ? buildQuestionContext(qTxt) : qTxt;
+              var reqMsgs = qaState.conversationId
+                ? [{ role: 'user', content: msgContent }]
+                : qaState.turns.map(function (t, ti) {
+                    return ti === 0 && t.role === 'user' ? { role: 'user', content: buildQuestionContext(t.content) } : t;
+                  });
+              var resp = await window.AtlasUser.json('/api/coach', 'POST', {
+                conversationId: qaState.conversationId || undefined,
+                context: { source: 'question-qa', attemptId: a.id, questionId: curQ.id, subject: curQ.subject || a.subject },
+                messages: reqMsgs
+              });
+              if (resp && resp.conversationId) qaState.conversationId = resp.conversationId;
+              var ansTxt = (resp && resp.reply) || '暂无回复，请稍后重试。';
+              qaState.turns.push({ role: 'assistant', content: ansTxt });
+              if (waitRow) {
+                var bub = waitRow.querySelector('.pr-qa-bubble');
+                if (bub) bub.innerHTML = fmt(cleanAI(ansTxt));
+                if (window.AtlasKatex) window.AtlasKatex.render(waitRow);
+              }
+            } catch (e) {
+              qaState.turns.pop();
+              if (waitRow) {
+                var errBub = waitRow.querySelector('.pr-qa-bubble');
+                if (errBub) errBub.textContent = '提问失败：' + (e && e.message ? e.message : '请稍后重试');
+              }
+              if (presetText == null && qaInput) qaInput.value = qTxt;
+            } finally {
+              qaBusy = false;
+              if (qaSend) qaSend.disabled = false;
+              if (qaInput) { qaInput.disabled = false; qaInput.focus(); }
+            }
+          }
+
+          qaPanel.querySelectorAll('[data-qa-chip]').forEach(function (ch) {
+            ch.addEventListener('click', function () { sendQa(ch.getAttribute('data-qa-chip')); });
+          });
+          if (qaSend) qaSend.addEventListener('click', function () { sendQa(null); });
+          if (qaInput) qaInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendQa(null); }
+          });
+        }
       }
 
       if (detailKeyHandler) window.removeEventListener('keydown', detailKeyHandler);

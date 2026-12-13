@@ -1460,8 +1460,63 @@
     if (data.revised) html += `<div class="ai-sec"><b>${revLabel}</b><div class="ai-revised">${esc(cleanTxt(data.revised)).replace(/\n/g, "<br>")}</div></div>`;
     if (isEnglish && Array.isArray(data.grammar) && data.grammar.length) html += `<div class="ai-sec"><b>语法问题</b><br>${data.grammar.map(g => `${esc(g.original)} → ${esc(g.corrected)}${g.reason ? `（${esc(g.reason)}）` : ""}`).join("<br>")}</div>`;
     if (isEnglish && Array.isArray(data.upgrades) && data.upgrades.length) html += `<div class="ai-sec"><b>句子升级</b><br>${data.upgrades.map(u => `${esc(u.original)} → ${esc(u.upgraded)}${u.note ? `（${esc(u.note)}）` : ""}`).join("<br>")}</div>`;
-    box.innerHTML = html;
+    const canManual = !!(session && session.attempt && session.attempt.id && q && q.id && !sealed());
+    const manualBadge = data.manualReview
+      ? `<div class="ai-sec"><b>已人工复核</b>${data.aiOriginalScore != null ? `（原 AI ${data.aiOriginalScore} 分 → 复核 ${data.score} 分）` : ""}${data.manualReview.note ? `<br>${esc(data.manualReview.note)}` : ""}</div>`
+      : "";
+    const curMaxSc = Number(data.maxScore || (q && q.maxScore) || 5);
+    const manualEditor = canManual
+      ? `<div class="ai-sec"><button type="button" class="btn ghost" id="aiManualToggle">✎ 人工复核改分</button>` +
+        `<div id="aiManualBox" hidden style="margin-top:8px;display:grid;gap:6px">` +
+          `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>得分 <input type="number" id="aiManualScore" min="0" max="${curMaxSc}" step="0.5" value="${data.score != null ? esc(data.score) : ""}" style="width:74px;padding:4px 6px"></label><span>/ ${curMaxSc} 分</span>` +
+          `<button type="button" data-am-preset="0">0分</button><button type="button" data-am-preset="half">半分</button><button type="button" data-am-preset="full">满分</button></div>` +
+          `<input type="text" id="aiManualNote" maxlength="300" placeholder="复核说明（选填）" value="${esc((data.manualReview && data.manualReview.note) || "")}">` +
+          `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="aiManualSave">保存复核评分</button>${data.manualReview && data.aiOriginalScore != null ? `<button type="button" id="aiManualReset">恢复 AI 原分</button>` : ""}<span id="aiManualMsg" class="ai-note"></span></div>` +
+        `</div></div>`
+      : "";
+    box.innerHTML = manualBadge + html + manualEditor;
     renderMath(box);
+    if (canManual) {
+      const tg = box.querySelector("#aiManualToggle");
+      const mb = box.querySelector("#aiManualBox");
+      const scEl = box.querySelector("#aiManualScore");
+      const ntEl = box.querySelector("#aiManualNote");
+      const svEl = box.querySelector("#aiManualSave");
+      const rsEl = box.querySelector("#aiManualReset");
+      const msgEl = box.querySelector("#aiManualMsg");
+      if (tg && mb) tg.onclick = () => { mb.hidden = !mb.hidden; if (!mb.hidden && scEl) scEl.focus(); };
+      box.querySelectorAll("[data-am-preset]").forEach(pb => {
+        pb.onclick = () => {
+          if (!scEl) return;
+          const p = pb.dataset.amPreset;
+          scEl.value = p === "0" ? "0" : p === "full" ? String(curMaxSc) : String(Math.round(curMaxSc * 5) / 10);
+        };
+      });
+      if (svEl) svEl.onclick = async () => {
+        const val = Number(scEl && scEl.value);
+        if (!Number.isFinite(val) || val < 0 || val > curMaxSc) { if (msgEl) msgEl.textContent = `请输入 0–${curMaxSc} 之间的分数`; return; }
+        svEl.disabled = true; if (msgEl) msgEl.textContent = "保存中…";
+        try {
+          const out = await window.AtlasUser.json(`/api/attempts/${encodeURIComponent(session.attempt.id)}/review`, "POST", { questionId: q.id, score: val, note: ntEl ? ntEl.value : "" });
+          session.attempt.results = session.attempt.results || {};
+          session.attempt.results[q.id] = out.result;
+          renderGradeResult(box, out.result, q);
+          renderSheet();
+          updateResultStatus();
+        } catch (err) { svEl.disabled = false; if (msgEl) msgEl.textContent = "保存失败：" + err.message; }
+      };
+      if (rsEl) rsEl.onclick = async () => {
+        rsEl.disabled = true; if (msgEl) msgEl.textContent = "恢复中…";
+        try {
+          const out = await window.AtlasUser.json(`/api/attempts/${encodeURIComponent(session.attempt.id)}/review`, "POST", { questionId: q.id, reset: true });
+          session.attempt.results = session.attempt.results || {};
+          session.attempt.results[q.id] = out.result;
+          renderGradeResult(box, out.result, q);
+          renderSheet();
+          updateResultStatus();
+        } catch (err) { rsEl.disabled = false; if (msgEl) msgEl.textContent = "恢复失败：" + err.message; }
+      };
+    }
   }
   async function aiGrade(photoOnly) {
     const q = current(); if (!q || sealed() || !AI_ENDPOINT) return;

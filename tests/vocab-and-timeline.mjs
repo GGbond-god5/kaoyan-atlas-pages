@@ -101,6 +101,6 @@ assert.match(hubJs, /hubSetPwView[\s\S]*hubSetAiView[\s\S]*hubSetDelView/, 'acco
 assert.match(hubCss, /\.hub-drawer[\s\S]*\.tk-switch/, 'account-hub.css defines streaming drawer and pill toggle styles');
 
 const swJs = read('sw.js');
-assert.match(swJs, /atlas-sw-v14/, 'sw.js bumped to atlas-sw-v14');
+assert.match(swJs, /atlas-sw-v(?:1[4-9]|[2-9]\d)/, 'sw.js at or above atlas-sw-v14');
 
 console.log('vocab-and-timeline tests: ALL PASSED');

@@ -992,21 +992,32 @@ async function clearPaperRecordsApp(qids) {
       });
       var SA = window.AtlasSubjectAnalytics || null;
       var colOk = function (col) { return !SA || SA.columnAllowed(a.subject, col); };
-      var sumScore = 0, sumMax = 0, sumGraded = 0, cFull = 0, cPart = 0, cZero = 0, cPend = 0;
+      var sumScore = 0, sumMax = 0, sumGraded = 0, cFull = 0, cPart = 0, cZero = 0, cPend = 0, sumRate = null;
       function qRate(r) { return r && r.status === 'graded' && Number(r.maxScore) > 0 ? Number(r.score) / Number(r.maxScore) : null; }
       function qCls(rt, status) {
         if (status === 'failed') return 'sc-fail';
         if (rt == null) return 'sc-none';
         return rt >= 1 ? 'sc-full' : rt >= 0.8 ? 'sc-full' : rt > 0 ? 'sc-mid' : 'sc-low';
       }
-      qs.forEach(function (q) {
-        var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
-        if (rr.status === 'graded' && Number(rr.maxScore) > 0) {
-          sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore);
-          if (rt >= 1) cFull++; else if (rt > 0) cPart++; else cZero++;
-        } else cPend++;
-      });
-      var sumRate = sumMax > 0 ? sumScore / sumMax : null;
+      function recalcTotals() {
+        sumScore = 0; sumMax = 0; sumGraded = 0; cFull = 0; cPart = 0; cZero = 0; cPend = 0;
+        qs.forEach(function (q) {
+          var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
+          if (rr.status === 'graded' && Number(rr.maxScore) > 0) {
+            sumGraded++; sumScore += Number(rr.score); sumMax += Number(rr.maxScore);
+            if (rt >= 1) cFull++; else if (rt > 0) cPart++; else cZero++;
+          } else cPend++;
+        });
+        sumRate = sumMax > 0 ? sumScore / sumMax : null;
+        var stAtt = (state.attempts || []).filter(function (x) { return x.id === a.id; })[0];
+        if (stAtt) {
+          stAtt.results = Object.assign({}, a.results || {});
+          stAtt.score = sumScore;
+          stAtt.knownMaxScore = sumMax;
+          stAtt.status = sumGraded === qs.length ? 'graded' : 'pending';
+        }
+      }
+      recalcTotals();
       var firstWrong = qs.findIndex(function (q) {
         var rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
         return rr.status === 'failed' || (rt != null && rt < 1);
@@ -1014,7 +1025,8 @@ async function clearPaperRecordsApp(qids) {
       var rv = {
         view: 'focus', flt: 'all', idx: firstWrong >= 0 ? firstWrong : 0,
         coachData: (a.coachAnalysis && (a.coachAnalysis.structured || a.coachAnalysis.reply)) ? a.coachAnalysis : null,
-        analysisReply: (a.coachAnalysis && a.coachAnalysis.reply) || null
+        analysisReply: (a.coachAnalysis && a.coachAnalysis.reply) || null,
+        qaMap: {}
       };
       function matchFlt(i) {
         var q = qs[i], rr = (a.results || {})[q.id] || {}, rt = qRate(rr);
@@ -1167,6 +1179,11 @@ async function clearPaperRecordsApp(qids) {
               h += '<div class="qd-sec"><span>作答照片（点击放大/旋转 · 共 ' + ansImgs.length + ' 页）</span><div class="qd-photos-grid">' +
                 ansImgs.map(function (u, pi) { return '<button type="button" class="qd-photo-btn" data-qd-photo="' + pi + '"><img loading="lazy" src="' + esc(u) + '" alt="第' + (pi + 1) + '页"><span>第 ' + (pi + 1) + ' 页</span></button>'; }).join('') + '</div></div>';
             }
+            if (r.manualReview) {
+              h += '<div class="qd-manual-badge"><b>已人工复核</b>' +
+                (r.aiOriginalScore != null ? '<span>原 AI ' + (Math.round(Number(r.aiOriginalScore) * 10) / 10) + ' → ' + (Math.round(Number(r.score) * 10) / 10) + ' 分</span>' : '') +
+                (r.manualReview.note ? '<span class="qd-manual-note">说明：' + esc(r.manualReview.note) + '</span>' : '') + '</div>';
+            }
             if (r.status === 'failed') h += '<div class="row-actions"><button type="button" class="btn-sub danger" id="qdRegradeBtn">批改失败 · 重新批改</button></div>';
             if (r.level) h += '<div class="qd-sec"><span>等级</span><p>' + esc(r.level) + '</p></div>';
             if (r.comments) h += '<div class="qd-sec"><span>AI 总评</span><p>' + fmtApp(cleanText(r.comments)) + '</p></div>';
@@ -1198,9 +1215,38 @@ async function clearPaperRecordsApp(qids) {
             if (q.answer) h += '<div class="qd-sec"><span>参考答案</span><p>' + fmtApp(q.answer) + '</p></div>';
             if (q.steps && q.steps.length) h += '<div class="qd-sec"><span>完整解析</span><ol style="padding-left:18px;margin:4px 0">' + q.steps.map(function (st) { return '<li style="margin:4px 0">' + fmtApp(st) + '</li>'; }).join('') + '</ol></div>';
             if (r.deepExplain) h += '<div class="qd-sec"><span>AI 深度解析（强模型）</span><p>' + fmtApp(cleanText(r.deepExplain)) + '</p></div>';
+            var qdMaxSc = Math.round(Number(r.maxScore || q.maxScore || 5) * 10) / 10;
+            var qdCurSc = r.score != null && Number.isFinite(Number(r.score)) ? Math.round(Number(r.score) * 10) / 10 : '';
+            var qaS = rv.qaMap[q.id] || (rv.qaMap[q.id] = { conversationId: '', turns: [] });
             h += '<div class="qd-actions"><button type="button" class="btn-sub" data-mark-fav="' + esc(q.id) + '">☆ 收藏</button><button type="button" class="btn-sub" data-mark-wb="' + esc(q.id) + '">＋ 加入错题本</button>' +
+              '<button type="button" class="btn-sub" id="qdReviewToggle">✎ 人工复核改分</button>' +
               (graded ? '<button type="button" class="btn-sub" id="qdDeepBtn">' + (r.deepExplain ? '重新生成深度解析' : 'AI 深度解析') + '</button>' : '') + '</div>' +
-              '<div class="qd-deep" id="qdDeepBox" hidden></div>';
+              '<div class="qd-review-box" id="qdReviewBox" hidden>' +
+                '<div class="qd-review-row"><label>复核得分：<input type="number" id="qdReviewScore" min="0" max="' + qdMaxSc + '" step="0.5" value="' + esc(qdCurSc) + '"></label><span>/ ' + qdMaxSc + ' 分</span>' +
+                '<button type="button" class="btn-sub" data-qdr-preset="0">0分</button><button type="button" class="btn-sub" data-qdr-preset="half">半分</button><button type="button" class="btn-sub" data-qdr-preset="full">满分</button></div>' +
+                '<input type="text" class="f-input" id="qdReviewNote" maxlength="300" placeholder="复核说明（选填）" value="' + esc((r.manualReview && r.manualReview.note) || '') + '">' +
+                '<div class="row-actions"><button type="button" class="btn-sub" id="qdReviewSave">保存评分</button>' +
+                (r.manualReview && r.aiOriginalScore != null ? '<button type="button" class="btn-sub" id="qdReviewReset">恢复 AI 原分</button>' : '') +
+                '<span class="row-meta" id="qdReviewMsg"></span></div>' +
+              '</div>' +
+              '<div class="qd-deep" id="qdDeepBox" hidden></div>' +
+              '<div class="qd-qa-panel" id="qdQaPanel">' +
+                '<div class="qd-sec" style="margin-top:0"><span>答案看不懂？问 AI 本题</span></div>' +
+                '<div class="qd-qa-chips">' +
+                  '<button type="button" class="mini-chip" data-qd-qa="解析里的关键步骤没看懂，请拆细一步步讲清楚。">关键步骤拆细讲</button>' +
+                  '<button type="button" class="mini-chip" data-qd-qa="换一种更直观的思路讲解这道题">换一种思路讲</button>' +
+                  '<button type="button" class="mini-chip" data-qd-qa="这道题最容易踩的坑和条件是什么？">易错点提示</button>' +
+                '</div>' +
+                '<div class="cr-thread" id="qdQaThread"' + (qaS.turns.length ? '' : ' hidden') + '>' +
+                  qaS.turns.map(function (t) {
+                    return '<div class="cr-msg ' + (t.role === 'user' ? 'user' : 'ai') + '">' +
+                      '<span class="cr-mrole">' + (t.role === 'user' ? '我' : 'AI') + '</span>' +
+                      '<div class="cr-mbubble">' + (t.role === 'user' ? esc(t.content) : fmtApp(cleanText(t.content))) + '</div>' +
+                    '</div>';
+                  }).join('') +
+                '</div>' +
+                '<div class="cr-compose"><input type="text" id="qdQaInput" maxlength="600" placeholder="哪里没看懂？直接问 AI 本题…"><button type="button" id="qdQaSend">提问</button></div>' +
+              '</div>';
             var pos = indices.indexOf(rv.idx);
             h += '<div class="qd-nav"><button type="button" class="btn-sub" id="qdPrev"' + (pos > 0 ? '' : ' disabled') + '>← 上一题</button>' +
               '<button type="button" class="btn-sub" id="qdNext"' + (pos >= 0 && pos < indices.length - 1 ? '' : ' disabled') + '>下一题 →</button></div></div>';
@@ -1248,6 +1294,111 @@ async function clearPaperRecordsApp(qids) {
               }).catch(function (e) { dbox.innerHTML = '<div class="sub-loading">生成失败：' + esc(e.message || '') + '</div>'; })
                 .then(function () { dpBtn.disabled = false; });
             });
+            var qdRevTg = document.getElementById('qdReviewToggle');
+            var qdRevBox = document.getElementById('qdReviewBox');
+            if (qdRevTg && qdRevBox) {
+              var qdMax = Math.round(Number(((a.results || {})[curQ.id] && (a.results || {})[curQ.id].maxScore) || curQ.maxScore || 5) * 10) / 10;
+              var qdScIn = document.getElementById('qdReviewScore');
+              var qdNtIn = document.getElementById('qdReviewNote');
+              var qdSv = document.getElementById('qdReviewSave');
+              var qdRs = document.getElementById('qdReviewReset');
+              var qdMsg = document.getElementById('qdReviewMsg');
+              qdRevTg.addEventListener('click', function () { qdRevBox.hidden = !qdRevBox.hidden; qdRevTg.classList.toggle('on', !qdRevBox.hidden); });
+              $$('[data-qdr-preset]', qdRevBox).forEach(function (pb) {
+                pb.addEventListener('click', function () {
+                  if (!qdScIn) return;
+                  var p = pb.dataset.qdrPreset;
+                  qdScIn.value = p === '0' ? '0' : p === 'full' ? String(qdMax) : String(Math.round(qdMax * 5) / 10);
+                });
+              });
+              if (qdSv) qdSv.addEventListener('click', function () {
+                var val = Number(qdScIn && qdScIn.value);
+                if (!Number.isFinite(val) || val < 0 || val > qdMax) { if (qdMsg) qdMsg.textContent = '请输入 0–' + qdMax + ' 分'; return; }
+                qdSv.disabled = true; if (qdMsg) qdMsg.textContent = '保存中…';
+                AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/review', 'POST', { questionId: curQ.id, score: val, note: qdNtIn ? qdNtIn.value : '' }).then(function (out) {
+                  a.results = a.results || {};
+                  a.results[curQ.id] = out.result;
+                  recalcTotals();
+                  paintShell();
+                }).catch(function (e) { qdSv.disabled = false; if (qdMsg) qdMsg.textContent = '失败：' + (e.message || ''); });
+              });
+              if (qdRs) qdRs.addEventListener('click', function () {
+                qdRs.disabled = true; if (qdMsg) qdMsg.textContent = '恢复中…';
+                AtlasUser.json('/api/attempts/' + encodeURIComponent(a.id) + '/review', 'POST', { questionId: curQ.id, reset: true }).then(function (out) {
+                  a.results = a.results || {};
+                  a.results[curQ.id] = out.result;
+                  recalcTotals();
+                  paintShell();
+                }).catch(function (e) { qdRs.disabled = false; if (qdMsg) qdMsg.textContent = '失败：' + (e.message || ''); });
+              });
+            }
+            var qdQaPanel = document.getElementById('qdQaPanel');
+            if (qdQaPanel) {
+              var qdQa = rv.qaMap[curQ.id] || (rv.qaMap[curQ.id] = { conversationId: '', turns: [] });
+              var qdTh = document.getElementById('qdQaThread');
+              var qdIn = document.getElementById('qdQaInput');
+              var qdSd = document.getElementById('qdQaSend');
+              var qdBusy = false;
+              function appendQdTurn(role, txt) {
+                if (!qdTh) return null;
+                qdTh.hidden = false;
+                var d = document.createElement('div');
+                d.className = 'cr-msg ' + (role === 'user' ? 'user' : 'ai');
+                d.innerHTML = '<span class="cr-mrole">' + (role === 'user' ? '我' : 'AI') + '</span>' +
+                  '<div class="cr-mbubble">' + (txt === null ? 'AI 思考中…' : (role === 'user' ? esc(txt) : fmtApp(cleanText(txt)))) + '</div>';
+                qdTh.appendChild(d);
+                if (txt !== null && role === 'ai') gMath(d);
+                qdTh.scrollTop = qdTh.scrollHeight;
+                return d;
+              }
+              function buildQdCtx(uq) {
+                var r0 = (a.results || {})[curQ.id] || {};
+                return [
+                  '当前题目（第 ' + (rv.idx + 1) + ' 题 · ' + (SUBJECT_NAMES[curQ.subject || a.subject] || curQ.subject || a.subject || '') + ' · ' + (curQ.kind || '') + '）：',
+                  curQ.passage ? '【材料/原文】\n' + String(curQ.passage).slice(0, 1200) : '',
+                  '【题干】\n' + String(curQ.text || '').slice(0, 1600),
+                  curQ.answer ? '【参考答案】' + String(curQ.answer).slice(0, 700) : '',
+                  (curQ.steps && curQ.steps.length) ? '【参考解析】\n' + curQ.steps.join('\n').slice(0, 2000) : '',
+                  (curAns && (curAns.work || (curAns.selected && curAns.selected.length))) ? '【我的作答】' + (curAns.work || curAns.selected.join('')) : '',
+                  r0.status === 'graded' ? '【批改情况】得分 ' + r0.score + '/' + r0.maxScore + (r0.comments ? '；评语：' + String(r0.comments).slice(0, 250) : '') : '',
+                  '\n我的问题：' + uq
+                ].filter(Boolean).join('\n');
+              }
+              function askQd(preset) {
+                var qTxt = String(preset != null ? preset : (qdIn && qdIn.value) || '').trim();
+                if (!qTxt || qdBusy) return;
+                if (preset == null && qdIn) qdIn.value = '';
+                qdBusy = true; if (qdSd) qdSd.disabled = true; if (qdIn) qdIn.disabled = true;
+                appendQdTurn('user', qTxt);
+                var waitR = appendQdTurn('ai', null);
+                var first = qdQa.turns.length === 0;
+                qdQa.turns.push({ role: 'user', content: qTxt });
+                var reqMsgs = qdQa.conversationId
+                  ? [{ role: 'user', content: first ? buildQdCtx(qTxt) : qTxt }]
+                  : qdQa.turns.map(function (t, ti) { return ti === 0 && t.role === 'user' ? { role: 'user', content: buildQdCtx(t.content) } : t; });
+                AtlasUser.json('/api/coach', 'POST', {
+                  conversationId: qdQa.conversationId || undefined,
+                  context: { source: 'question-qa', attemptId: a.id, questionId: curQ.id, subject: curQ.subject || a.subject },
+                  messages: reqMsgs
+                }).then(function (resp) {
+                  if (resp && resp.conversationId) qdQa.conversationId = resp.conversationId;
+                  var ansTxt = (resp && resp.reply) || '暂无回复，请重试。';
+                  qdQa.turns.push({ role: 'assistant', content: ansTxt });
+                  if (waitR) {
+                    var bub = waitR.querySelector('.cr-mbubble');
+                    if (bub) bub.innerHTML = fmtApp(cleanText(ansTxt));
+                    gMath(waitR);
+                  }
+                }).catch(function (e) {
+                  qdQa.turns.pop();
+                  if (waitR) { var eb = waitR.querySelector('.cr-mbubble'); if (eb) eb.textContent = '提问失败：' + (e.message || ''); }
+                  if (preset == null && qdIn) qdIn.value = qTxt;
+                }).then(function () { qdBusy = false; if (qdSd) qdSd.disabled = false; if (qdIn) qdIn.disabled = false; });
+              }
+              $$('[data-qd-qa]', qdQaPanel).forEach(function (ch) { ch.addEventListener('click', function () { askQd(ch.dataset.qdQa); }); });
+              if (qdSd) qdSd.addEventListener('click', function () { askQd(null); });
+              if (qdIn) qdIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askQd(null); } });
+            }
             var posNow = indices.indexOf(rv.idx);
             var prevB = document.getElementById('qdPrev'), nextB = document.getElementById('qdNext');
             if (prevB && posNow > 0) prevB.addEventListener('click', function () { rv.idx = indices[posNow - 1]; paintShell(); body.scrollTop = 0; });
