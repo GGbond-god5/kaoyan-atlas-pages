@@ -21,6 +21,7 @@ const PUBLIC = [
   /^\/api\/auth\/(login|register|logout|me|demo)$/,
   /^\/api\/sms\/send$/,
   /^\/api\/health$/,
+  /^\/api\/dict$/,
   /^\/api\/bootstrap$/,
   /^\/api\/worker$/,
 

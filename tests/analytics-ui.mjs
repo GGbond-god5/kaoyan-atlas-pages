@@ -9,10 +9,10 @@ const ROOT = process.cwd();
 // 1. analytics.html 脚本标签均衡与版本检查
 const html = fs.readFileSync(path.join(ROOT, 'analytics.html'), 'utf8');
 assert.ok(!html.includes('</script></script>'), 'analytics.html contains stray duplicate closing script tag');
-assert.ok(html.includes('assets/analytics.css?v=17'), 'analytics.html missing updated analytics.css?v=17');
+assert.ok(html.includes('assets/analytics.css?v=18'), 'analytics.html missing updated analytics.css?v=18');
 assert.ok(html.includes('assets/assessment.js?v=11'), 'analytics.html missing updated assessment.js?v=11');
 assert.ok(html.includes('assets/coach-report.js?v=1'), 'analytics.html missing coach-report.js?v=1');
-assert.ok(html.includes('assets/analytics.js?v=25'), 'analytics.html missing updated analytics.js?v=25');
+assert.ok(html.includes('assets/analytics.js?v=26'), 'analytics.html missing updated analytics.js?v=26');
 assert.ok(html.includes('id="chartGrid"') && html.includes('id="insightGrid"'), 'analytics.html missing chartGrid/insightGrid containers');
 
 // 2. analytics.css 关键工作台与左对齐样式检查

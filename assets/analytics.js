@@ -41,6 +41,31 @@
     return window.AtlasPlain ? window.AtlasPlain.clean(String(x == null ? '' : x)) : String(x == null ? '' : x);
   }
 
+  /* 英语学情解析全词点查 + 扇贝式在线查词（复用 assets/english-words.js） */
+  var engWordsPromise = null;
+  function ensureEnglishWords() {
+    if (window.EnglishWords) return Promise.resolve(window.EnglishWords);
+    if (!engWordsPromise) {
+      engWordsPromise = new Promise(function (resolve) {
+        var sc = document.createElement('script');
+        sc.src = 'assets/english-words.js?v=4';
+        sc.onload = function () { resolve(window.EnglishWords || null); };
+        sc.onerror = function () { resolve(null); };
+        document.head.appendChild(sc);
+      });
+    }
+    return engWordsPromise;
+  }
+  function enhanceEnglishReview(rootEl) {
+    if (!rootEl) return;
+    ensureEnglishWords().then(function (ew) {
+      if (!ew || !rootEl.isConnected) return;
+      rootEl.querySelectorAll('.pr-passage, .pr-stem, .pr-opts .ot-text, .pr-sol, .pr-block, .ad-sec p').forEach(function (el) {
+        ew.enhance(el, { forceAll: true });
+      });
+    });
+  }
+
   var OBJ_KINDS = ['选择题', '单选题', '多选题', '阅读', '完形', '新题型'];
   function parseQuestionParts(rawText) {
     var stem = [], opts = [];
@@ -1049,7 +1074,7 @@
           var tags = '';
           if (isStd) tags += '<span class="ot-tag ans">正确答案</span>';
           if (isMine) tags += '<span class="ot-tag ' + (isStd || !stdLetters ? 'mine-ok' : 'mine-bad') + '">我的选择</span>';
-          return '<div class="' + clsList.join(' ') + '"><span class="ol">' + esc(o.l) + '</span><span class="ot">' + inline(o.t) + '</span>' + (tags ? '<span class="ot-tags">' + tags + '</span>' : '') + '</div>';
+          return '<div class="' + clsList.join(' ') + '"><span class="ol">' + esc(o.l) + '</span><span class="ot"><span class="ot-text">' + inline(o.t) + '</span></span>' + (tags ? '<span class="ot-tags">' + tags + '</span>' : '') + '</div>';
         }).join('') + '</div>' : '';
 
         var myAnswerHtml = '';
@@ -1148,6 +1173,16 @@
           ? '<div class="pr-split"><aside class="pr-passage"><div class="pr-passage-title">' + (isEnglish ? 'READING PASSAGE' : '材料正文') + '</div>' + passageHTML(q.passage, q.kind === '完形', isEnglish) + '</aside><div class="pr-qmain">' + questionSideHtml + '</div></div>'
           : questionSideHtml;
 
+        var dictBarHtml = isEnglish
+          ? '<div class="pr-dict-bar">' +
+              '<span class="pr-dict-tip">扇贝式查词 · 原文 / 题干 / 选项 / 解析全词可点，词库无收录自动在线查</span>' +
+              '<div class="pr-dict-form">' +
+                '<input type="search" id="prDictInput" maxlength="80" placeholder="输入任意英文词或短语在线查义…">' +
+                '<button type="button" id="prDictBtn">查词</button>' +
+              '</div>' +
+            '</div>'
+          : '';
+
         var posInFlt = indices.indexOf(idx);
         var hasPrev = posInFlt > 0;
         var hasNext = posInFlt >= 0 && posInFlt < indices.length - 1;
@@ -1161,6 +1196,7 @@
                 '<div class="pr-src-links">' + srcBtns + '</div>' +
                 '<span class="ad-score ' + cls + '">' + (graded ? round1(r.score) + ' / ' + round1(r.maxScore) : r.status === 'failed' ? '批改失败' : '待批改') + '</span>' +
               '</div>' +
+              dictBarHtml +
               bodyInner +
             '</article>' +
             '<div class="pr-nav">' +
@@ -1229,7 +1265,24 @@
         wireQuestionActions(host, idx, q, r, ans);
         var actBox = host.querySelector('.ad-actions');
         if (window.AtlasMarks && actBox) window.AtlasMarks.wire(actBox);
-        if (window.AtlasKatex) window.AtlasKatex.render(document.getElementById('prPaperCard'));
+        var paperEl = document.getElementById('prPaperCard');
+        if (window.AtlasKatex) window.AtlasKatex.render(paperEl);
+        if (isEnglish && paperEl) {
+          enhanceEnglishReview(paperEl);
+          var dictIn = paperEl.querySelector('#prDictInput');
+          var dictBtn = paperEl.querySelector('#prDictBtn');
+          var runLookup = function () {
+            var val = String(dictIn && dictIn.value || '').trim();
+            if (!val) { if (dictIn) dictIn.focus(); return; }
+            ensureEnglishWords().then(function (ew) {
+              if (ew && ew.lookupWord) ew.lookupWord(val, dictBtn || dictIn);
+            });
+          };
+          if (dictBtn) dictBtn.addEventListener('click', runLookup);
+          if (dictIn) dictIn.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); runLookup(); }
+          });
+        }
       }
 
       function renderOverviewView(host) {
@@ -1401,6 +1454,7 @@
           });
         });
         if (window.AtlasKatex) window.AtlasKatex.render(host);
+        if (isEnglish) enhanceEnglishReview(host);
       }
 
       function wireAnalysisBtn(host) {

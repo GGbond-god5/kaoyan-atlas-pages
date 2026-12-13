@@ -1490,3 +1490,54 @@
   padding: 8px 11px; font-size: 13px; background: #fff; color: var(--ink);
 }
 .pr-qa-compose button:disabled { opacity: .55; cursor: wait; }
+
+/* 英语学情解析扇贝式全词点查工具条 */
+.pr-dict-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border: 1px solid rgba(32, 158, 133, .32);
+  border-left: 3px solid #209e85;
+  border-radius: 10px;
+  background: rgba(32, 158, 133, .06);
+}
+.pr-dict-tip {
+  font-size: 12px;
+  font-weight: 600;
+  color: #167c68;
+}
+.pr-dict-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+  max-width: 340px;
+}
+#prDictInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+}
+#prDictInput:focus { outline: none; border-color: #209e85; }
+#prDictBtn {
+  flex: none;
+  padding: 6px 13px;
+  border: 0;
+  border-radius: 8px;
+  background: #209e85;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#prDictBtn:hover { background: #167c68; }

@@ -19,8 +19,10 @@
 
   var VOCAB_SRC = "assets/vocab-data.js?v=2";
   var DICT_SRC = "assets/dict-data.js?v=1";
-  var CSS_HREF = "assets/english-words.css?v=2";
+  var CSS_HREF = "assets/english-words.css?v=3";
   var WORD_RE = /[A-Za-z]+(?:['’][A-Za-z]+)?/g;
+  var curAudio = null;
+  var onlineCache = {};
 
   /* ---------------- 纯函数：词形还原候选（无 DOM 依赖，可单测） ---------------- */
   var IRREGULAR = {
@@ -284,13 +286,22 @@
   }
 
   /* ---------------- DOM：单词包裹 ---------------- */
-  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, BUTTON: 1, SELECT: 1 };
+  var SKIP_TAGS = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, BUTTON: 1, SELECT: 1, A: 1 };
+  var SKIP_CLASSES = [
+    "cloze-blank", "katex", "ew-word", "ol", "ot-tag", "ot-tags", "p-idx",
+    "pr-passage-title", "pr-qhead", "ad-actions", "pr-review-box", "pr-qa-panel",
+    "pr-dict-bar", "qd-dict-bar", "qd-actions", "qd-review-box", "qd-qa-panel"
+  ];
   function skippable(node, container) {
     var p = node.parentNode;
     while (p && p !== container) {
       if (p.nodeType === 1) {
         if (SKIP_TAGS[p.tagName]) return true;
-        if (p.classList && (p.classList.contains("cloze-blank") || p.classList.contains("katex") || p.classList.contains("ew-word"))) return true;
+        if (p.classList) {
+          for (var i = 0; i < SKIP_CLASSES.length; i++) {
+            if (p.classList.contains(SKIP_CLASSES[i])) return true;
+          }
+        }
       }
       p = p.parentNode;
     }
@@ -302,6 +313,7 @@
     var frag = document.createDocumentFragment();
     var last = 0, m, changed = false;
     while ((m = re.exec(text))) {
+      if (m[0].length < 2) continue;
       if (filter && !filter(m[0])) continue;
       changed = true;
       if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
@@ -345,6 +357,13 @@
   }
   function enhance(container, opts) {
     if (!container || !document.createTreeWalker) return;
+    if (opts && opts.forceAll) {
+      if (container.querySelector(".ew-word")) return;
+      ensureCss();
+      loadDict().catch(function () { });
+      doWrap(container, null);
+      return;
+    }
     if (opts && opts.exam) return; // 全真模考：一律不提示，与段位无关
     if (!levelResolved) { levelReady.then(function () { enhance(container, opts); }); return; }
     if (hintLevel === "king") return; // 王者：不提示
@@ -361,8 +380,96 @@
     doWrap(container, null);
   }
 
+  /* ---------------- 扇贝风格：发音 / 词性行解析 / 在线查词兜底 ---------------- */
+  function speakAccent(word, accent) {
+    var w = String(word == null ? "" : word).replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "").trim();
+    if (!w) return;
+    var acc = accent === "uk" ? "uk" : "us";
+    if (window.AtlasVocabAudio && typeof window.AtlasVocabAudio.speakWord === "function") {
+      window.AtlasVocabAudio.speakWord(w, { accent: acc, enabled: true });
+      return;
+    }
+    try {
+      if (curAudio) { curAudio.pause(); curAudio = null; }
+      var slug = w.toLowerCase();
+      var urls = [];
+      if (acc === "uk") {
+        urls.push("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=1");
+      } else {
+        if (/^[a-z][a-z'-]{0,40}$/.test(slug)) {
+          var p1 = slug.charAt(0), p2 = slug.length >= 2 ? slug.slice(0, 2) : slug;
+          urls.push("https://media-audio1.baydn.com/us/" + p1 + "/" + p2 + "/" + slug + "_v3.mp3");
+        }
+        urls.push("https://dict.youdao.com/dictvoice?audio=" + encodeURIComponent(w) + "&type=2");
+      }
+      var playIdx = function (idx) {
+        if (idx >= urls.length || typeof Audio === "undefined") {
+          if (typeof speechSynthesis !== "undefined" && typeof SpeechSynthesisUtterance !== "undefined") {
+            try {
+              speechSynthesis.cancel();
+              var u = new SpeechSynthesisUtterance(w);
+              u.lang = acc === "uk" ? "en-GB" : "en-US";
+              speechSynthesis.speak(u);
+            } catch (_) {}
+          }
+          return;
+        }
+        var au = new Audio(urls[idx]);
+        curAudio = au;
+        au.onerror = function () { playIdx(idx + 1); };
+        var pr = au.play();
+        if (pr && pr.catch) pr.catch(function () { playIdx(idx + 1); });
+      };
+      playIdx(0);
+    } catch (_) {}
+  }
+
+  function parseMeaningLines(text, structuredMeanings) {
+    var out = [];
+    if (Array.isArray(structuredMeanings) && structuredMeanings.length) {
+      for (var i = 0; i < structuredMeanings.length; i++) {
+        var it = structuredMeanings[i];
+        if (!it) continue;
+        var pos = String(it.pos || "").trim();
+        var tran = String(it.tran || "").trim();
+        if (tran) out.push({ pos: pos, tran: tran });
+      }
+      if (out.length) return out;
+    }
+    var lines = String(text == null ? "" : text).split(/\r?\n/);
+    for (var j = 0; j < lines.length; j++) {
+      var ln = lines[j].trim();
+      if (!ln) continue;
+      var m = ln.match(/^((?:[a-z]{1,6}(?:\s*&\s*[a-z]{1,6})?\.|网络))\s*(.+)$/i);
+      if (m) out.push({ pos: m[1], tran: m[2].trim() });
+      else out.push({ pos: "", tran: ln });
+    }
+    return out;
+  }
+
+  function fetchOnlineDict(word) {
+    var q = String(word == null ? "" : word).replace(/’/g, "'").replace(/\s+/g, " ").trim();
+    if (!q) return Promise.resolve(null);
+    var key = q.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(onlineCache, key)) {
+      return Promise.resolve(onlineCache[key]);
+    }
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    return fetch("/api/dict?w=" + encodeURIComponent(q), { credentials: "same-origin" })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d && d.ok) {
+          var entry = d.entry || null;
+          onlineCache[key] = entry;
+          return entry;
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+
   /* ---------------- 浮层 ---------------- */
-  var pop = null, popSpan = null, popWord = "", popHit = null;
+  var pop = null, popSpan = null, popWord = "", popHit = null, popSeq = 0;
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
@@ -385,27 +492,45 @@
     pop.setAttribute("aria-label", "单词释义");
     pop.innerHTML =
       '<button type="button" class="ew-pop-x" aria-label="关闭">×</button>' +
-      '<div class="ew-pop-head"><span class="ew-pop-word"></span><span class="ew-pop-phon"></span></div>' +
+      '<div class="ew-pop-head"><span class="ew-pop-word"></span><span class="ew-pop-src" hidden></span></div>' +
+      '<div class="ew-pop-audio"></div>' +
       '<div class="ew-pop-sub"></div>' +
       '<div class="ew-pop-mean"></div>' +
       '<div class="ew-pop-en"></div>' +
       '<div class="ew-pop-forms"></div>' +
       '<div class="ew-pop-ex"></div>' +
-      '<button type="button" class="ew-pop-star">☆ 加入生词本</button>';
+      '<div class="ew-pop-foot">' +
+        '<button type="button" class="ew-pop-star">☆ 加入生词本</button>' +
+        '<button type="button" class="ew-pop-online" hidden>🌐 在线查详义</button>' +
+      '</div>';
     document.body.appendChild(pop);
     pop.querySelector(".ew-pop-x").addEventListener("click", closePop);
     pop.querySelector(".ew-pop-star").addEventListener("click", onStarClick);
+    pop.querySelector(".ew-pop-online").addEventListener("click", onOnlineEnrichClick);
+    pop.querySelector(".ew-pop-audio").addEventListener("click", function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".ew-pron-btn") : null;
+      if (!btn) return;
+      var w = (popHit && popHit.lemma) || popWord;
+      speakAccent(w, btn.getAttribute("data-acc") || "us");
+    });
     return pop;
   }
-  function positionPop(span) {
-    var r = span.getBoundingClientRect();
-    var w = Math.min(320, window.innerWidth - 16);
+  function positionPop(anchor) {
+    if (!pop) return;
+    var w = Math.min(360, window.innerWidth - 16);
     pop.style.width = w + "px";
+    if (!anchor || !anchor.getBoundingClientRect) {
+      pop.style.left = Math.max(8, Math.round((window.innerWidth - w) / 2)) + "px";
+      pop.style.top = "72px";
+      pop.hidden = false;
+      return;
+    }
+    var r = anchor.getBoundingClientRect();
     var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
     pop.style.left = left + "px";
     pop.style.top = "0px";
     pop.hidden = false;
-    var h = pop.offsetHeight || 140;
+    var h = pop.offsetHeight || 180;
     var top = r.bottom + 6;
     if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 6);
     pop.style.top = top + "px";
@@ -434,58 +559,190 @@
       btn.classList.toggle("on", on);
     });
   }
-  function openPop(span) {
-    ensurePop();
-    popSpan = span;
-    popWord = span.getAttribute("data-w") || span.textContent || "";
-    popHit = null;
-    pop.querySelector(".ew-pop-word").textContent = popWord;
-    pop.querySelector(".ew-pop-phon").textContent = "";
-    pop.querySelector(".ew-pop-sub").textContent = "";
-    pop.querySelector(".ew-pop-mean").textContent = "查词中…";
-    pop.querySelector(".ew-pop-en").textContent = "";
-    pop.querySelector(".ew-pop-forms").textContent = "";
-    pop.querySelector(".ew-pop-ex").textContent = "";
-    positionPop(span);
-    syncStarBtn();
+  function renderAudioRow(uk, us, fallbackPhon) {
+    var ukText = uk || fallbackPhon || "";
+    var usText = us || fallbackPhon || "";
+    return '<button type="button" class="ew-pron-btn" data-acc="uk" aria-label="英式发音">英 ' +
+      (ukText ? '<span class="ew-phon">/' + esc(ukText) + '/</span> ' : '') + '🔊</button>' +
+      '<button type="button" class="ew-pron-btn" data-acc="us" aria-label="美式发音">美 ' +
+      (usText ? '<span class="ew-phon">/' + esc(usText) + '/</span> ' : '') + '🔊</button>';
+  }
+  function renderMeaningBlock(meanEl, text, structuredMeanings) {
+    var rows = parseMeaningLines(text, structuredMeanings);
+    if (!rows.length) { meanEl.textContent = "（暂无释义）"; return; }
+    meanEl.innerHTML = rows.map(function (row) {
+      return '<div class="ew-mean-row">' +
+        (row.pos ? '<span class="ew-pos">' + esc(row.pos) + '</span>' : '') +
+        '<span class="ew-tran">' + esc(row.tran) + '</span>' +
+      '</div>';
+    }).join("");
+  }
+  function renderExamplesBlock(exEl, list) {
+    if (!Array.isArray(list) || !list.length) { exEl.innerHTML = ""; return; }
+    exEl.innerHTML = list.map(function (it) {
+      return '<div class="ew-ex-item">' +
+        '<div class="ew-ex-en">' + esc(it.en || "") + '</div>' +
+        (it.cn ? '<div class="ew-ex-cn">' + esc(it.cn) + '</div>' : '') +
+      '</div>';
+    }).join("");
+  }
+  function renderLocalHit(hit, word) {
+    var e = hit.entry;
+    var srcEl = pop.querySelector(".ew-pop-src");
+    srcEl.textContent = e.dictOnly ? "扩展词库" : "考研大纲";
+    srcEl.hidden = false;
+    srcEl.className = "ew-pop-src " + (e.dictOnly ? "ext" : "core");
+    pop.querySelector(".ew-pop-audio").innerHTML = renderAudioRow("", "", e.p || "");
+    var bits = [];
+    if (hit.root) bits.push("词根词条");
+    if (hit.lemma !== word.toLowerCase()) bits.push("原形 " + hit.lemma);
+    if (e.e) bits.push("等级 " + e.e);
+    if (e.tag) bits.push(e.tag);
+    if (e.f) bits.push("真题出现 " + e.f + " 次");
+    pop.querySelector(".ew-pop-sub").textContent = bits.join(" · ");
+    var full = e.dm || "";
+    var chosen = (full && full.length > String(e.m || "").length) ? full : (e.m || full || "");
+    renderMeaningBlock(pop.querySelector(".ew-pop-mean"), chosen, null);
+    pop.querySelector(".ew-pop-en").textContent = e.en || "";
+    pop.querySelector(".ew-pop-forms").textContent = formsText(e.x);
+    renderExamplesBlock(pop.querySelector(".ew-pop-ex"), e.ex ? [{ en: e.ex, cn: e.exCn || "" }] : []);
+    var onlineBtn = pop.querySelector(".ew-pop-online");
+    onlineBtn.hidden = false;
+    onlineBtn.disabled = false;
+    onlineBtn.textContent = "🌐 在线查详义";
+  }
+  function renderOnlineEntry(entry, localMeta) {
+    var srcEl = pop.querySelector(".ew-pop-src");
+    srcEl.textContent = localMeta ? "大纲 + 在线" : "在线词典";
+    srcEl.hidden = false;
+    srcEl.className = "ew-pop-src online";
+    if (entry.w) pop.querySelector(".ew-pop-word").textContent = entry.w;
+    pop.querySelector(".ew-pop-audio").innerHTML = renderAudioRow(entry.uk || "", entry.us || "", (localMeta && localMeta.p) || "");
+    var bits = localMeta && localMeta.bits ? localMeta.bits.slice() : [];
+    if (Array.isArray(entry.tags)) {
+      for (var i = 0; i < entry.tags.length; i++) {
+        if (bits.indexOf(entry.tags[i]) < 0) bits.push(entry.tags[i]);
+      }
+    }
+    pop.querySelector(".ew-pop-sub").textContent = bits.join(" · ");
+    renderMeaningBlock(pop.querySelector(".ew-pop-mean"), entry.m || "", entry.meanings);
+    pop.querySelector(".ew-pop-en").textContent = entry.en || "";
+    if (Array.isArray(entry.forms) && entry.forms.length) {
+      pop.querySelector(".ew-pop-forms").textContent = "词形：" + entry.forms.map(function (f) { return f.name + " " + f.value; }).join(" · ");
+    } else if (localMeta && localMeta.formsText) {
+      pop.querySelector(".ew-pop-forms").textContent = localMeta.formsText;
+    } else {
+      pop.querySelector(".ew-pop-forms").textContent = "";
+    }
+    var exList = [];
+    if (localMeta && localMeta.ex) exList.push({ en: localMeta.ex, cn: localMeta.exCn || "" });
+    if (Array.isArray(entry.examples)) {
+      for (var j = 0; j < entry.examples.length; j++) {
+        if (entry.examples[j] && entry.examples[j].en) exList.push(entry.examples[j]);
+      }
+    }
+    renderExamplesBlock(pop.querySelector(".ew-pop-ex"), exList);
+    var onlineBtn = pop.querySelector(".ew-pop-online");
+    onlineBtn.hidden = true;
+  }
+  function onOnlineEnrichClick() {
+    if (!pop) return;
+    var btn = pop.querySelector(".ew-pop-online");
     var word = popWord;
-    loadDict().then(function (dict) {
-      if (!pop || pop.hidden || popWord !== word) return;
-      var hit = lookupFull(word, dict, FORMS);
-      popHit = hit;
-      var phon = pop.querySelector(".ew-pop-phon");
-      var sub = pop.querySelector(".ew-pop-sub");
-      var mean = pop.querySelector(".ew-pop-mean");
-      var enEl = pop.querySelector(".ew-pop-en");
-      var formsEl = pop.querySelector(".ew-pop-forms");
-      var ex = pop.querySelector(".ew-pop-ex");
-      if (hit) {
-        var e = hit.entry;
-        phon.textContent = e.p ? "/" + e.p + "/" : "";
+    var seq = popSeq;
+    var curHit = popHit;
+    btn.disabled = true;
+    btn.textContent = "查询中…";
+    var qWord = (curHit && curHit.lemma) || word;
+    fetchOnlineDict(qWord).then(function (entry) {
+      if (!pop || pop.hidden || popSeq !== seq) return;
+      if (!entry) {
+        btn.disabled = false;
+        btn.textContent = "未查到更多在线释义";
+        return;
+      }
+      var localMeta = null;
+      if (curHit && curHit.entry) {
+        var e = curHit.entry;
         var bits = [];
-        if (hit.root) bits.push("词根词条");
-        if (hit.lemma !== word.toLowerCase()) bits.push("原形 " + hit.lemma);
+        if (curHit.root) bits.push("词根词条");
+        if (curHit.lemma !== word.toLowerCase()) bits.push("原形 " + curHit.lemma);
         if (e.e) bits.push("等级 " + e.e);
         if (e.tag) bits.push(e.tag);
         if (e.f) bits.push("真题出现 " + e.f + " 次");
-        sub.textContent = bits.join(" · ");
-        // 释义：ECDICT 完整释义比大纲简释更长时用完整版，否则用大纲简释
-        var full = e.dm || "";
-        mean.textContent = (full && full.length > String(e.m || "").length) ? full : (e.m || full || "（暂无释义）");
-        enEl.textContent = e.en || "";
-        formsEl.textContent = formsText(e.x);
-        ex.textContent = e.ex ? ("例句：" + e.ex + (e.exCn ? "（" + e.exCn + "）" : "")) : "";
-      } else {
-        sub.textContent = "";
-        mean.textContent = "词表未收录这个词，可以先收进生词本，之后在词汇页统一处理。";
-        ex.textContent = "";
+        localMeta = { p: e.p || "", bits: bits, formsText: formsText(e.x), ex: e.ex || "", exCn: e.exCn || "" };
       }
-      positionPop(span);
-      syncStarBtn();
-    }).catch(function () {
-      if (!pop || pop.hidden || popWord !== word) return;
-      pop.querySelector(".ew-pop-mean").textContent = "词典加载失败，请检查网络后重试。";
+      renderOnlineEntry(entry, localMeta);
+      positionPop(popSpan);
     });
+  }
+  function lookupWord(rawWord, anchor) {
+    var word = String(rawWord == null ? "" : rawWord).replace(/’/g, "'").replace(/\s+/g, " ").trim();
+    if (!word) return;
+    ensurePop();
+    var seq = ++popSeq;
+    popSpan = anchor || null;
+    popWord = word;
+    popHit = null;
+    pop.querySelector(".ew-pop-word").textContent = word;
+    var srcEl = pop.querySelector(".ew-pop-src");
+    srcEl.hidden = true;
+    srcEl.textContent = "";
+    pop.querySelector(".ew-pop-audio").innerHTML = renderAudioRow("", "", "");
+    pop.querySelector(".ew-pop-sub").textContent = "";
+    pop.querySelector(".ew-pop-mean").textContent = /\s/.test(word) ? "正在在线查词…" : "查词中…";
+    pop.querySelector(".ew-pop-en").textContent = "";
+    pop.querySelector(".ew-pop-forms").textContent = "";
+    pop.querySelector(".ew-pop-ex").innerHTML = "";
+    pop.querySelector(".ew-pop-online").hidden = true;
+    positionPop(anchor);
+    syncStarBtn();
+
+    if (/\s/.test(word)) {
+      fetchOnlineDict(word).then(function (entry) {
+        if (!pop || pop.hidden || popSeq !== seq) return;
+        if (entry) renderOnlineEntry(entry, null);
+        else pop.querySelector(".ew-pop-mean").textContent = "在线词典未查到该短语，请检查拼写或拆成单词查询。";
+        positionPop(anchor);
+      });
+      return;
+    }
+
+    var fallbackOnline = function (msgPrefix) {
+      if (!pop || pop.hidden || popSeq !== seq) return;
+      pop.querySelector(".ew-pop-mean").textContent = msgPrefix || "本地词库未收录，正在在线查词…";
+      fetchOnlineDict(word).then(function (entry) {
+        if (!pop || pop.hidden || popSeq !== seq) return;
+        if (entry) {
+          renderOnlineEntry(entry, null);
+        } else {
+          pop.querySelector(".ew-pop-src").hidden = true;
+          pop.querySelector(".ew-pop-mean").textContent = "本地与在线词典均未查到该词，可以先加入生词本或检查拼写。";
+        }
+        positionPop(anchor);
+        syncStarBtn();
+      });
+    };
+
+    loadDict().then(function (dict) {
+      if (!pop || pop.hidden || popSeq !== seq) return;
+      var hit = lookupFull(word, dict, FORMS);
+      popHit = hit;
+      if (hit) {
+        renderLocalHit(hit, word);
+        positionPop(anchor);
+        syncStarBtn();
+      } else {
+        fallbackOnline("本地词库未收录，正在在线查词…");
+      }
+    }).catch(function () {
+      fallbackOnline("本地词典暂不可用，正在尝试在线查词…");
+    });
+  }
+  function openPop(span) {
+    if (!span) return;
+    var word = span.getAttribute("data-w") || span.textContent || "";
+    lookupWord(word, span);
   }
   function closePop() {
     if (pop) pop.hidden = true;
@@ -510,12 +767,14 @@
 
   window.EnglishWords = {
     enhance: enhance,
+    lookupWord: lookupWord,
     close: closePop,
     level: getLevel,
     setLevel: setLevel,
     _test: {
       candidates: candidates, lookup: lookup, lookupFull: lookupFull,
       deriveRoots: deriveRoots, mergeDicts: mergeDicts, formsText: formsText,
+      parseMeaningLines: parseMeaningLines, fetchOnlineDict: fetchOnlineDict,
       WORD_RE: WORD_RE
     }
   };

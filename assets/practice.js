@@ -56,7 +56,7 @@
     if (!engWordsPromise) {
       engWordsPromise = new Promise(res => {
         const sc = document.createElement("script");
-        sc.src = "assets/english-words.js?v=3";
+        sc.src = "assets/english-words.js?v=4";
         sc.onload = res;
         sc.onerror = res;
         document.head.appendChild(sc);

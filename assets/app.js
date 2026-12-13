@@ -19,6 +19,30 @@
 
   var state = { user: null, profile: null, practiceRec: {}, bankItems: {}, attempts: null };
 
+  var engWordsAppPromise = null;
+  function ensureEnglishWordsApp() {
+    if (window.EnglishWords) return Promise.resolve(window.EnglishWords);
+    if (!engWordsAppPromise) {
+      engWordsAppPromise = new Promise(function (resolve) {
+        var sc = document.createElement('script');
+        sc.src = 'assets/english-words.js?v=4';
+        sc.onload = function () { resolve(window.EnglishWords || null); };
+        sc.onerror = function () { resolve(null); };
+        document.head.appendChild(sc);
+      });
+    }
+    return engWordsAppPromise;
+  }
+  function enhanceEnglishApp(rootEl) {
+    if (!rootEl) return;
+    ensureEnglishWordsApp().then(function (ew) {
+      if (!ew || !rootEl.isConnected) return;
+      rootEl.querySelectorAll('.qd-passage, .qd-stem, .qd-opts .ot-text, .qd-sec p, .qd-sec li').forEach(function (el) {
+        ew.enhance(el, { forceAll: true });
+      });
+    });
+  }
+
   function toast(msg) {
     var t = $('#appToast');
     t.textContent = msg;
@@ -1155,6 +1179,12 @@ async function clearPaperRecordsApp(qids) {
             var h = '<div class="card"><div class="qd-head" style="cursor:default"><b>第 ' + (rv.idx + 1) + ' / ' + qs.length + ' 题</b>' +
               '<span class="qd-kp">' + esc(q.kind || '') + (q.kpName ? ' · ' + esc(q.kpName) : '') + '</span>' +
               '<span class="ad-score ' + scCls + '">' + (graded ? (Math.round(Number(r.score) * 10) / 10) + '/' + (Math.round(Number(r.maxScore) * 10) / 10) : r.status === 'failed' ? '失败' : '待批') + '</span></div>';
+            if (isEnglish) {
+              h += '<div class="qd-dict-bar">' +
+                '<div class="qd-dict-form"><input type="search" id="qdDictInput" maxlength="80" placeholder="输入生词或短语在线查义…"><button type="button" id="qdDictBtn">查词</button></div>' +
+                '<div class="qd-dict-tip">原文 / 题干 / 选项全词可点 · 词库未收录自动在线查</div>' +
+              '</div>';
+            }
             if (q.pageImage) h += '<div class="row-actions" style="margin-bottom:8px"><button type="button" class="btn-sub" id="qdPageImg">原题整页图（放大看）</button></div>';
             if (q.passage && q.passage.trim()) h += '<div class="qd-passage">' + passageAppHTML(q.passage, q.kind === '完形', isEnglish) + '</div>';
             if (figs.length) h += '<div class="qd-figs">' + figs.map(function (u, fi) { return '<button type="button" class="qd-fig-btn" data-qd-fig="' + fi + '"><img src="' + esc(u) + '" alt="题图" onerror="this.parentElement.remove()"><span>放大配图</span></button>'; }).join('') + '</div>';
@@ -1166,7 +1196,7 @@ async function clearPaperRecordsApp(qids) {
                 else if (isMine && stdLetters && !isStd) cL.push('opt-wrong');
                 else if (isStd) cL.push('opt-correct');
                 var tags = (isStd ? '<span class="ot-tag ans">正确答案</span>' : '') + (isMine ? '<span class="ot-tag ' + (isStd || !stdLetters ? 'mine-ok' : 'mine-bad') + '">我的选择</span>' : '');
-                return '<div class="' + cL.join(' ') + '"><span class="ol">' + esc(o.l) + '</span><span class="ot">' + inlineApp(o.t) + tags + '</span></div>';
+                return '<div class="' + cL.join(' ') + '"><span class="ol">' + esc(o.l) + '</span><span class="ot"><span class="ot-text">' + inlineApp(o.t) + '</span>' + tags + '</span></div>';
               }).join('') + '</div>';
             }
             if (picked.length && !parts.opts.length) h += '<div class="qd-sec"><span>我的选择</span><p>' + esc(picked.join('、')) + '</p></div>';
@@ -1405,6 +1435,23 @@ async function clearPaperRecordsApp(qids) {
             if (nextB && posNow >= 0 && posNow < indices.length - 1) nextB.addEventListener('click', function () { rv.idx = indices[posNow + 1]; paintShell(); body.scrollTop = 0; });
             if (window.AtlasMarks) window.AtlasMarks.wire(body);
             if (window.AtlasKatex) AtlasKatex.render(body);
+            var curIsEng = ['english', 'english2'].indexOf(curQ.subject || a.subject || '') >= 0;
+            if (curIsEng) {
+              enhanceEnglishApp(body);
+              var qdDictIn = document.getElementById('qdDictInput');
+              var qdDictBtn = document.getElementById('qdDictBtn');
+              var runQdDict = function () {
+                var val = String(qdDictIn && qdDictIn.value || '').trim();
+                if (!val) { if (qdDictIn) qdDictIn.focus(); return; }
+                ensureEnglishWordsApp().then(function (ew) {
+                  if (ew && ew.lookupWord) ew.lookupWord(val, qdDictBtn || qdDictIn);
+                });
+              };
+              if (qdDictBtn) qdDictBtn.addEventListener('click', runQdDict);
+              if (qdDictIn) qdDictIn.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') { e.preventDefault(); runQdDict(); }
+              });
+            }
           }
         }
         $$('[data-qdv]', body).forEach(function (b) {
